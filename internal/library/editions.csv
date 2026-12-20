@@ -38,3 +38,6 @@ id,platforms,physical,year,genre,developer,art,name,wikidata
 10037,gba,true,2004,strategy,Intelligent Systems,26,Fire Emblem: The Sacred Stones,Q150169
 10038,gba,true,2001,racing,Nintendo Cube,2,F-Zero: Maximum Velocity,Q953869
 10041,pc|ps4|sw|xbox|ps5,true,2020,action,Supergiant Games,4,Hades,Q59756366
+10042,sw2,true,2025,racing,Nintendo EPD,12,Mario Kart World,Q131767872
+10043,sw2,true,2025,platformer,Nintendo EPD,5,Donkey Kong Bananza,Q133804475
+10044,sw2,true,2025,action,Sora Ltd. / Bandai Namco Studios,21,Kirby Air Riders,Q133804482

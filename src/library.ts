@@ -1,4 +1,6 @@
 // Domain DTOs mirror internal/library. Only the server assigns reviewed release data.
+import registry from '../internal/platform/systems.json' with { type: 'json' }
+
 export const systems = [
   { id: 'sw', name: 'Nintendo Switch', short: 'Switch', color: '#f56465', a: '#ff545d', year: 2017 },
   { id: 'ps5', name: 'PlayStation 5', short: 'PS5', color: '#629aff', a: '#79a6ff', year: 2020 },
@@ -10,7 +12,9 @@ export const systems = [
   { id: 'gba', name: 'Game Boy Advance', short: 'GBA', color: '#75d9cf', a: '#43cdb3', year: 2001 },
 ] as const
 export type System = (typeof systems)[number]['id']
-export const hardware = (id: System) => systems.find((s) => s.id === id)!
+// The picker keeps the current generation. Following a rollback, existing
+// copies and shared snapshots can reference the next generation's labels.
+export const hardware = (id: System) => systems.find((s) => s.id === id) ?? registry[id]
 export const isSystem = (id: string | null): id is System => systems.some((s) => s.id === id)
 export const states = ['playing', 'pending', 'completed', 'paused', 'mastered', 'dropped'] as const
 export type Status = (typeof states)[number]
