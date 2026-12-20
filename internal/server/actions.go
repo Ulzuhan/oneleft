@@ -1,0 +1,343 @@
+package server
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"net/http"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/Ulzuhan/oneleft/internal/catalog"
+	"github.com/Ulzuhan/oneleft/internal/library"
+)
+
+type action struct {
+	Source    string     `json:"wikidata,omitempty" jsonschema:"For add_copy only. A new title returned by library_search with set=discover. Omit gameId and title."`
+	Request   string     `json:"requestId,omitempty" jsonschema:"Use a unique 8 to 96 character identifier per intent. Reuse it for retries of this exact change."`
+	Steam     []steamRow `json:"steam,omitempty" jsonschema:"import_steam only. Up to 50 Steam titles per review. Include an explicit target ID for matching existing games or 0 for new entries."`
+	IDs       []int      `json:"ids,omitempty" jsonschema:"share_titles only. Choose 1 to 100 owned game IDs on the specified system. Creates a link with alias and titles after approval."`
+	Share     string     `json:"shareRef,omitempty" jsonschema:"revoke_share only. Use shareRef from library_summary."`
+	Condition string     `json:"condition,omitempty" jsonschema:"add_copy or edit_copy. Physical condition new, mint, good or wear."`
+	Op        string     `json:"op" jsonschema:"add_copy, edit_copy, remove_copy, progress, favorite, wishlist, create_list, add_to_list, remove_from_list, import_steam, share_titles or revoke_share"`
+	GameID    int        `json:"gameId,omitempty" jsonschema:"Existing game ID for actions on a single title. Omit to create a new title."`
+	Title     string     `json:"title,omitempty" jsonschema:"Title for a new game or list only."`
+	System    string     `json:"system,omitempty" jsonschema:"add_copy or share_titles: sw, ps5, ps4, xbox, 3ds, cube, gba or pc"`
+	Kind      string     `json:"kind,omitempty" jsonschema:"add_copy only: digital or physical"`
+	Store     string     `json:"store,omitempty" jsonschema:"Optional store when adding or editing a copy"`
+	Edition   string     `json:"edition,omitempty" jsonschema:"Optional edition when adding or editing a copy"`
+	CopyID    string     `json:"copyId,omitempty" jsonschema:"edit_copy or remove_copy only"`
+	State     string     `json:"state,omitempty" jsonschema:"progress only: playing, pending, completed, paused, mastered or dropped"`
+	Hours     *float64   `json:"hours,omitempty" jsonschema:"progress only: hours played"`
+	Rating    *int       `json:"rating,omitempty" jsonschema:"progress only: 0 to 10"`
+	Enabled   *bool      `json:"enabled,omitempty" jsonschema:"Required for favorite and wishlist"`
+	ListID    string     `json:"listId,omitempty" jsonschema:"Required to add to or remove from a custom list"`
+}
+type proposalStatus struct {
+	ID string `json:"id"`
+}
+
+func changeIDs(ids []int, id int, want bool) ([]int, error) {
+	if slices.Contains(ids, id) == want {
+		return ids, conflict
+	}
+	if want {
+		return append(ids, id), nil
+	}
+	return slices.DeleteFunc(ids, func(x int) bool { return x == id }), nil
+}
+func applyAction(l *library.Library, a action) error {
+	if a.Request != "" || len(a.IDs) != 0 || len(a.Steam) != 0 || a.Share != "" {
+		return invalid
+	}
+	if a.Source != "" && (a.Op != "add_copy" || a.GameID != 0 || a.Title != "") {
+		return invalid
+	}
+	g := l.Find(a.GameID)
+	if a.Op != "create_list" && !(a.Op == "add_copy" && a.GameID == 0) && g == nil {
+		return errNotFound
+	}
+	if g != nil && len(g.Copies) == 0 && a.Op != "add_copy" && a.Op != "wishlist" {
+		return invalid
+	}
+	if a.Op != "add_copy" && (a.System != "" || a.Kind != "") ||
+		a.Op != "add_copy" && a.Op != "edit_copy" && (a.Store != "" || a.Edition != "" || a.Condition != "") ||
+		a.Op != "progress" && (a.State != "" || a.Hours != nil || a.Rating != nil) ||
+		a.Op != "remove_copy" && a.Op != "edit_copy" && a.CopyID != "" || a.Op != "favorite" && a.Op != "wishlist" && a.Enabled != nil ||
+		a.Op != "add_to_list" && a.Op != "remove_from_list" && a.ListID != "" ||
+		a.Op != "create_list" && !(a.Op == "add_copy" && a.GameID == 0) && a.Title != "" {
+		return invalid
+	}
+	switch a.Op {
+	case "add_copy":
+		if !slices.Contains(library.Systems, a.System) {
+			return invalid
+		}
+		if a.Source != "" {
+			entry, ok := catalog.ByRef(a.Source)
+			if !ok {
+				return invalid
+			}
+			if l.FindSource(a.Source) != nil {
+				return conflict
+			}
+			l.Games = append(l.Games, library.FromSource(entry, l.Next()))
+			g = &l.Games[len(l.Games)-1]
+		}
+		if g == nil {
+			if !library.Title(a.Title, 200) {
+				return invalid
+			}
+			title := library.Normalize(a.Title)
+			for j := range l.Games {
+				if library.Normalize(l.Games[j].Name) == title {
+					return conflict
+				}
+			}
+			l.Games = append(l.Games, library.Game{ID: l.Next(), Name: strings.TrimSpace(a.Title), Art: 7, Genre: "unknown", Platforms: []string{a.System}, State: "pending", Copies: []library.Copy{}})
+			g = &l.Games[len(l.Games)-1]
+		}
+		if !slices.Contains(g.Platforms, a.System) {
+			if g.Verified {
+				return invalid
+			}
+			g.Platforms = append(g.Platforms, a.System)
+		}
+		if a.Condition != "" && a.Kind != "physical" {
+			return invalid
+		}
+		if a.Condition == "" {
+			a.Condition = "good"
+		}
+		g.Copies = append(g.Copies, library.Copy{ID: randID(), Kind: a.Kind, Sys: a.System, Store: a.Store, Edition: a.Edition, Condition: a.Condition, Date: time.Now().UTC().Format(time.DateOnly)})
+		l.Wish = slices.DeleteFunc(l.Wish, func(i int) bool { return i == g.ID })
+	case "edit_copy":
+		j := slices.IndexFunc(g.Copies, func(c library.Copy) bool { return c.ID == a.CopyID })
+		if j < 0 {
+			return errNotFound
+		}
+		dst := &g.Copies[j]
+		old := *dst
+		if a.Store != "" {
+			dst.Store = a.Store
+		}
+		if a.Edition != "" {
+			dst.Edition = a.Edition
+		}
+		if a.Condition != "" {
+			if dst.Kind != "physical" {
+				return invalid
+			}
+			dst.Condition = a.Condition
+		}
+		if *dst == old {
+			return conflict
+		}
+	case "remove_copy":
+		if e := l.RemoveCopy(a.GameID, a.CopyID); e != nil {
+			return e
+		}
+	case "progress":
+		if a.State == "" && a.Hours == nil && a.Rating == nil {
+			return invalid
+		}
+		if a.State != "" {
+			g.State = a.State
+		}
+		if a.Hours != nil {
+			g.Hrs = *a.Hours
+		}
+		if a.Rating != nil {
+			g.Rating = *a.Rating
+		}
+	case "favorite":
+		if a.Enabled == nil {
+			return invalid
+		}
+		if g.Fav == *a.Enabled {
+			return conflict
+		}
+		g.Fav = *a.Enabled
+	case "wishlist":
+		if a.Enabled == nil || len(g.Copies) != 0 {
+			return invalid
+		}
+		ids, e := changeIDs(l.Wish, a.GameID, *a.Enabled)
+		if e != nil {
+			return e
+		}
+		l.Wish = ids
+	case "create_list":
+		if a.GameID != 0 || !library.Title(a.Title, 55) {
+			return invalid
+		}
+		for _, list := range l.Lists {
+			if strings.EqualFold(list.Label, a.Title) {
+				return conflict
+			}
+		}
+		l.Lists = append(l.Lists, library.List{ID: randID(), Label: strings.TrimSpace(a.Title), Games: []int{}})
+	case "add_to_list", "remove_from_list":
+		j := slices.IndexFunc(l.Lists, func(x library.List) bool { return x.ID == a.ListID })
+		if j < 0 {
+			return errNotFound
+		}
+		ids, e := changeIDs(l.Lists[j].Games, a.GameID, a.Op == "add_to_list")
+		if e != nil {
+			return e
+		}
+		l.Lists[j].Games = ids
+	default:
+		return invalid
+	}
+	if g != nil {
+		g.Touched = time.Now().UnixMilli()
+	}
+	return l.Validate()
+}
+
+var requestID = regexp.MustCompile("^[0-9A-Za-z._~-]{8,96}$")
+
+func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
+	if c.scope != writeScope {
+		return nil, errForbidden
+	}
+	key := a.Request
+	if key != "" && !requestID.MatchString(key) {
+		return nil, invalid
+	}
+	a.Request = ""
+	raw := encoded(a)
+	var id string
+	state := "pending"
+	err := s.transaction(ctx, func(tx *sql.Tx) error {
+		var count int
+		if e := tx.QueryRow("SELECT count(*) FROM connections WHERE id=? AND owner=? AND scope=? AND digest=? AND expires>?", c.id, c.owner, writeScope, c.digest, now()).Scan(&count); e != nil {
+			return e
+		}
+		if count != 1 {
+			return errForbidden
+		}
+		if key != "" {
+			var saved string
+			e := tx.QueryRow(`SELECT p.id,r.fingerprint,
+			CASE WHEN p.expires<=? THEN 'expired' WHEN p.status='pending' AND p.version!=o.version THEN 'stale' ELSE p.status END
+			FROM proposal_receipts r JOIN proposals p ON p.id=r.proposal JOIN owners o ON o.owner=p.owner
+			WHERE r.connection=? AND r.key=? AND p.owner=?`, now(), c.id, hash(key), c.owner).Scan(&id, &saved, &state)
+			if e == nil {
+				if saved != hash(string(raw)) {
+					return conflict
+				}
+				return nil
+			}
+			if e != sql.ErrNoRows {
+				return e
+			}
+		}
+		rec, e := load(ctx, tx, c.owner)
+		if e != nil {
+			return e
+		}
+		if e = reviewAction(ctx, tx, c.owner, &rec.Library, a, false); e != nil {
+			return e
+		}
+		remember := func() error {
+			if key == "" {
+				return nil
+			}
+			_, e := tx.Exec("INSERT INTO proposal_receipts VALUES(?,?,?,?)", c.id, hash(key), hash(string(raw)), id)
+			return e
+		}
+		e = tx.QueryRow("SELECT id FROM proposals WHERE owner=? AND connection=? AND version=? AND action=? AND expires>? AND status='pending'", c.owner, c.id, rec.Version, raw, now()).Scan(&id)
+		if e == nil {
+			return remember()
+		}
+		if e != sql.ErrNoRows {
+			return e
+		}
+		if e = tx.QueryRow("SELECT count(*) FROM proposals WHERE owner=? AND expires>? AND status='pending'", c.owner, now()).Scan(&count); e != nil {
+			return e
+		}
+		if count >= 30 {
+			return errLimit
+		}
+		id = randID()
+		if _, e = tx.Exec("INSERT INTO proposals VALUES(?,?,?,?,?,?,?,'pending')", id, c.owner, c.id, rec.Version, raw, now()+900, now()); e != nil {
+			return e
+		}
+		if e = remember(); e != nil {
+			return e
+		}
+		return logEvent(tx, c.owner, c.label, "propose_change")
+	})
+	if err != nil {
+		return nil, err
+	}
+	return m{"id": id, "status": state, "requires_user_confirmation": state == "pending", "review_url": s.cfg.Origin + "/?page=dots"}, nil
+}
+func (s *Server) proposal(ctx context.Context, c grant, p proposalStatus) (m, error) {
+	var state string
+	err := s.db.QueryRowContext(ctx, `SELECT CASE WHEN status='pending' AND p.version!=o.version THEN 'stale' ELSE status END
+ FROM proposals p JOIN owners o USING(owner) WHERE p.owner=? AND connection=? AND id=? AND expires>?`, c.owner, c.id, p.ID, now()).Scan(&state)
+	if err != nil {
+		return nil, err
+	}
+	return m{"status": state}, nil
+}
+
+// Only an authenticated browser with its own CSRF proof can commit a proposal.
+func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
+	var in struct {
+		Approve *bool `json:"approve"`
+	}
+	if parse(r, &in) != nil || in.Approve == nil {
+		return invalid
+	}
+	ctx := r.Context()
+	e := s.transaction(ctx, func(tx *sql.Tx) error {
+		var ver int
+		var payload []byte
+		var label string
+		e := tx.QueryRow(`SELECT p.version,p.action,c.label FROM proposals p JOIN connections c ON c.id=p.connection
+    WHERE p.id=? AND p.status='pending' AND p.owner=? AND c.owner=? AND c.scope=? AND p.expires>? AND c.deadline>?`, r.PathValue("id"), u.owner, u.owner, writeScope, now(), now()).Scan(&ver, &payload, &label)
+		if e != nil {
+			return e
+		}
+		state := "rejected"
+		if *in.Approve {
+			rec, e := load(ctx, tx, u.owner)
+			if e != nil {
+				return e
+			}
+			if ver != rec.Version {
+				return conflict
+			}
+			var act action
+			if json.Unmarshal(payload, &act) != nil {
+				return invalid
+			}
+			if e = reviewAction(ctx, tx, u.owner, &rec.Library, act, true); e != nil {
+				return e
+			}
+			if e = updatePhotos(tx, u.owner, &rec.Library, nil); e != nil {
+				return e
+			}
+			if e = rec.persist(tx, u.owner); e != nil {
+				return e
+			}
+			state = "approved"
+		}
+		// Preserve outcome but remove the request body once decided.
+		if _, e = tx.Exec("UPDATE proposals SET status=?,action=X'',expires=? WHERE id=? AND owner=?", state, now()+86400, r.PathValue("id"), u.owner); e != nil {
+			return e
+		}
+		return logEvent(tx, u.owner, label, state)
+	})
+	if e != nil {
+		return e
+	}
+	respond(w, 200, m{"approved": *in.Approve})
+	return nil
+}

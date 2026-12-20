@@ -1,0 +1,40 @@
+id,platforms,physical,year,genre,developer,art,name,wikidata
+10001,sw,true,2017,platformer,Nintendo,5,Super Mario Odyssey,Q28234671
+10002,sw,true,2017,action,Nintendo EPD / Bandai Namco Studios,6,ARMS,Q28312454
+10003,sw,true,2018,action,Sora Ltd. / Bandai Namco Studios,7,Super Smash Bros. Ultimate,Q54093632
+10004,sw,true,2019,strategy,Intelligent Systems / Koei Tecmo,21,Fire Emblem: Three Houses,Q54960673
+10005,sw,true,2019,adventure,Next Level Games,25,Luigi’s Mansion 3,Q56641109
+10006,sw,false,2020,action,HAL Laboratory,24,Kirby Fighters 2,Q99655088
+10007,sw,true,2021,explore,Bandai Namco Studios,16,New Pokémon Snap,Q96357198
+10008,sw,true,2022,action,Nintendo EPD,21,Splatoon 3,Q105552720
+10009,sw,true,2023,strategy,Intelligent Systems,4,Fire Emblem Engage,Q113956929
+10010,sw,true,2024,rpg,Acquire,28,Mario & Luigi: Brothership,Q126722673
+10011,sw,true,2024,adventure,Grezzo,8,The Legend of Zelda: Echoes of Wisdom,Q126722717
+10012,sw,true,2021,action,Nintendo EPD / MercurySteam,23,Metroid Dread,Q17006956
+10013,ps5,true,2024,platformer,Team Asobi,11,Astro Bot,Q126199700
+10014,ps5,true,2020,rpg,Bluepoint Games,4,Demon’s Souls (2020),Q96227146
+10015,ps4,true,2015,action,FromSoftware / Japan Studio,16,Bloodborne,Q17154554
+10016,ps4,true,2016,adventure,Japan Studio / genDESIGN,15,The Last Guardian,Q2701341
+10017,ps4,true,2017,action,Japan Studio,10,Gravity Rush 2,Q23013629
+10018,ps4,true,2013,action,Guerrilla Games / Sony Interactive Entertainment,27,Killzone Shadow Fall,Q5087859
+10019,ps4,true,2017,platformer,Japan Studio,11,Knack II,Q28127331
+10020,ps4,true,2014,action,Sucker Punch Productions,26,inFAMOUS Second Son,Q6028768
+10021,3ds,true,2012,sim,Nintendo EAD / Monolith Soft Inc.,14,Animal Crossing: New Leaf,Q44462
+10022,3ds,true,2012,strategy,Intelligent Systems,9,Fire Emblem Awakening,Q3072790
+10023,3ds,true,2011,racing,Nintendo EAD / Retro Studios,17,Mario Kart 7,Q1117024
+10024,3ds,true,2016,platformer,HAL Laboratory,11,Kirby: Planet Robobot,Q23011263
+10025,3ds,true,2013,adventure,Nintendo EAD,8,The Legend of Zelda: A Link Between Worlds,Q11300470
+10026,3ds,true,2014,platformer,HAL Laboratory,13,Kirby: Triple Deluxe,Q3197316
+10027,cube,true,2003,racing,Amusement Vision,2,F-Zero GX,Q1940315
+10028,cube,true,2001,action,HAL Laboratory,4,Super Smash Bros. Melee,Q1052131
+10029,cube,true,2003,racing,Nintendo EAD,17,Mario Kart: Double Dash!!,Q5721431
+10030,cube,true,2005,strategy,Intelligent Systems,16,Fire Emblem: Path of Radiance,Q2463814
+10031,cube,true,2003,rpg,Genius Sonority,9,Pokémon Colosseum,Q2291002
+10032,cube,true,2003,racing,HAL Laboratory,3,Kirby Air Ride,Q2181182
+10033,gba,true,2002,action,Nintendo R&D1,27,Metroid Fusion,Q2478949
+10034,gba,true,2004,action,Nintendo R&D1,23,Metroid: Zero Mission,Q2012171
+10035,gba,true,2004,adventure,Capcom,24,The Legend of Zelda: The Minish Cap,Q474798
+10036,gba,true,2004,rpg,Game Freak,8,Pokémon Emerald,Q2045645
+10037,gba,true,2004,strategy,Intelligent Systems,26,Fire Emblem: The Sacred Stones,Q150169
+10038,gba,true,2001,racing,Nintendo Cube,2,F-Zero: Maximum Velocity,Q953869
+10041,pc|ps4|sw|xbox|ps5,true,2020,action,Supergiant Games,4,Hades,Q59756366

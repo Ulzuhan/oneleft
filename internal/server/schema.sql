@@ -1,0 +1,78 @@
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+PRAGMA busy_timeout = 5000;
+PRAGMA synchronous = FULL;
+
+CREATE TABLE IF NOT EXISTS owners (
+    owner TEXT PRIMARY KEY,
+    version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
+    collection BLOB NOT NULL,
+    authorization BLOB NOT NULL,
+    checked INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    digest TEXT PRIMARY KEY,
+    owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS logins (
+    state TEXT PRIMARY KEY,
+    browser TEXT NOT NULL,
+    verifier TEXT NOT NULL,
+    nonce TEXT NOT NULL,
+    target TEXT NOT NULL,
+    expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS photos (
+    owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    id TEXT NOT NULL, jpeg BLOB NOT NULL,
+    PRIMARY KEY (owner,id)
+);
+CREATE TABLE IF NOT EXISTS shares (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    audience TEXT NOT NULL CHECK(audience IN ('public','link','invite')),
+    invite TEXT NOT NULL, scope TEXT NOT NULL, label TEXT NOT NULL,
+    snapshot BLOB NOT NULL, created INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS shares_owner ON shares(owner);
+CREATE TABLE IF NOT EXISTS imports (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    version INTEGER NOT NULL, items BLOB NOT NULL, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS clients (
+    id TEXT PRIMARY KEY, label TEXT NOT NULL, redirect TEXT NOT NULL,
+    expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS consent (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    client TEXT NOT NULL, redirect TEXT NOT NULL, scope TEXT NOT NULL, resource TEXT NOT NULL,
+    state TEXT NOT NULL, challenge TEXT NOT NULL, expires INTEGER NOT NULL,
+    code TEXT UNIQUE, session TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS connections (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    label TEXT NOT NULL, kind TEXT NOT NULL, client TEXT NOT NULL, scope TEXT NOT NULL,
+    digest TEXT UNIQUE NOT NULL, refresh TEXT UNIQUE, created INTEGER NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0, expires INTEGER NOT NULL, deadline INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS connections_owner ON connections(owner);
+CREATE TABLE IF NOT EXISTS proposals (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    connection TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL, action BLOB NOT NULL, expires INTEGER NOT NULL,
+    stamp INTEGER NOT NULL, status TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS proposals_owner ON proposals(owner);
+CREATE TABLE IF NOT EXISTS activity (
+    owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE, label TEXT NOT NULL,
+    event TEXT NOT NULL, stamp INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS activity_owner ON activity(owner,stamp);
+CREATE TABLE IF NOT EXISTS proposal_receipts (
+    connection TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+    key TEXT NOT NULL, fingerprint TEXT NOT NULL,
+    proposal TEXT NOT NULL REFERENCES proposals(id) ON DELETE CASCADE,
+    PRIMARY KEY(connection,key)
+);
+CREATE INDEX IF NOT EXISTS receipts_proposal ON proposal_receipts(proposal);
+PRAGMA user_version = 2;
