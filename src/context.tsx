@@ -1,6 +1,17 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, ChevronRight, Heart, X, Search } from 'lucide-react'
-import { type Account, type System, type Game, type Badge, has, hardware, norm, only } from './library'
+import {
+  type Account,
+  type System,
+  type Game,
+  type Badge,
+  has,
+  hardware,
+  norm,
+  only,
+  nativePlatform,
+  collected,
+} from './library'
 import { translations } from './words'
 import type { Session } from './api'
 export const languages = { es: 'Español', en: 'English', fr: 'Français', de: 'Deutsch' }
@@ -20,10 +31,16 @@ export type Page =
   | 'directory'
 export type Route = { page: Page; system?: System; filter?: string; phys?: boolean; list?: string }
 export type Overlay = {
+  csv?: () => void
   draft?: Game
   edition?: string
   ids?: number[]
   type:
+    | 'files'
+    | 'bulk'
+    | 'merge'
+    | 'covers'
+    | 'archive'
     | 'pickSystem'
     | 'add'
     | 'copy'
@@ -32,6 +49,7 @@ export type Overlay = {
     | 'demo'
     | 'share'
     | 'links'
+    | 'refreshShare'
     | 'pick'
     | 'badges'
     | 'profile'
@@ -274,11 +292,13 @@ export function Progress({
     </div>
   )
 }
+import { TitleCover } from './Posters'
 export function Cover({
   g,
   small = false,
 }: {
-  g: Pick<Game, 'art' | 'name'> & Partial<Pick<Game, 'id' | 'cover'>>
+  g: Pick<Game, 'art' | 'name'> &
+    Partial<Pick<Game, 'id' | 'cover' | 'artChosen' | 'year' | 'platforms' | 'copies' | 'wikidata'>>
   small?: boolean
 }) {
   if (g.cover)
@@ -287,6 +307,8 @@ export function Cover({
         <img decoding="async" loading="lazy" alt="" src={g.cover} />
       </span>
     )
+  if (g.name && !g.artChosen && (!g.id || g.id > 1536 || g.wikidata))
+    return <TitleCover g={g} small={small} />
   const id = g.id || 0,
     art = g.art
   const key = art < 8,
@@ -419,11 +441,11 @@ export function Grid({
     <>
       <div className="shelf" ref={ref}>
         {rows.map((g) => {
-          const owned = has(g, sys, phys),
+          const owned = mode === 'set' && sys ? collected(g, sys, phys) : has(g, sys, phys),
             missing = mode === 'set' && !owned
           const subtitle = missing
             ? has(g, sys)
-              ? t('noPhysical')
+              ? t(sys && collected(g, sys) ? 'noPhysical' : 'item_subscription')
               : t('absent')
             : mode === 'set'
               ? t('owned')
@@ -444,7 +466,7 @@ export function Grid({
                 ) : (
                   only(g) && (
                     <span className="tag on-poster">
-                      {hardware(g.platforms[0]).short} · {t('exclusive')}
+                      {hardware(nativePlatform(g)!).short} · {t('exclusive')}
                     </span>
                   )
                 )}
@@ -493,8 +515,22 @@ export function Grid({
     </>
   )
 }
-export const matchGame = (g: Game, value: string) =>
-  !value || norm(g.name + ' ' + g.studio).includes(norm(value))
+export const matchGame = (g: Game, value: string, account?: Account) => {
+  if (!value) return true
+  const q = norm(value)
+  const year = q.match(/^(.+) (19[5-9]\d|20\d\d)$/)
+  const match = (title: string) => {
+    const text = norm(title)
+    return text.includes(q) || (!!year && String(g.year) === year[2] && text.includes(year[1]))
+  }
+  return (
+    match(g.name + ' ' + g.studio + ' ' + (g.year || '')) ||
+    !!account?.search?.[g.id]?.some(match) ||
+    g.copies.some((c) =>
+      norm([c.edition, c.region, c.barcode, c.store, c.boxLanguage].join(' ')).includes(q),
+    )
+  )
+}
 export function Empty({ text, action }: { text?: string; action?: ReactNode }) {
   const { t } = useApp()
   return (

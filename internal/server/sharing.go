@@ -49,6 +49,7 @@ type snapshot struct {
 
 func (s *Server) shareRoutes() {
 	s.private("POST /api/v1/shares", s.share)
+	s.private("POST /api/v1/shares/{id}/refresh", s.refreshShare)
 	s.private("DELETE /api/v1/shares/{id}", s.unshare)
 	s.mux.HandleFunc("GET /api/v1/shares/{id}", s.readShare)
 	s.mux.HandleFunc("GET /api/v1/directory", s.directory)
@@ -195,9 +196,9 @@ func (s *Server) unshare(w http.ResponseWriter, r *http.Request, u user) error {
 	return nil
 }
 func (s *Server) readShare(w http.ResponseWriter, r *http.Request) {
-	var owner, invite string
+	var owner, invite, audience string
 	var data []byte
-	if e := s.db.QueryRowContext(r.Context(), "SELECT shares.owner,invite,snapshot FROM shares JOIN owners USING(owner) WHERE id=? AND length(authorization)>0", r.PathValue("id")).Scan(&owner, &invite, &data); e != nil {
+	if e := s.db.QueryRowContext(r.Context(), "SELECT shares.owner,invite,audience,snapshot FROM shares JOIN owners USING(owner) WHERE id=? AND length(authorization)>0", r.PathValue("id")).Scan(&owner, &invite, &audience, &data); e != nil {
 		bad(w, errNotFound)
 		return
 	}
@@ -209,7 +210,7 @@ func (s *Server) readShare(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	if invite != "" {
+	if audience == "invite" || invite != "" {
 		u, e := s.identity(r)
 		if e != nil {
 			bad(w, e)
@@ -273,4 +274,60 @@ func (s *Server) directory(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	respond(w, 200, out)
+}
+
+// A refresh replaces only the visible snapshot. Its audience, owner, invite,
+// original scope and public URL are immutable. The confirmation is bound to
+// both views, so a stale tab cannot replace a more recent publication.
+func (s *Server) refreshShare(w http.ResponseWriter, r *http.Request, u user) error {
+	var in struct {
+		Version  int    `json:"version"`
+		Reviews  bool   `json:"reviews"`
+		IDs      []int  `json:"ids"`
+		Revision string `json:"revision"`
+	}
+	if parse(r, &in) != nil {
+		return invalid
+	}
+	id := r.PathValue("id")
+	ctx := r.Context()
+	var out m
+	err := s.transaction(ctx, func(tx *sql.Tx) error {
+		var old []byte
+		input := shareInput{IDs: in.IDs, Reviews: in.Reviews, Version: in.Version}
+		if e := tx.QueryRow("SELECT audience,invite,scope,snapshot FROM shares WHERE id=? AND owner=?", id, u.owner).Scan(&input.Audience, &input.Invite, &input.Scope, &old); e != nil {
+			return e
+		}
+		if input.Audience == "invite" && !handlePattern.MatchString(input.Invite) {
+			return conflict
+		}
+		rec, e := load(ctx, tx, u.owner)
+		if e != nil {
+			return e
+		}
+		if rec.Version != in.Version {
+			return conflict
+		}
+		next, e := project(&rec.Library, input)
+		if e != nil {
+			return e
+		}
+		raw := encoded(next)
+		revision := hash("publish/" + id + "/" + hash(string(old)) + "/" + hash(string(encoded(input))) + "/" + hash(string(raw)))
+		if in.Revision == "" {
+			out = m{"revision": revision, "before": json.RawMessage(old), "after": next}
+			return nil
+		}
+		if in.Revision != revision {
+			return conflict
+		}
+		_, e = tx.Exec("UPDATE shares SET label=?,snapshot=? WHERE owner=? AND id=?", next.Label, raw, u.owner, id)
+		out = m{"saved": true}
+		return e
+	})
+	if err != nil {
+		return err
+	}
+	compressed(w, r, out)
+	return nil
 }

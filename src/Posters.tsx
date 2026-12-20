@@ -1,0 +1,152 @@
+import { useState, type CSSProperties } from 'react'
+import { ImageIcon, Search } from 'lucide-react'
+import { hardware, type Game } from './library'
+import { useApp } from './context'
+import { api } from './api'
+
+// A typographic jacket stays distinguishable at shelf size. Its design and
+// colour come from the title, not a repeated illustration of a different game.
+export function TitleCover({ g, small }: { g: Pick<Game, 'name'> & Partial<Game>; small: boolean }) {
+  let seed = 2166136261
+  for (const c of g.name) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619) >>> 0
+  const sys = g.copies?.[0]?.sys || g.platforms?.[0]
+  const palettes = [
+    ['#071531', '#6156dc', '#91eeff'],
+    ['#280e1f', '#d44728', '#ffbd55'],
+    ['#0b173c', '#214ec7', '#58d0ff'],
+    ['#0d2026', '#035e60', '#a1ed97'],
+    ['#1b0f38', '#a33172', '#ff9765'],
+    ['#181420', '#595363', '#f4e6d0'],
+    ['#251330', '#8037e0', '#f4a6ff'],
+    ['#0a1831', '#0556ab', '#fee43d'],
+  ][seed % 8]
+  const style = {
+    '--ink': palettes[0],
+    '--mid': palettes[1],
+    '--sky': palettes[2],
+    '--angle': ((seed >>> 9) % 90) + 10 + 'deg',
+    '--size': Math.max(7, Math.min(16, 110 / Math.sqrt(Math.max(1, g.name.length) * 4.5))) + 'cqi',
+  } as CSSProperties
+  const shape = (seed >>> 6) & 3
+  return (
+    <span
+      className={'cover title-cover tc-' + shape + (small ? ' tiny' : '')}
+      aria-hidden="true"
+      style={style}
+    >
+      <span className="tc-print">
+        {Array.from({ length: 7 }, (_, i) => (
+          <i key={i} style={{ '--i': i } as CSSProperties} />
+        ))}
+      </span>
+      {small ? (
+        <b className="tc-mark">
+          {g.name
+            .match(/[\p{L}\p{N}]/gu)
+            ?.slice(0, 2)
+            .join('')}
+        </b>
+      ) : (
+        <span className="tc-copy">
+          <b>{g.name}</b>
+          <span>
+            {sys ? hardware(sys).short : 'OneLeft'}
+            {g.year ? ' · ' + g.year : ''}
+          </span>
+        </span>
+      )}
+    </span>
+  )
+}
+
+type Entry = { title: string; image: string; year: number; systems: string[] }
+export function CoverOptions({
+  game,
+  change,
+  useFile,
+}: {
+  game: Game
+  change: (g: Game) => void
+  useFile: (f?: File) => Promise<void>
+}) {
+  const { t, session } = useApp()
+  const [results, show] = useState<Entry[]>()
+  const [busy, setBusy] = useState(false)
+  const [error, warn] = useState(false)
+  const url = (k: string) => '/api/v1/covers/igdb/' + encodeURIComponent(k)
+  async function request(item?: Entry) {
+    if (busy) return
+    setBusy(true)
+    warn(false)
+    try {
+      if (!item) {
+        const r = await api<{ results: Entry[] }>('/api/v1/covers/search', { title: game.name })
+        show(r.results)
+      } else {
+        const response = await fetch(url(item.image), { signal: AbortSignal.timeout(15000) })
+        if (!response.ok) throw Error()
+        await useFile(new File([await response.blob()], 'cover.jpg', { type: 'image/jpeg' }))
+      }
+    } catch {
+      warn(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const photos = game.copies.filter((c) => c.photo)
+  return (
+    <>
+      <button
+        className="quiet"
+        type="button"
+        onClick={() => change({ ...game, artChosen: false, cover: undefined })}
+      >
+        <ImageIcon />
+        {t('usePoster')}
+      </button>
+      {!!photos.length && (
+        <div className="photo-picker">
+          <small>{t('useCopyPhoto')}</small>
+          {photos.map((c) => (
+            <button type="button" key={c.id} onClick={() => change({ ...game, cover: c.photo })}>
+              <img alt={t('photo')} src={c.photo} />
+              <span>
+                {hardware(c.sys).name} · {c.edition || t('standard')}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {session.coverSearch && (
+        <div className="photo-picker">
+          <p className="mini">
+            {t('igdbNotice')}{' '}
+            <a href="https://www.igdb.com/" target="_blank" rel="noreferrer">
+              IGDB ↗
+            </a>
+          </p>
+          <button
+            type="button"
+            disabled={busy || !game.name.trim()}
+            className="btn slim"
+            onClick={() => request()}
+          >
+            <Search />
+            {t('coverLookup')}
+          </button>
+          {error && <p role="alert">{t('connectionIssue')}</p>}
+          {results?.length === 0 && <p>{t('noResults')}</p>}
+          {results?.map((item) => (
+            <button key={item.image} type="button" disabled={busy} onClick={() => request(item)}>
+              <img loading="lazy" src={url(item.image)} alt="" />
+              <span>
+                {item.title} · {item.year || ''}
+                <small>{item.systems.join(' · ')}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}

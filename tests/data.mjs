@@ -1,8 +1,12 @@
 import fs from 'node:fs'
+import ts from 'typescript'
+import evidence from '../internal/library/evidence.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { translations } from '../src/words.ts'
 import { parseFile } from '../src/steamFiles.ts'
 import {
+  genres,
+  states,
   emptyAccount,
   emptyGame,
   blankCopy,
@@ -37,9 +41,64 @@ for (const lang of languages) {
 }
 assert.ok(app.services.some((t) => t.slug === 'statusdrop'))
 assert.ok(!app.services.some((t) => t.slug === 'nook'))
+for (const key of [
+  ...genres,
+  ...states,
+  ...[
+    'owned',
+    'subscription',
+    'sealed',
+    'opened',
+    'yes',
+    'no',
+    'na',
+    'cartridge',
+    'disc',
+    'keyCard',
+    'code',
+    'other',
+  ].map((k) => 'item_' + k),
+  'new',
+  'mint',
+  'good',
+  'wear',
+  'physical',
+  'digital',
+  'invite',
+  'link',
+  'public',
+  'badgeSet',
+  'badgePhysical',
+  'big',
+  'shelf',
+  'played',
+  'regular',
+]) {
+  assert.ok(translations[key], 'runtime translation: ' + key)
+}
+for (const ref of Object.values(evidence))
+  if (ref.id) assert.ok(translations['edition' + ref.id], 'summary for ' + ref.id)
 const files = fs.readdirSync('src').filter((file) => file.endsWith('.tsx'))
 for (const file of files) {
   const text = fs.readFileSync('src/' + file, 'utf8')
+  const node = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const check = (e) => {
+    if (ts.isConditionalExpression(e)) {
+      check(e.whenTrue)
+      check(e.whenFalse)
+    } else if (ts.isStringLiteral(e)) assert.ok(translations[e.text], file + ' translation ' + e.text)
+  }
+  function walk(e) {
+    if (
+      ts.isCallExpression(e) &&
+      ts.isIdentifier(e.expression) &&
+      e.expression.text === 't' &&
+      e.arguments[0]
+    )
+      check(e.arguments[0])
+    ts.forEachChild(e, walk)
+  }
+  walk(node)
   for (const [, key] of text.matchAll(/\bt\(\s*['"]([^'"]+)['"]\s*[,)]/g))
     assert.ok(translations[key], file + ' · ' + key)
 }

@@ -1,0 +1,513 @@
+{
+  "Q28234671": {
+    "id": 10001,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q28234671"
+  },
+  "Q28312454": {
+    "id": 10002,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q28312454"
+  },
+  "Q54093632": {
+    "id": 10003,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q54093632"
+  },
+  "Q54960673": {
+    "id": 10004,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q54960673"
+  },
+  "Q56641109": {
+    "id": 10005,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q56641109"
+  },
+  "Q99655088": {
+    "id": 10006,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q99655088"
+  },
+  "Q96357198": {
+    "id": 10007,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q96357198"
+  },
+  "Q105552720": {
+    "id": 10008,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q105552720"
+  },
+  "Q113956929": {
+    "id": 10009,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q113956929"
+  },
+  "Q126722673": {
+    "id": 10010,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q126722673"
+  },
+  "Q126722717": {
+    "id": 10011,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q126722717"
+  },
+  "Q17006956": {
+    "id": 10012,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q17006956"
+  },
+  "Q126199700": {
+    "id": 10013,
+    "native": "ps5",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q126199700"
+  },
+  "Q96227146": {
+    "id": 10014,
+    "native": "ps5",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q96227146"
+  },
+  "Q17154554": {
+    "id": 10015,
+    "native": "ps4",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q17154554"
+  },
+  "Q2701341": {
+    "id": 10016,
+    "native": "ps4",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q2701341"
+  },
+  "Q23013629": {
+    "id": 10017,
+    "native": "ps4",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q23013629"
+  },
+  "Q5087859": {
+    "id": 10018,
+    "native": "ps4",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q5087859"
+  },
+  "Q28127331": {
+    "id": 10019,
+    "native": "ps4",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q28127331"
+  },
+  "Q6028768": {
+    "id": 10020,
+    "native": "ps4",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q6028768"
+  },
+  "Q44462": {
+    "id": 10021,
+    "native": "3ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q44462"
+  },
+  "Q3072790": {
+    "id": 10022,
+    "native": "3ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q3072790"
+  },
+  "Q1117024": {
+    "id": 10023,
+    "native": "3ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q1117024"
+  },
+  "Q23011263": {
+    "id": 10024,
+    "native": "3ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q23011263"
+  },
+  "Q11300470": {
+    "id": 10025,
+    "native": "3ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q11300470"
+  },
+  "Q3197316": {
+    "id": 10026,
+    "native": "3ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q3197316"
+  },
+  "Q1940315": {
+    "id": 10027,
+    "native": "cube",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q1940315"
+  },
+  "Q1052131": {
+    "id": 10028,
+    "native": "cube",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q1052131"
+  },
+  "Q5721431": {
+    "id": 10029,
+    "native": "cube",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q5721431"
+  },
+  "Q2463814": {
+    "id": 10030,
+    "native": "cube",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q2463814"
+  },
+  "Q2291002": {
+    "id": 10031,
+    "native": "cube",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q2291002"
+  },
+  "Q2181182": {
+    "id": 10032,
+    "native": "cube",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q2181182"
+  },
+  "Q2478949": {
+    "id": 10033,
+    "native": "gba",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q2478949"
+  },
+  "Q2012171": {
+    "id": 10034,
+    "native": "gba",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q2012171"
+  },
+  "Q474798": {
+    "id": 10035,
+    "native": "gba",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q474798"
+  },
+  "Q2045645": {
+    "id": 10036,
+    "native": "gba",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q2045645"
+  },
+  "Q150169": {
+    "id": 10037,
+    "native": "gba",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q150169"
+  },
+  "Q953869": {
+    "id": 10038,
+    "native": "gba",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q953869"
+  },
+  "Q59756366": {
+    "id": 10041,
+    "native": "pc|ps4|sw|xbox|ps5",
+    "format": "multi",
+    "reviewed": "2026-12-20",
+    "source": "https://www.wikidata.org/wiki/Q59756366"
+  },
+  "Q131767872": {
+    "id": 10042,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Mario-Kart-World-2790000.html"
+  },
+  "Q133804475": {
+    "id": 10043,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Donkey-Kong-Bananza-2785804.html"
+  },
+  "Q133804482": {
+    "id": 10044,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Kirby-Air-Riders-2785805.html"
+  },
+  "Q133804382": {
+    "id": 10045,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/hyrule-warriors-age-of-imprisonment-121582/"
+  },
+  "Q136231548": {
+    "id": 10046,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/yoshi-and-the-mysterious-book-125658/"
+  },
+  "Q133804575": {
+    "id": 10047,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Drag-x-Drive-2785803.html"
+  },
+  "Q136231667": {
+    "id": 10048,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/mario-tennis-fever-121592/"
+  },
+  "Q136231470": {
+    "id": 10049,
+    "native": "sw2",
+    "format": "keyCard",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Pokemon-Pokopia-2915161.html"
+  },
+  "Q133806623": {
+    "id": 10050,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/au/games/nintendo-switch-2/nintendo-switch-2-welcome-tour/"
+  },
+  "Q134822854": {
+    "id": 10051,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/splatoon-raiders-125682/"
+  },
+  "Q28129061": {
+    "id": 10052,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/splatoon-2-105635/"
+  },
+  "Q69557147": {
+    "id": 10053,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/ring-fit-adventure-switch/"
+  },
+  "Q110875040": {
+    "id": 10054,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/nintendo-switch-sports-114528/"
+  },
+  "Q94397518": {
+    "id": 10055,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/paper-mario-the-origami-king-us-110720/"
+  },
+  "Q61831178": {
+    "id": 10056,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/super-mario-maker-2-110236/"
+  },
+  "Q47208788": {
+    "id": 10057,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/mario-tennis-aces-switch/"
+  },
+  "Q30612356": {
+    "id": 10058,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/store/products/yoshi-s-crafted-world-108304/"
+  },
+  "Q98969837": {
+    "id": 10059,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/hyrule-warriors-age-of-calamity-110729/"
+  },
+  "Q61727129": {
+    "id": 10060,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/astral-chain-switch/"
+  },
+  "Q54936079": {
+    "id": 10061,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/us/store/products/super-mario-party-108391/"
+  },
+  "Q5884557": {
+    "id": 10062,
+    "native": "ps3",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.gran-turismo.com/us/products/gt6/"
+  },
+  "Q773395": {
+    "id": 10063,
+    "native": "ps3",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.gran-turismo.com/us/products/gt5/"
+  },
+  "Q608954": {
+    "id": 10064,
+    "native": "ps3",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://blog.playstation.com/2012/10/24/killzone-trilogy-and-killzone-hd-available-now-on-ps3/"
+  },
+  "Q528128": {
+    "id": 10065,
+    "native": "ps3",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://blog.playstation.com/2012/10/24/killzone-trilogy-and-killzone-hd-available-now-on-ps3/"
+  },
+  "Q1135241": {
+    "id": 10066,
+    "native": "wii",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Wii/Wii-Sports-Resort-283982.html"
+  },
+  "Q877492": {
+    "id": 10067,
+    "native": "wii",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Wii/Wii-Play-283949.html"
+  },
+  "Q71936": {
+    "id": 10068,
+    "native": "wii",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Wii/Wii-Sports-283971.html"
+  },
+  "Q1151487": {
+    "id": 10069,
+    "native": "wii",
+    "format": "disc",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/News/2009/In-shops-now-Wii-Fit-Plus-251326.html"
+  },
+  "Q301555": {
+    "id": 10070,
+    "native": "ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/New-Super-Mario-Bros-271969.html"
+  },
+  "Q858564": {
+    "id": 10071,
+    "native": "ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/Mario-Kart-DS-271518.html"
+  },
+  "Q877501": {
+    "id": 10072,
+    "native": "ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/Animal-Crossing-Wild-World-270011.html"
+  },
+  "Q868545": {
+    "id": 10073,
+    "native": "ds",
+    "format": "cartridge",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/The-Legend-of-Zelda-Spirit-Tracks-273300.html"
+  },
+  "Q124672125": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-20",
+    "source": "https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Leyendas-Pokemon-Z-A-Nintendo-Switch-2-Edition-2827849.html"
+  },
+  "Q126199525": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-20",
+    "source": "https://www.koeitecmoeurope.com/dw_origins/uk/"
+  }
+}

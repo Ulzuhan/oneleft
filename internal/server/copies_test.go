@@ -64,7 +64,7 @@ func TestPhotoProposalsSwitch2(t *testing.T) {
 		t.Fatal("not 3 copies")
 	}
 	challenge := call(read, "console_challenge", m{"system": "Nintendo Switch 2", "physical": true})
-	if challenge["total"] != float64(3) || challenge["owned"] != float64(1) {
+	if challenge["total"] != float64(8) || challenge["owned"] != float64(1) {
 		t.Fatal("false exclusives", challenge)
 	}
 	args := m{"system": "sw", "kind": "physical", "wikidata": "Q124672125", "edition": "Nintendo Switch 2 Edition"}

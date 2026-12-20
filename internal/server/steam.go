@@ -16,6 +16,7 @@ func (s *Server) steamRoutes() {
 func (s *Server) preview(w http.ResponseWriter, r *http.Request, u user) error {
 	var in struct {
 		Version int          `json:"version"`
+		SteamID string       `json:"steamId"`
 		Games   []steam.Item `json:"games"`
 	}
 	if parse(r, &in) != nil {
@@ -28,6 +29,21 @@ func (s *Server) preview(w http.ResponseWriter, r *http.Request, u user) error {
 	}
 	if rec.Version != in.Version {
 		return conflict
+	}
+	if in.SteamID != "" {
+		if len(in.Games) != 0 || !steamID.MatchString(in.SteamID) {
+			return invalid
+		}
+		if s.cfg.SteamKey == "" {
+			return errNotFound
+		}
+		if !s.allowed("steam:"+u.owner, 5) {
+			return errLimit
+		}
+		in.Games, e = s.ownedGames(ctx, in.SteamID)
+		if e != nil {
+			return e
+		}
 	}
 	p, e := steam.Plan(&rec.Library, in.Games)
 	if e != nil {

@@ -18,6 +18,7 @@ import { Guide, Apps, Header, SignIn } from './Shell'
 import { OneLeftMark } from './Brand'
 import { Library, Ledger, Consoles, Console, Awards } from './Browse'
 import { MedalArt } from './Art'
+import { InventoryDialogs } from './Inventory'
 import { GameDialogs } from './Game'
 import { Lists, SocialDialogs, Profile, Preview, Directory, Published } from './Social'
 import { Dots, ConnectDialogs, Consent } from './Dots'
@@ -26,6 +27,7 @@ import { Stats } from './Stats'
 import { api, library, session, save, Fault, type Session } from './api'
 import './style.css'
 import './connected.css'
+import './collection.css'
 
 const query = () => new URLSearchParams(location.search)
 const initialLang = document.documentElement.lang as Lang
@@ -169,7 +171,7 @@ function App() {
         }
       } else if (e instanceof Fault && [401, 403].includes(e.status)) {
         location.reload()
-      } else toast(t('unsaved'))
+      } else toast(t(e instanceof Fault && e.status === 507 ? 'storageLimit' : 'unsaved'))
       return false
     } finally {
       saving.current = false
@@ -386,6 +388,7 @@ function App() {
             <div key={stack.length + overlay.type + (overlay.id ?? '')}>
               {overlay.type === 'demo' ? <Guide /> : overlay.type === 'apps' ? <Apps /> : null}
               <GameDialogs />
+              <InventoryDialogs />
               <ConnectDialogs />
               <SocialDialogs />
             </div>

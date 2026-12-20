@@ -23,13 +23,14 @@ var Systems = platform.Codes()
 var Statuses = []string{"playing", "pending", "completed", "paused", "mastered", "dropped"}
 var genres = []string{"adventure", "mystery", "racing", "explore", "rpg", "sim", "action", "puzzle", "platformer", "strategy", "sport", "unknown"}
 
-const Release = "2026.12-2"
+const Release = "2026.12-3"
 const ManualStart = 100000
 
 var ErrInvalid = errors.New("invalid")
 var ErrConflict = errors.New("conflict")
 
 type Copy struct {
+	Details
 	ID        string `json:"id"`
 	Sys       string `json:"sys"`
 	Kind      string `json:"kind"`
@@ -46,6 +47,7 @@ type Steam struct {
 	CopyID  string `json:"copyId"`
 }
 type Game struct {
+	ArtChosen   bool     `json:"artChosen,omitempty"`
 	Cover       string   `json:"cover,omitempty"`
 	Source      string   `json:"wikidata,omitempty"`
 	ID          int      `json:"id"`
@@ -75,23 +77,27 @@ type List struct {
 	Games []int  `json:"games"`
 }
 type Library struct {
-	Games   []Game   `json:"games"`
-	Pins    []int    `json:"pins"`
-	Lists   []List   `json:"lists"`
-	Bio     string   `json:"bio"`
-	Alias   string   `json:"alias"`
-	Visible []string `json:"visibleBadges"`
-	Wish    []int    `json:"wish"`
+	Focus      string               `json:"focus,omitempty"`
+	Milestones map[string]Milestone `json:"milestones,omitempty"`
+	Games      []Game               `json:"games"`
+	Pins       []int                `json:"pins"`
+	Lists      []List               `json:"lists"`
+	Bio        string               `json:"bio"`
+	Alias      string               `json:"alias"`
+	Visible    []string             `json:"visibleBadges"`
+	Wish       []int                `json:"wish"`
 }
 type Change struct {
-	Version int       `json:"version"`
-	Games   []Game    `json:"games"`
-	Pins    *[]int    `json:"pins,omitempty"`
-	Lists   *[]List   `json:"lists,omitempty"`
-	Bio     *string   `json:"bio,omitempty"`
-	Alias   *string   `json:"alias,omitempty"`
-	Visible *[]string `json:"visibleBadges,omitempty"`
-	Wish    *[]int    `json:"wish,omitempty"`
+	Focus    *string   `json:"focus,omitempty"`
+	Remember bool      `json:"remember,omitempty"`
+	Version  int       `json:"version"`
+	Games    []Game    `json:"games"`
+	Pins     *[]int    `json:"pins,omitempty"`
+	Lists    *[]List   `json:"lists,omitempty"`
+	Bio      *string   `json:"bio,omitempty"`
+	Alias    *string   `json:"alias,omitempty"`
+	Visible  *[]string `json:"visibleBadges,omitempty"`
+	Wish     *[]int    `json:"wish,omitempty"`
 }
 type Badge struct {
 	Key  string `json:"key"`
@@ -139,6 +145,7 @@ func New(alias string) Library {
 // A player's personal titles and their copies are never used as release evidence.
 func (l *Library) Catalog() {
 	present := map[int]bool{}
+	covered := map[string]bool{}
 	for i := range l.Games {
 		g := &l.Games[i]
 		present[g.ID] = true
@@ -156,6 +163,15 @@ func (l *Library) Catalog() {
 			g.Year = c.Year
 			g.Studio = c.Studio
 		} else if g.Source != "" {
+			if ref, ok := g.release(); ok {
+				covered[g.Source] = true
+				g.Physical = ref.Physical
+				for _, sys := range ref.Platforms {
+					if !slices.Contains(g.Platforms, sys) {
+						g.Platforms = append(g.Platforms, sys)
+					}
+				}
+			}
 			// Refresh available systems only. Preserve all copy data and manual
 			// corrections, including systems missing from the current index.
 			if entry, known := metadata.ByRef(g.Source); known {
@@ -168,7 +184,7 @@ func (l *Library) Catalog() {
 		}
 	}
 	for _, g := range catalog {
-		if !present[g.ID] {
+		if !present[g.ID] && !covered[g.Source] {
 			g.Platforms = slices.Clone(g.Platforms)
 			l.Games = append(l.Games, g)
 		}
@@ -198,7 +214,7 @@ func (g *Game) Has(sys string, physical bool) bool {
 	return false
 }
 func (g *Game) Exclusive(sys string, physical bool) bool {
-	c, ok := canonical[g.ID]
+	c, ok := g.release()
 	return ok && len(c.Platforms) == 1 && (sys == "" || sys == c.Platforms[0]) && (!physical || c.Physical)
 }
 func (l *Library) Badges() []Badge {
@@ -227,15 +243,16 @@ func (l *Library) Badges() []Badge {
 		if !g.Exclusive("", false) {
 			continue
 		}
-		sys := canonical[g.ID].Platforms[0]
+		entry, _ := g.release()
+		sys := entry.Platforms[0]
 
 		for j := 0; j <= 1; j++ {
-			if j == 1 && !canonical[g.ID].Physical {
+			if j == 1 && !entry.Physical {
 				continue
 			}
 			b := &out[bins[sys]+j]
 			b.Max++
-			if g.Has(sys, j == 1) {
+			if g.Collected(sys, j == 1) {
 				b.N++
 			}
 		}
@@ -298,7 +315,7 @@ var pricePattern = regexp.MustCompile(`^[0-9]{1,6}(\.[0-9]{1,2})?$`)
 var photoPattern = regexp.MustCompile(`^/api/v1/photos/[0-9a-f]{64}$`)
 
 func (c *Copy) valid() bool {
-	if !identifier.MatchString(c.ID) || !platform.Known(c.Sys) || !slices.Contains([]string{"physical", "digital"}, c.Kind) || !slices.Contains([]string{"new", "mint", "good", "wear"}, c.Condition) {
+	if !identifier.MatchString(c.ID) || !platform.Known(c.Sys) || !slices.Contains([]string{"physical", "digital"}, c.Kind) || !slices.Contains([]string{"", "new", "mint", "good", "wear"}, c.Condition) || !c.Details.valid(c.Kind) {
 		return false
 	}
 	if !Bounded(c.Store, 80) || !Bounded(c.Edition, 100) || c.Photo != "" && (c.Kind != "physical" || !photoPattern.MatchString(c.Photo)) {
@@ -349,6 +366,9 @@ func (g *Game) Validate() error {
 	return nil
 }
 func (l *Library) Validate() error {
+	if l.Focus != "" && !platform.Known(l.Focus) {
+		return ErrInvalid
+	}
 	if len(l.Games) > 50000 || len(l.Games) < len(catalog) || len(l.Lists) > 250 || len(l.Pins) > 5000 || len(l.Visible) > 24 || !Title(l.Alias, 32) || !Bounded(l.Bio, 200) || l.Pins == nil || l.Wish == nil || l.Lists == nil || l.Visible == nil {
 		return ErrInvalid
 	}
@@ -380,8 +400,8 @@ func (l *Library) Validate() error {
 		}
 		ids[g.ID] = len(g.Copies) > 0
 	}
-	for k := range canonical {
-		if _, ok := ids[k]; !ok {
+	for k, c := range canonical {
+		if _, ok := ids[k]; !ok && (k <= 10044 || !sources[c.Source]) {
 			return ErrInvalid
 		}
 	}
@@ -451,6 +471,9 @@ func (l *Library) Apply(c Change) error {
 		} else {
 			g.Verified = false
 			g.Physical = false
+			if reviewed, ok := g.release(); ok {
+				g.Physical = reviewed.Physical
+			}
 			if g.Source != "" && g.Source != old.Source {
 				if _, ok := metadata.ByRef(g.Source); !ok {
 					return ErrInvalid
@@ -469,8 +492,22 @@ func (l *Library) Apply(c Change) error {
 				g.Steam = nil
 			}
 		}
+		for i := range g.Copies {
+			cp := &g.Copies[i]
+			if idx := slices.IndexFunc(old.Copies, func(o Copy) bool { return o.ID == cp.ID }); idx >= 0 {
+				if old.Copies[idx].Added > 0 && cp.Added == 0 {
+					return ErrConflict
+				}
+				cp.Added = old.Copies[idx].Added
+			} else {
+				cp.Added = time.Now().Unix()
+			}
+		}
 		g.Touched = time.Now().UnixMilli()
 		*old = g
+	}
+	if c.Focus != nil {
+		l.Focus = *c.Focus
 	}
 	if c.Pins != nil {
 		l.Pins = *c.Pins

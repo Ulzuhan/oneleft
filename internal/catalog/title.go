@@ -57,3 +57,14 @@ func Labels(ref string) []string {
 	}
 	return strings.Split(x.records[i].terms, "\x1f")
 }
+
+var trailingYear = regexp.MustCompile(`^(.+?)\s+\(?(19[5-9]\d|20\d\d)\)?$`)
+
+// A trailing year is an optional disambiguator. Always keep exact literal
+// title matches, including titles that genuinely end in a four-digit number.
+func QueryYear(query string) (string, string) {
+	if m := trailingYear.FindStringSubmatch(strings.TrimSpace(query)); m != nil && len(TitleKey(m[1])) > 1 {
+		return TitleKey(m[1]), m[2]
+	}
+	return "", ""
+}

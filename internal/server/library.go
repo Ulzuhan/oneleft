@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/Ulzuhan/oneleft/internal/catalog"
 	"github.com/Ulzuhan/oneleft/internal/library"
 	_ "golang.org/x/image/webp"
 )
@@ -23,6 +24,7 @@ type rower interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
 type record struct {
+	Search map[int][]string `json:"search,omitempty"`
 	library.Library
 	Version int             `json:"version"`
 	Rewards []library.Badge `json:"rewards"`
@@ -30,13 +32,19 @@ type record struct {
 }
 
 func load(ctx context.Context, db rower, owner string) (record, error) {
-	var data []byte
+	var data, extension []byte
 	var rec record
-	if err := db.QueryRowContext(ctx, "SELECT version,collection FROM owners WHERE owner=?", owner).Scan(&rec.Version, &data); err != nil {
+	if err := db.QueryRowContext(ctx, `SELECT version,collection,details FROM owners LEFT JOIN collection_extension USING(owner) WHERE owner=?`, owner).Scan(&rec.Version, &data, &extension); err != nil {
 		return rec, err
 	}
 	if err := json.Unmarshal(data, &rec.Library); err != nil {
 		return rec, err
+	}
+	if err := rec.restoreDetails(extension); err != nil {
+		return rec, err
+	}
+	if len(extension) == 0 && rec.Version > 1 {
+		rec.PreviousGoals()
 	}
 	rec.Catalog()
 	return rec, nil
@@ -45,8 +53,9 @@ func (rec *record) persist(tx *sql.Tx, owner string) error {
 	if err := rec.Validate(); err != nil {
 		return err
 	}
-	b := encoded(rec.Library)
-	if len(b) > 24<<20 {
+	rec.recordMilestones()
+	b, extras := rec.compatible()
+	if len(b)+len(extras) > 24<<20 {
 		return errLimit
 	}
 	result, e := tx.Exec("UPDATE owners SET version=version+1,collection=? WHERE owner=? AND version=?", b, owner, rec.Version)
@@ -56,14 +65,20 @@ func (rec *record) persist(tx *sql.Tx, owner string) error {
 	if n, _ := result.RowsAffected(); n != 1 {
 		return conflict
 	}
+	if _, e = tx.Exec("INSERT INTO collection_extension(owner,details) VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET details=excluded.details", owner, extras); e != nil {
+		return e
+	}
 	rec.Version++
 	return nil
 }
 func (s *Server) libraryRoutes() {
 	s.private("GET /api/v1/library", s.fetch)
+	s.private("GET /api/v1/history", s.history)
+	s.private("POST /api/v1/history/{id}/undo", s.undo)
 	s.private("POST /api/v1/catalogue", s.catalogue)
 	s.private("POST /api/v1/changes", s.change)
 	s.private("POST /api/v1/copies/move", s.moveCopy)
+	s.private("POST /api/v1/games/merge", s.merge)
 	s.private("GET /api/v1/photos/{id}", s.photo)
 }
 func compressed(w http.ResponseWriter, r *http.Request, v any) {
@@ -89,6 +104,12 @@ func (s *Server) fetch(w http.ResponseWriter, r *http.Request, u user) error {
 	if err != nil {
 		return err
 	}
+	rec.Search = make(map[int][]string)
+	for _, g := range rec.Games {
+		if a := catalog.Aliases(g.Source); len(a) > 1 || len(a) == 1 && a[0] != g.Name {
+			rec.Search[g.ID] = a
+		}
+	}
 	compressed(w, r, rec)
 	return nil
 }
@@ -105,6 +126,11 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 		if len(photos) >= 3 {
 			return errLimit
 		}
+		slot, e := s.pictureSlot(r.Context())
+		if e != nil {
+			return e
+		}
+		defer slot()
 		id, b, e := toJPEG(*field)
 		if e != nil {
 			return e
@@ -134,8 +160,21 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 			return conflict
 		}
 		prev := rec.Lists
-		if e = rec.Apply(input); e != nil {
+		single := reversibleCorrection(&rec.Library, input)
+		if input.Remember {
+			if input.Lists != nil || input.Pins != nil || input.Focus != nil || input.Bio != nil || input.Visible != nil || input.Alias != nil || input.Wish != nil || len(photos) > 0 {
+				return invalid
+			}
+			if e = applyBulkEdits(ctx, tx, u.owner, &rec, input.Games); e != nil {
+				return e
+			}
+		} else if e = rec.Apply(input); e != nil {
 			return e
+		}
+		if single != 0 {
+			if _, e := rememberChanges(ctx, tx, u.owner, "copy", &rec, map[int][]string{single: nil}); e != nil {
+				return e
+			}
 		}
 		if input.Lists != nil {
 			for _, v := range prev {
@@ -156,7 +195,7 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 		for i := range input.Games {
 			changed = append(changed, *rec.Find(input.Games[i].ID))
 		}
-		output = m{"version": rec.Version, "games": changed, "visibleBadges": rec.Visible, "rewards": rec.Goals()}
+		output = m{"version": rec.Version, "games": changed, "visibleBadges": rec.Visible, "rewards": rec.Goals(), "milestones": rec.Milestones}
 		return nil
 	})
 	if err != nil {
@@ -202,7 +241,16 @@ func updatePhotos(tx *sql.Tx, owner string, l *library.Library, add map[string][
 		}
 	}
 	if len(used) > 2048 {
-		return errLimit
+		return errCapacity
+	}
+	if len(add) > 0 {
+		var bytes int64
+		for _, v := range add {
+			bytes += int64(len(v))
+		}
+		if e := fitUpload(tx, bytes, uploadHighWater); e != nil {
+			return e
+		}
 	}
 	for id, b := range add {
 		if _, e := tx.Exec("INSERT OR IGNORE INTO photos VALUES(?,?,?)", owner, id, b); e != nil {
@@ -271,6 +319,9 @@ func (s *Server) moveCopy(w http.ResponseWriter, r *http.Request, u user) error 
 		}
 		id, e = rec.Reassign(in.From, in.CopyID, in.To, in.Title)
 		if e != nil {
+			return e
+		}
+		if _, e = rememberChanges(ctx, tx, u.owner, "move", &rec, map[int][]string{in.From: nil, id: nil}); e != nil {
 			return e
 		}
 		return rec.persist(tx, u.owner)

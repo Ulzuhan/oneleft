@@ -15,7 +15,8 @@ type Selection = Map<number, number>
 const defaults = (rows: Row[]) =>
   new Map(rows.filter((r) => r.match !== 'same' && r.match !== 'choose').map((r) => [r.appid, r.target]))
 export function Steam() {
-  const { t, reload, acc, close, toast, num } = useApp()
+  const { t, reload, acc, close, toast, num, session } = useApp()
+  const [steamId, idChange] = useState('')
   const [preview, setPlan] = useState<Plan>()
   const [choices, choose] = useState<Selection>(new Map())
   const [busy, block] = useState(false),
@@ -38,8 +39,8 @@ export function Steam() {
     },
     [],
   )
-  async function open(files: File[]) {
-    if (busy || !files.length) return
+  async function open(files: File[], direct = false) {
+    if (busy || (!files.length && !direct)) return
     block(true)
     warn('')
     try {
@@ -53,7 +54,10 @@ export function Steam() {
         if (games.length > 20000) throw Error('steamSize')
       }
       if (!live.current) return
-      const plan = await api<Plan>('/api/v1/steam/preview', { version: acc.version, games })
+      const plan = await api<Plan>('/api/v1/steam/preview', {
+        version: acc.version,
+        ...(direct ? { steamId } : { games }),
+      })
       key.current = plan.id
       if (!live.current) {
         discard()
@@ -64,7 +68,9 @@ export function Steam() {
       query('')
       show(40)
     } catch (e) {
-      if (e instanceof Fault && e.status === 409) {
+      if (direct && e instanceof Fault && e.status !== 409)
+        warn(e.status === 404 ? 'steamPrivate' : e.status === 400 ? 'steamIncomplete' : 'connectionIssue')
+      else if (e instanceof Fault && e.status === 409) {
         await reload().catch(() => {})
         warn('steamConflict')
       } else
@@ -162,6 +168,30 @@ export function Steam() {
       )}
       {!preview ? (
         <>
+          {session.steamDirect && (
+            <form
+              className="form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void open([], true)
+              }}
+            >
+              <p className="muted mini">{t('steamDirectHint')}</p>
+              <label>
+                SteamID64
+                <input
+                  inputMode="numeric"
+                  pattern="[0-9]{17}"
+                  value={steamId}
+                  maxLength={17}
+                  onChange={(e) => idChange(e.target.value.trim())}
+                />
+              </label>
+              <button className="btn" disabled={busy || !/^\d{17}$/.test(steamId)}>
+                {t('steamDirectPreview')}
+              </button>
+            </form>
+          )}
           <label
             className={'file-input' + (drag ? ' hovering' : '')}
             onDragOver={(e) => {

@@ -104,3 +104,14 @@ func TestSwitchEditionsAndRetro(t *testing.T) {
 		}
 	}
 }
+func TestSearchByYearAndAlias(t *testing.T) {
+	for _, s := range []string{"Leyendas Pokémon Z-A 2025", "Pokémon Legends Z-A (2025)"} {
+		rows, n := Search(s, "sw2", 0, 10)
+		if n < 1 || rows[0].Ref != "Q124672125" {
+			t.Fatal(s, n)
+		}
+	}
+	if _, n := Search("Leyendas Pokémon Z-A (1994)", "sw2", 0, 10); n > 0 {
+		t.Fatal("year ignored")
+	}
+}

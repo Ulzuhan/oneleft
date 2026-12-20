@@ -10,6 +10,8 @@ export function Stats() {
     shelf = owned(acc)
   const [year, choose] = useState(new Date().getFullYear()),
     [sys, system] = useState<System | 'all'>('all')
+  const priced = rows.filter((r) => r.c.price !== '')
+  const undated = rows.filter((r) => !r.c.date)
   const years = Array.from(
     new Set([
       new Date().getFullYear(),
@@ -65,10 +67,7 @@ export function Stats() {
           [
             <Wallet />,
             t('spent'),
-            money(
-              rows.reduce((n, r) => n + Number(r.c.price), 0),
-              lang,
-            ),
+            money(priced.length ? priced.reduce((n, r) => n + Number(r.c.price), 0) : '', lang),
           ],
         ].map(([icon, label, value], i) => (
           <div key={i} className="metric">
@@ -80,6 +79,11 @@ export function Stats() {
           </div>
         ))}
       </div>
+      {rows.length > 0 && (undated.length > 0 || priced.length < rows.length) && (
+        <p className="data-coverage">
+          {t('statsCoverage', num(undated.length), num(priced.length), num(rows.length))}
+        </p>
+      )}
       <div className="charts">
         <section className="panel">
           <h2>{t('byState')}</h2>

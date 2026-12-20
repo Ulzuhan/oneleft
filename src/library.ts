@@ -1,4 +1,5 @@
 // Domain DTOs mirror internal/library. Only the server assigns reviewed release data.
+import evidence from '../internal/library/evidence.json' with { type: 'json' }
 import registry from '../internal/platform/systems.json' with { type: 'json' }
 
 export type System = keyof typeof registry
@@ -31,10 +32,20 @@ export type Copy = {
   store: string
   edition: string
   date: string
-  condition: 'new' | 'mint' | 'good' | 'wear'
+  added?: number
+  condition: '' | 'new' | 'mint' | 'good' | 'wear'
+  medium?: string
+  region?: string
+  boxLanguage?: string
+  barcode?: string
+  access?: string
+  seal?: string
+  box?: string
+  manual?: string
   photo?: string
 }
 export type Game = {
+  artChosen?: boolean
   cover?: string
   wikidata?: string
   id: number
@@ -76,6 +87,9 @@ export type Badge = {
   max: number
 }
 export type Account = {
+  search?: Record<number, string[]>
+  focus?: System | ''
+  milestones?: Record<string, { at: number; selection: string; target: number; previous?: boolean }>
   version: number
   rewards: Badge[]
   games: Game[]
@@ -96,14 +110,32 @@ export const norm = (s: string) =>
     .trim()
 export const has = (g: Game, sys?: System, physical = false) =>
   g.copies.some((c) => (!sys || c.sys === sys) && (!physical || c.kind === 'physical'))
-export const only = (g: Game, sys?: System) =>
-  g.verified && g.platforms.length === 1 && (!sys || g.platforms[0] === sys)
+export const releaseFor = (g: Game) =>
+  g.wikidata && Object.hasOwn(evidence, g.wikidata)
+    ? evidence[g.wikidata as keyof typeof evidence]
+    : undefined
+export const nativePlatform = (g: Game) => {
+  const ref = releaseFor(g)
+  if (ref && ref.id && isSystem(ref.native)) return ref.native
+  return g.verified && g.platforms.length === 1 ? g.platforms[0] : undefined
+}
+export const only = (g: Game, sys?: System) => {
+  const native = nativePlatform(g)
+  return !!native && (!sys || native === sys)
+}
+export const collected = (g: Game, sys: System, physical = false) =>
+  g.copies.some(
+    (c) =>
+      c.sys === sys &&
+      c.access !== 'subscription' &&
+      (!physical || (c.kind === 'physical' && c.medium !== 'code')),
+  )
 export const won = (g: Game) => g.state === 'completed' || g.state === 'mastered'
 export const cardById = (a: Account, id: number) => a.games.find((g) => g.id === id)
 export const owned = (a: Account) => a.games.filter((g) => has(g))
 export const sets = (a: Account, sys: System, physical = false) => {
   const all = a.games.filter((g) => only(g, sys) && (!physical || g.physical))
-  const missing = all.filter((g) => !has(g, sys, physical))
+  const missing = all.filter((g) => !collected(g, sys, physical))
   return { all, missing, max: all.length, n: all.length - missing.length }
 }
 export const formatCount = (a: Account) => a.games.reduce((n, g) => n + g.copies.length, 0)
@@ -124,8 +156,8 @@ export function blankCopy(sys: System, kind: Copy['kind'] = sys === 'pc' ? 'digi
     kind,
     store: '',
     price: '',
-    date: today(),
-    condition: 'good',
+    date: '',
+    condition: '',
     edition: '',
   }
 }
@@ -259,4 +291,16 @@ export function copyMatch(game: Game, copy: Copy) {
     } else return 'identicalCopy'
   }
   return result
+}
+export function focusSystem(acc: Account): System | undefined {
+  if (acc.focus && isSystem(acc.focus)) return acc.focus
+  const counts = platformTotals(acc)
+  const candidates = badges(acc).filter((b) => b.sys && b.type === 'set' && counts.has(b.sys))
+  const current = candidates.sort(
+    (a, b) =>
+      Number(unlocked(a)) - Number(unlocked(b)) ||
+      b.n / b.max - a.n / a.max ||
+      (counts.get(b.sys!) || 0) - (counts.get(a.sys!) || 0),
+  )[0]
+  return current?.sys || [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!)[0]
 }

@@ -75,4 +75,28 @@ CREATE TABLE IF NOT EXISTS proposal_receipts (
     PRIMARY KEY(connection,key)
 );
 CREATE INDEX IF NOT EXISTS receipts_proposal ON proposal_receipts(proposal);
+-- Optional data, isolated from the v2 document so downgrades can still write it.
+CREATE TABLE IF NOT EXISTS collection_extension (
+    owner TEXT PRIMARY KEY REFERENCES owners(owner) ON DELETE CASCADE, details BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS shelf_drafts (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    connection TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE, payload BLOB NOT NULL,
+    expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS drafts_owner ON shelf_drafts(owner);
+CREATE TABLE IF NOT EXISTS shelf_history (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    kind TEXT NOT NULL, payload BLOB NOT NULL, stamp INTEGER NOT NULL, expires INTEGER NOT NULL,
+    titles INTEGER NOT NULL DEFAULT 0, decisions INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS history_owner ON shelf_history(owner,stamp);
+CREATE TABLE IF NOT EXISTS restore_plans (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL UNIQUE REFERENCES owners(owner) ON DELETE CASCADE,
+    version INTEGER NOT NULL, collection BLOB NOT NULL, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS restore_files (
+    plan TEXT NOT NULL REFERENCES restore_plans(id) ON DELETE CASCADE,
+    id TEXT NOT NULL, jpeg BLOB, PRIMARY KEY(plan,id)
+);
 PRAGMA user_version = 2;

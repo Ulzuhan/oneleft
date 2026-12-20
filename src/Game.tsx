@@ -1,3 +1,5 @@
+import { CoverOptions } from './Posters'
+import { CollectorFields } from './Collector'
 import { PlatformPicker } from './PlatformPicker'
 import { useState, type FormEvent } from 'react'
 import {
@@ -50,6 +52,8 @@ import {
   genres,
   splitTitle,
   editionKey,
+  releaseFor,
+  nativePlatform,
   copyMatch,
   nextID,
   emptyGame,
@@ -60,8 +64,8 @@ import { Lookup, Source } from './Lookup'
 import { translations } from './words'
 export const story = (g: Game, t: T) =>
   g.description ??
-  (g.verified && translations['edition' + g.id]
-    ? t('edition' + g.id)
+  ((g.verified || releaseFor(g)?.id) && translations['edition' + (releaseFor(g)?.id || g.id)]
+    ? t('edition' + (releaseFor(g)?.id || g.id))
     : translations['story' + g.art] && g.id <= 1536
       ? t('story' + g.art)
       : '')
@@ -147,11 +151,13 @@ function Detail({ g }: { g: Game }) {
   const [tab, set] = useState(overlay?.tab || 'overview')
   const ok = has(g),
     pinned = acc.pins.includes(g.id)
-  const sub = g.verified
-    ? only(g)
-      ? t('exclusive') + ' · ' + hardware(g.platforms[0]).name
-      : t('multi')
-    : t('unknown')
+  const ref = releaseFor(g)
+  const sub =
+    g.verified || ref?.id
+      ? only(g)
+        ? t('exclusive') + ' · ' + hardware(nativePlatform(g)!).name
+        : t('multi')
+      : t(ref?.format === 'multi' ? 'multi' : ref?.format === 'edition' ? 'edition' : 'unknown')
   return (
     <Modal heading={g.name} wide sub={sub}>
       <div className="game-info">
@@ -164,6 +170,23 @@ function Detail({ g }: { g: Game }) {
           </div>
           {story(g, t) && <p>{story(g, t)}</p>}
           <Source game={g} />
+          {ref && (
+            <details className="explain release-ref">
+              <summary>{t(only(g) ? 'whyExclusive' : 'whyExcluded')}</summary>
+              <p>
+                {only(g)
+                  ? t('nativeGame', hardware(nativePlatform(g)!).name)
+                  : t(ref.format === 'edition' ? 'specialEdition' : 'multiGame')}
+              </p>
+              <p>
+                {only(g) && <>{t(ref.format === 'download' ? 'digital' : 'item_' + ref.format)} · </>}
+                <a href={ref.source} target="_blank" rel="noreferrer">
+                  {t('checkedOn', ref.reviewed)} ↗
+                </a>
+              </p>
+              {only(g) && <p>{t('setsOwnership')}</p>}
+            </details>
+          )}
           <div className="row-stats">
             {g.steam && (
               <span>
@@ -397,7 +420,7 @@ function Add() {
   const { title, edition } = splitTitle(q)
   const preferred = edition ? 'sw2' : sys
   const rows = acc.games
-    .filter((g) => (!preferred || g.platforms.includes(preferred)) && matchGame(g, title))
+    .filter((g) => (!preferred || g.platforms.includes(preferred)) && matchGame(g, title, acc))
     .sort(
       (a, b) =>
         Number(norm(b.name) === norm(title)) - Number(norm(a.name) === norm(title)) ||
@@ -613,6 +636,14 @@ function Metadata({ g }: { g?: Game }) {
               )}
             </div>
             <small>{t('coverPrivate')}</small>
+            <CoverOptions
+              game={m}
+              useFile={cover}
+              change={(next) => {
+                set(next)
+                show(false)
+              }}
+            />
           </>
         )}
         {m.cover && !choose && <small>{t('coverPrivate')}</small>}
@@ -624,7 +655,7 @@ function Metadata({ g }: { g?: Game }) {
                 aria-label={t('photoTitle') + ' ' + (art + 1)}
                 key={art}
                 onClick={() => {
-                  set({ ...m, art, cover: undefined })
+                  set({ ...m, art, artChosen: true, cover: undefined })
                   flag(false)
                   show(false)
                 }}
@@ -702,7 +733,7 @@ function Metadata({ g }: { g?: Game }) {
   )
 }
 function EditCopy({ g }: { g: Game }) {
-  const { overlay, t, mutate, close, back } = useApp()
+  const { overlay, t, mutate, close, back, lang } = useApp()
   const existing = g.copies.find((c) => c.id === overlay?.copy)
   const first = overlay?.sys || g.platforms[0]
   const [copy, change] = useState<Copy>(
@@ -720,8 +751,23 @@ function EditCopy({ g }: { g: Game }) {
   const [del, setDel] = useState(false),
     [error, setError] = useState(''),
     [loading, setLoad] = useState(false)
+  const [eraseOK, erase] = useState(false)
+  const clearing =
+    copy.kind === 'digital'
+      ? !!(
+          copy.photo ||
+          copy.box ||
+          copy.medium ||
+          copy.manual ||
+          copy.seal ||
+          copy.boxLanguage ||
+          copy.barcode ||
+          (existing?.kind === 'physical' && copy.condition)
+        )
+      : !!copy.access
   const [acknowledged, confirm] = useState(false)
   const patch = (p: Partial<Copy>) => {
+    if ('kind' in p) erase(false)
     if (['sys', 'kind', 'edition', 'store'].some((k) => k in p)) confirm(false)
     change((v) => ({ ...v, ...p }))
   }
@@ -748,10 +794,21 @@ function EditCopy({ g }: { g: Game }) {
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (loading || wrongEdition || (duplicate && !acknowledged)) return
+    if (loading || wrongEdition || (duplicate && !acknowledged) || (clearing && !eraseOK)) return
     const clean = {
       ...copy,
       photo: copy.kind === 'physical' ? copy.photo : undefined,
+      ...(copy.kind === 'physical'
+        ? { access: undefined }
+        : {
+            box: undefined,
+            seal: undefined,
+            manual: undefined,
+            barcode: undefined,
+            boxLanguage: undefined,
+            medium: undefined,
+            condition: existing?.kind === 'digital' ? existing.condition : ('' as const),
+          }),
       price: copy.price !== '' ? Number(copy.price).toFixed(2) : '',
     }
     if (
@@ -839,7 +896,7 @@ function EditCopy({ g }: { g: Game }) {
           </Field>
           <Field label={t('edition')}>
             <input
-              maxLength={70}
+              maxLength={100}
               placeholder={t('standard')}
               value={copy.edition}
               onChange={(e) => patch({ edition: e.target.value })}
@@ -869,7 +926,7 @@ function EditCopy({ g }: { g: Game }) {
               min="0"
               max="999999"
               step=".01"
-              placeholder="0,00"
+              placeholder={t('unspecified')}
               value={copy.price}
               onChange={(e) => patch({ price: e.target.value })}
             />
@@ -882,6 +939,7 @@ function EditCopy({ g }: { g: Game }) {
                 value={copy.condition}
                 onChange={(e) => patch({ condition: e.target.value as Copy['condition'] })}
               >
+                <option value="">{t('unspecified')}</option>
                 {['new', 'mint', 'good', 'wear'].map((s) => (
                   <option key={s} value={s}>
                     {t(s)}
@@ -911,6 +969,18 @@ function EditCopy({ g }: { g: Game }) {
               </div>
             )}
           </>
+        )}
+        <CollectorFields copy={copy} patch={patch} />
+        {clearing && (
+          <label className="notice tick">
+            <input type="checkbox" checked={eraseOK} onChange={(e) => erase(e.target.checked)} />
+            {t(copy.kind === 'digital' ? 'erasePhysical' : 'eraseDigital')}
+          </label>
+        )}
+        {existing?.added && (
+          <p className="mini muted">
+            {t('addedOn')} · {new Date(existing.added * 1000).toLocaleDateString(lang)}
+          </p>
         )}
         {wrongEdition && (
           <p role="alert" className="notice">
@@ -946,7 +1016,7 @@ function EditCopy({ g }: { g: Game }) {
           </button>
           <button
             type="submit"
-            disabled={loading || wrongEdition || (duplicate && !acknowledged)}
+            disabled={loading || wrongEdition || (duplicate && !acknowledged) || (clearing && !eraseOK)}
             className="btn primary"
           >
             {t(existing ? 'save' : duplicate ? 'another' : 'addCopy')}
@@ -981,7 +1051,7 @@ function MoveCopy({ g, copy, cancel }: { g: Game; copy: Copy; cancel: () => void
         (!row.verified ||
           (row.platforms.includes(copy.sys) && (row.physical || copy.kind === 'digital'))) &&
         !(isSteam && row.steam) &&
-        matchGame(row, label),
+        matchGame(row, label, acc),
     )
     .sort((a, b) => Number(b.verified) - Number(a.verified))
   const fresh =
