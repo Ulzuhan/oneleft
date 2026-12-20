@@ -1,5 +1,16 @@
 # Changes in OneLeft
 
+## 1.0.0
+
+- Separate purchase and entry dates. Keep missing price and condition unknown. Preserve old records and offer an optional review with undo.
+- Select and approve clear matches from several photos in one step. Correct platform, format or edition before deciding. Resume review drafts for 24 hours with fresh confirmation. Keep uncertain matches, duplicates and sensitive actions separate.
+- Find regional titles by alias and year, pin your preferred challenge and work with searchable console and edition filters on mobile. Choose private covers individually or match files by name.
+- Record collector details, correct copies individually or in bulk, and combine or split records. Review recent corrections and undo only what is still unchanged.
+- Expand the verified selection from 41 to 70 exclusives across ten consoles. Track physical availability, sources, past completions and current progress separately.
+- Export and restore games, editions, photos, lists, private notes and ratings. Compare shared snapshots and publish to the same audience and URL after review.
+- Keep Steam ACF and JSON imports. Steam Web API and IGDB cover lookup are optional, disabled by default.
+- The supported rollback target is 0.2.0. Read [the upgrade notes](README.md#upgrading-from-020) before changing the image.
+
 ## 0.2.0
 
 - Search 95 platforms by name, manufacturer or abbreviation. Nintendo Switch 2 has a separate collection and its own selection of challenges.
