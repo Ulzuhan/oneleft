@@ -545,7 +545,7 @@ export function Consoles() {
                 </div>
                 <div className="machine-data">
                   <p className="eyebrow">
-                    {s.family} · {num(count)} {t('games')}
+                    {s.family} · {t('gameTotal', num(count))}
                   </p>
                   <h2>
                     {s.name}

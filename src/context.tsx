@@ -12,7 +12,7 @@ import {
   nativePlatform,
   collected,
 } from './library'
-import { translations } from './words'
+import { formatMessage } from './words'
 import type { Session } from './api'
 export const languages = { es: 'Español', en: 'English', fr: 'Français', de: 'Deutsch' }
 export type Lang = keyof typeof languages
@@ -73,10 +73,7 @@ export type T = (key: string, ...args: (number | string)[]) => string
 export const locale = (lang: Lang) => ({ es: 'es-ES', en: 'en-GB', fr: 'fr-FR', de: 'de-DE' })[lang]
 export function translate(lang: Lang): T {
   const i = Object.keys(languages).indexOf(lang)
-  return (key, ...args) => {
-    if (!translations[key]) throw new Error('i18n missing key ' + key)
-    return translations[key][i].replace(/\{(\d+)\}/g, (_, n) => String(args[Number(n)] ?? ''))
-  }
+  return (key, ...args) => formatMessage(i, key, ...args)
 }
 export const compact = (n: number, lang: Lang) =>
   new Intl.NumberFormat(locale(lang), { useGrouping: 'always', maximumFractionDigits: 1 }).format(n)

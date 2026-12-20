@@ -1,4 +1,84 @@
 export const translations: Record<string, [string, string, string, string]> = {
+  archiveAdditions: [
+    'Nuevos en tu colección',
+    'New to your collection',
+    'Ajouts à ta collection',
+    'Neu in deiner Sammlung',
+  ],
+  archiveMatches: [
+    'Los registros que coinciden se omiten. Puedes añadir otras ediciones por separado.',
+    'Matching records are skipped. You can select other editions separately.',
+    'Les doublons sont ignorés. Tu peux choisir d’autres éditions séparément.',
+    'Übereinstimmende Einträge werden übersprungen. Weitere Ausgaben kannst du einzeln auswählen.',
+  ],
+  titleTotal: ['{0} títulos', '{0} titles', '{0} titres', '{0} Titel'],
+  titleTotalOne: ['{0} título', '{0} title', '{0} titre', '{0} Titel'],
+  copyTotal: ['{0} copias', '{0} copies', '{0} exemplaires', '{0} Exemplare'],
+  copyTotalOne: ['{0} copia', '{0} copy', '{0} exemplaire', '{0} Exemplar'],
+  imageTotal: ['{0} imágenes', '{0} images', '{0} images', '{0} Bilder'],
+  imageTotalOne: ['{0} imagen', '{0} image', '{0} image', '{0} Bild'],
+  listTotal: ['{0} listas', '{0} lists', '{0} listes', '{0} Listen'],
+  listTotalOne: ['{0} lista', '{0} list', '{0} liste', '{0} Liste'],
+  gameTotal: ['{0} juegos', '{0} games', '{0} jeux', '{0} Spiele'],
+  gameTotalOne: ['{0} juego', '{0} game', '{0} jeu', '{0} Spiel'],
+  yearTotalOne: ['{0} compra en {1}', '{0} purchase in {1}', '{0} achat en {1}', '{0} Kauf im Jahr {1}'],
+  batchReadyOne: ['{0} lista', '{0} ready', '{0} prêt', '{0} bereit'],
+  batchDupesOne: [
+    '{0} posible duplicado',
+    '{0} possible duplicate',
+    '{0} doublon possible',
+    '{0} mögliches Duplikat',
+  ],
+  batchAddOne: ['Añadir {0} copia', 'Add {0} copy', 'Ajouter {0} exemplaire', '{0} Exemplar hinzufügen'],
+  batchConfirmOne: [
+    'Revisa la copia seleccionada. Solo se añadirá la que ves aquí.',
+    'Check the selected copy. Only this copy will be added.',
+    'Vérifie l’exemplaire choisi. Seul celui-ci sera ajouté.',
+    'Prüfe das ausgewählte Exemplar. Nur dieses wird hinzugefügt.',
+  ],
+  undoDoneOne: [
+    'Cambios deshechos en {0} juego',
+    'Changes undone for {0} game',
+    'Modifications annulées pour {0} jeu',
+    'Änderungen an {0} Spiel rückgängig gemacht',
+  ],
+  undoSkippedOne: [
+    'Se conserva {0} juego con cambios posteriores',
+    'Keeping {0} game with later edits',
+    'Conservation de {0} jeu modifié depuis',
+    '{0} später bearbeitetes Spiel bleibt unverändert',
+  ],
+  undoListOne: [
+    'Se revertirán los cambios en {0} juego',
+    'Undo changes for {0} game',
+    'Annuler les modifications de {0} jeu',
+    'Änderungen an {0} Spiel rückgängig machen',
+  ],
+  selectedCountOne: ['{0} seleccionado', '{0} selected', 'Sélection de {0} jeu', '{0} ausgewählt'],
+  chooseFirstOne: [
+    'Seleccionar la primera',
+    'Select the first copy',
+    'Choisir le premier exemplaire',
+    'Erstes Exemplar auswählen',
+  ],
+  probeOkOne: [
+    'Conexión verificada · {0} juego',
+    'Connection verified · {0} game',
+    'Connexion vérifiée · {0} jeu',
+    'Verbindung geprüft · {0} Spiel',
+  ],
+  shortCountOne: [
+    'Pendientes de hasta {0} h · {1} sugerencia',
+    'Backlog up to {0} h · {1} pick',
+    'À jouer en {0} h ou moins · {1} suggestion',
+    'Offene Spiele bis {0} Std. · {1} Vorschlag',
+  ],
+  coverRetryOne: [
+    'Se ha guardado {0} carátula. Vuelve a elegir los archivos para continuar.',
+    'Saved {0} cover. Select the files again to resume.',
+    '{0} jaquette enregistrée. Sélectionne à nouveau les fichiers pour reprendre.',
+    '{0} Cover gespeichert. Wähle die Dateien erneut aus, um fortzufahren.',
+  ],
   archiveExtra: [
     'Ediciones de juegos que ya tienes',
     'Other editions of games you own',
@@ -18,10 +98,10 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Vorschau aktualisieren',
   ],
   additionalPicked: [
-    'Copias adicionales incluidas en el resumen · {0}',
-    'Additional copies in the summary · {0}',
-    'Exemplaires supplémentaires inclus · {0}',
-    'Zusätzliche Exemplare in der Übersicht · {0}',
+    'Ediciones incluidas · {0}',
+    'Editions included · {0}',
+    'Éditions incluses · {0}',
+    'Enthaltene Ausgaben · {0}',
   ],
   restoreWishes: [
     'Nuevos en la lista de deseos · {0}',
@@ -97,10 +177,10 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Anleitung für Dots kopieren',
   ],
   lastImport: [
-    'Última importación · {0} títulos · {1} copias',
-    'Last import · {0} titles · {1} copies',
-    'Dernière importation · {0} titres · {1} exemplaires',
-    'Letzter Import · {0} Titel · {1} Exemplare',
+    'Última importación · {0} · {1}',
+    'Last import · {0} · {1}',
+    'Dernière importation · {0} · {1}',
+    'Letzter Import · {0} · {1}',
   ],
   sim: ['Simulación', 'Simulation', 'Simulation', 'Simulation'],
   erasePhysical: [
@@ -412,10 +492,10 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Dieser Link ist bereits aktuell.',
   ],
   shareCounts: [
-    '{0} nuevos · {1} retirados · {2} modificados',
-    '{0} new · {1} removed · {2} changed',
-    '{0} ajouts · {1} retraits · {2} modifications',
-    '{0} neu · {1} entfernt · {2} geändert',
+    'Altas · {0} / Bajas · {1} / Cambios · {2}',
+    'Added · {0} / Removed · {1} / Changed · {2}',
+    'Ajouts · {0} / Retraits · {1} / Modifications · {2}',
+    'Neu · {0} / Entfernt · {1} / Geändert · {2}',
   ],
   identityChanged: [
     'También han cambiado el perfil, el nombre o los logros visibles.',
@@ -449,23 +529,18 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Deine Bibliothek ist leer. Sammlung, Listen und privates Profil werden wiederhergestellt.',
   ],
   restoreExisting: [
-    'Se añadirán los títulos que falten y las ediciones que elijas. Conservarás tus juegos, listas y datos actuales.',
-    'Add missing titles and any editions you select. Existing games, lists and details are preserved.',
-    'Ajoute les titres manquants et les éditions de ton choix. Tes jeux, listes et données seront conservés.',
-    'Füge fehlende Titel und ausgewählte Ausgaben hinzu. Vorhandene Spiele, Listen und Daten bleiben erhalten.',
+    'Solo se añadirán los títulos que falten y las ediciones que elijas. Tus datos actuales se conservan.',
+    'Add only missing titles and the editions you choose. Your existing details are preserved.',
+    'Ajoute seulement les titres manquants et les éditions de ton choix. Tes données actuelles sont conservées.',
+    'Füge nur fehlende Titel und ausgewählte Ausgaben hinzu. Deine bisherigen Daten bleiben erhalten.',
   ],
   archiveSkipped: [
-    'Se omiten {0} coincidencias para evitar duplicados. Ejemplos',
-    'Skipping {0} matches to avoid duplicates. Examples',
-    '{0} correspondances ignorées pour éviter les doublons. Exemples',
-    '{0} Treffer werden übersprungen, um Duplikate zu vermeiden. Beispiele',
+    'Juegos con coincidencias · {0}',
+    'Games with matches · {0}',
+    'Jeux déjà présents · {0}',
+    'Spiele mit Übereinstimmungen · {0}',
   ],
-  restoreAssets: [
-    '{0} imágenes · {1} listas',
-    '{0} images · {1} lists',
-    '{0} images · {1} listes',
-    '{0} Bilder · {1} Listen',
-  ],
+  restoreAssets: ['{0} · {1}', '{0} · {1}', '{0} · {1}', '{0} · {1}'],
   restoreAccount: [
     'Restaurar biblioteca',
     'Restore library',
@@ -532,10 +607,10 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Wähle nur zu ändernde Felder aus. Ausgewählte leere Felder werden gelöscht. Prüfe die Änderungen vor dem Speichern.',
   ],
   bulkSelected: [
-    '{0} de 100 copias seleccionadas',
-    '{0} of 100 copies selected',
-    '{0} exemplaires sur 100 sélectionnés',
-    '{0} von 100 Exemplaren ausgewählt',
+    'Selección · {0} de 100',
+    'Selected · {0} of 100',
+    'Sélection · {0} sur 100',
+    'Auswahl · {0} von 100',
   ],
   chooseFirst: [
     'Seleccionar las primeras {0}',
@@ -730,7 +805,7 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Angaben zur Verpackung bleiben bis zu 24 Stunden nach dem Senden erhalten. Beim Fortsetzen werden Treffer erneut geprüft und eine neue Bestätigung ist nötig.',
   ],
   resumePhoto: ['Retomar', 'Resume', 'Reprendre', 'Fortsetzen'],
-  batchReady: ['{0} listas', '{0} ready', '{0} prêtes', '{0} bereit'],
+  batchReady: ['{0} listas', '{0} ready', '{0} prêts', '{0} bereit'],
   batchReview: ['{0} por revisar', '{0} to check', '{0} à vérifier', '{0} zu prüfen'],
   batchDupes: [
     '{0} posibles duplicados',
@@ -784,10 +859,10 @@ export const translations: Record<string, [string, string, string, string]> = {
   pinGoal: ['Fijar en portada', 'Pin to home', 'Épingler à l’accueil', 'Auf Startseite anheften'],
   autoFocusGoal: ['Quitar de portada', 'Unpin from home', 'Détacher de l’accueil', 'Von Startseite lösen'],
   statsCoverage: [
-    'Sin fecha de compra · {0}. Hay precios en {1} de {2} copias.',
-    'Purchase date unknown for {0}. Prices recorded for {1} of {2} copies.',
-    'Date d’achat inconnue pour {0}. Prix indiqués pour {1} exemplaires sur {2}.',
-    'Ohne Kaufdatum · {0}. Preis bei {1} von {2} Exemplaren erfasst.',
+    'Sin fecha de compra · {0}. Precios registrados · {1} de {2}.',
+    'Purchase date unknown · {0}. Prices recorded · {1} of {2}.',
+    'Dates d’achat inconnues · {0}. Prix indiqués · {1} sur {2}.',
+    'Ohne Kaufdatum · {0}. Erfasste Preise · {1} von {2}.',
   ],
   unspecified: ['Sin indicar', 'Not specified', 'Non renseigné', 'Keine Angabe'],
   addedOn: ['Fecha de alta', 'Date added', 'Date d’ajout', 'Hinzugefügt am'],
@@ -904,10 +979,10 @@ export const translations: Record<string, [string, string, string, string]> = {
   onShelf: ['Mis plataformas', 'My platforms', 'Mes plateformes', 'Meine Plattformen'],
   withGoals: ['Con retos', 'With challenges', 'Avec défis', 'Mit Zielen'],
   platformCount: [
-    '{0} de {1} plataformas',
-    '{0} of {1} platforms',
-    '{0} plateformes sur {1}',
-    '{0} von {1} Plattformen',
+    'Plataformas · {0} de {1}',
+    'Platforms · {0} of {1}',
+    'Plateformes · {0} sur {1}',
+    'Plattformen · {0} von {1}',
   ],
   familyAll: ['Todas las marcas', 'All makers', 'Toutes les marques', 'Alle Hersteller'],
   suggestedPlatform: [
@@ -1283,12 +1358,7 @@ export const translations: Record<string, [string, string, string, string]> = {
   ],
   inWish: ['En tu lista de deseos', 'On your wishlist', 'Dans tes souhaits', 'Auf deiner Wunschliste'],
   toWish: ['Añadir a deseos', 'Add to wishlist', 'Ajouter aux souhaits', 'Auf die Wunschliste'],
-  inventorySub: [
-    '{0} títulos · {1} copias',
-    '{0} titles · {1} copies',
-    '{0} titres · {1} exemplaires',
-    '{0} Titel · {1} Exemplare',
-  ],
+  inventorySub: ['{0} · {1}', '{0} · {1}', '{0} · {1}', '{0} · {1}'],
   export: ['Exportar CSV', 'Export CSV', 'Exporter en CSV', 'CSV exportieren'],
   wishlistHelp: [
     'Los deseos no cuentan para completar colecciones.',
@@ -2702,4 +2772,24 @@ export const translations: Record<string, [string, string, string, string]> = {
   libraryKind: ['Biblioteca de videojuegos', 'Game library', 'Bibliothèque de jeux', 'Spielesammlung'],
   byLabs: ['de KaiCorp Labs', 'by KaiCorp Labs', 'par KaiCorp Labs', 'von KaiCorp Labs'],
   onOneLeft: ['en OneLeft', 'on OneLeft', 'sur OneLeft', 'auf OneLeft'],
+}
+// Count each unit separately because one title can have several copies.
+const units: Record<string, [string, string]> = {
+  inventorySub: ['titleTotal', 'copyTotal'],
+  lastImport: ['titleTotal', 'copyTotal'],
+  restoreAssets: ['imageTotal', 'listTotal'],
+}
+const pluralRules = ['es', 'en', 'fr', 'de'].map((lang) => new Intl.PluralRules(lang))
+export function formatMessage(index: number, key: string, ...args: (number | string)[]): string {
+  if (!Object.hasOwn(translations, key)) throw new Error('i18n missing key ' + key)
+  if (Object.hasOwn(units, key)) {
+    args = units[key].map((unit, i) => formatMessage(index, unit, args[i]))
+  }
+  const singular = key + 'One'
+  if (args.length && Object.hasOwn(translations, singular)) {
+    const value = args[key === 'shortCount' ? 1 : 0]
+    // A localised thousands separator can resemble a decimal point.
+    if (/^\d+$/.test(String(value)) && pluralRules[index].select(Number(value)) === 'one') key = singular
+  }
+  return translations[key][index].replace(/\{(\d+)\}/g, (_, n) => String(args[Number(n)] ?? ''))
 }
