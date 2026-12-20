@@ -125,13 +125,7 @@ export function Lists() {
       )}
       <PageTop
         title={scope ? titleOf(acc, scope, t) : t('myLists')}
-        sub={
-          scope
-            ? scope === 'wish'
-              ? t('wishlistHelp')
-              : rows.length + ' ' + t('games').toLowerCase()
-            : t('draft')
-        }
+        sub={scope ? (scope === 'wish' ? t('wishlistHelp') : t('gameTotal', rows.length)) : t('draft')}
       >
         {!scope ? (
           <button className="btn primary" onClick={() => open({ type: 'createList' })}>

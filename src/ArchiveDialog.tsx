@@ -239,7 +239,7 @@ export function ArchiveDialog() {
         ) : (
           summary && (
             <>
-              <h3>{t('preview')}</h3>
+              <h3>{t(summary.fresh ? 'preview' : 'archiveAdditions')}</h3>
               <p>{t(summary.fresh ? 'restoreNew' : 'restoreExisting')}</p>
               <div className="restore-data" aria-live="polite">
                 {changed ? (
@@ -251,11 +251,14 @@ export function ArchiveDialog() {
                     {summary.wishes > 0 && <span>{t('restoreWishes', summary.wishes)}</span>}
                     {confirmed.size > 0 && <span>{t('additionalPicked', confirmed.size)}</span>}
                     {summary.skipped > 0 && (
-                      <span>
-                        {t('archiveSkipped', summary.skipped)}
-                        <br />
-                        {summary.examples.join(', ')}
-                      </span>
+                      <details className="archive-options">
+                        <summary>{t('archiveSkipped', summary.skipped)}</summary>
+                        <p>{t('archiveMatches')}</p>
+                        <span>
+                          {summary.examples.join(', ')}
+                          {summary.skipped > summary.examples.length ? '…' : ''}
+                        </span>
+                      </details>
                     )}
                   </>
                 )}

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import ts from 'typescript'
 import evidence from '../internal/library/evidence.json' with { type: 'json' }
 import assert from 'node:assert/strict'
-import { translations } from '../src/words.ts'
+import { translations, formatMessage } from '../src/words.ts'
 import { parseFile } from '../src/steamFiles.ts'
 import {
   genres,
@@ -35,6 +35,26 @@ for (const [key, phrases] of Object.entries(translations)) {
     assert.deepEqual(placeholders(phrase), placeholders(phrases[0]), key)
   }
 }
+const sampleTotals = [
+  ['1 título · 2 copias', '1 title · 2 copies', '1 titre · 2 exemplaires', '1 Titel · 2 Exemplare'],
+  ['0 títulos · 1 copia', '0 titles · 1 copy', '0 titre · 1 exemplaire', '0 Titel · 1 Exemplar'],
+]
+for (const [i, lang] of languages.entries()) {
+  assert.equal(formatMessage(i, 'inventorySub', 1, 2), sampleTotals[0][i], lang)
+  assert.equal(formatMessage(i, 'inventorySub', '0', '1'), sampleTotals[1][i], lang)
+  assert.ok(formatMessage(i, 'lastImport', 1, 2).endsWith(sampleTotals[0][i]), lang)
+  assert.equal(formatMessage(i, 'batchAdd', 1), translations.batchAddOne[i].replace('{0}', '1'))
+  assert.equal(formatMessage(i, 'batchAdd', 10), translations.batchAdd[i].replace('{0}', '10'))
+  assert.equal(
+    formatMessage(i, 'restoreAssets', 1, 2),
+    ['1 imagen · 2 listas', '1 image · 2 lists', '1 image · 2 listes', '1 Bild · 2 Listen'][i],
+  )
+}
+assert.equal(formatMessage(0, 'inventorySub', '1.000', '1.001'), '1.000 títulos · 1.001 copias')
+assert.equal(formatMessage(0, 'yearTotal', 1, 2026), '1 compra en 2026')
+assert.equal(formatMessage(0, 'undoList', '1'), 'Se revertirán los cambios en 1 juego')
+assert.equal(formatMessage(2, 'batchReady', 1), '1 prêt')
+assert.equal(formatMessage(3, 'shortCount', 5, 1), 'Offene Spiele bis 5 Std. · 1 Vorschlag')
 for (const lang of languages) {
   assert.ok(app.langs[lang])
   for (const tool of app.services) assert.ok(app.labels[lang][tool.slug + '.desc'])
