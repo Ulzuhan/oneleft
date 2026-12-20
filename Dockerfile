@@ -3,6 +3,7 @@ WORKDIR /ui
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY src ./src
+COPY internal/platform/systems.json ./internal/platform/systems.json
 COPY public ./public
 COPY tsconfig.json .
 RUN npm run typecheck && npm run build

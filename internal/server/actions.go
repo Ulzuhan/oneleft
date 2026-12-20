@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -35,6 +36,14 @@ type action struct {
 	Enabled   *bool      `json:"enabled,omitempty" jsonschema:"Required for favorite and wishlist"`
 	ListID    string     `json:"listId,omitempty" jsonschema:"Required to add to or remove from a custom list"`
 }
+
+// Never silently approve a later writer's payload with new consent fields.
+func reviewable(raw []byte, a *action) bool {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	return json.Valid(raw) && dec.Decode(a) == nil && a.Op != "" && (a.System == "" || slices.Contains(library.Systems, a.System))
+}
+
 type proposalStatus struct {
 	ID string `json:"id"`
 }
@@ -315,7 +324,7 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 				return conflict
 			}
 			var act action
-			if json.Unmarshal(payload, &act) != nil {
+			if !reviewable(payload, &act) {
 				return invalid
 			}
 			if e = reviewAction(ctx, tx, u.owner, &rec.Library, act, true); e != nil {

@@ -71,9 +71,10 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 		}
 		info := m{"id": id, "name": name, "action": json.RawMessage(raw), "expires": exp, "stale": stale}
 		var a action
-		if json.Unmarshal(raw, &a) != nil {
-			rows.Close()
-			return errTemporary
+		if !reviewable(raw, &a) {
+			// Omit unsupported requests until the current writer returns.
+			// Their IDs, deadlines and decisions remain untouched.
+			continue
 		}
 		if a.Source != "" {
 			if entry, ok := catalog.ByRef(a.Source); ok {

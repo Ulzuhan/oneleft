@@ -16,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	metadata "github.com/Ulzuhan/oneleft/internal/catalog"
+	"github.com/Ulzuhan/oneleft/internal/platform"
 )
 
 var Systems = []string{"sw", "ps5", "xbox", "pc", "ps4", "3ds", "cube", "gba"}
@@ -104,7 +105,21 @@ func (b Badge) Earned() bool { return b.Max > 0 && b.N >= b.Max }
 
 //go:embed editions.csv
 var editions string
-var catalog []Game
+
+// Until the next writer ships, add only the original roster to existing
+// libraries. A fallback must recognise later editions without adding them
+// to a library that the previous release still needs to be able to open.
+var catalog, nextRoster []Game
+var readableSystems = platform.Codes()
+
+func usesNewPlatform(g Game) bool {
+	return slices.ContainsFunc(g.Platforms, func(id string) bool { return !slices.Contains(Systems, id) })
+}
+
+func (l *Library) expanded() bool {
+	return len(nextRoster) > 0 && !slices.ContainsFunc(nextRoster, func(g Game) bool { return l.Find(g.ID) == nil })
+}
+
 var canonical = map[int]Game{}
 
 func init() {
@@ -124,7 +139,11 @@ func init() {
 		if _, ok := canonical[g.ID]; ok || g.ID < 10000 || g.ID >= ManualStart {
 			panic("bad edition")
 		}
-		catalog = append(catalog, g)
+		if usesNewPlatform(g) {
+			nextRoster = append(nextRoster, g)
+		} else {
+			catalog = append(catalog, g)
+		}
 		canonical[g.ID] = g
 	}
 }
@@ -193,7 +212,11 @@ func (g *Game) Exclusive(sys string, physical bool) bool {
 func (l *Library) Badges() []Badge {
 	out := make([]Badge, 0, 20)
 	bins := map[string]int{}
-	for _, sys := range Systems {
+	systems := Systems
+	if l.expanded() {
+		systems = readableSystems
+	}
+	for _, sys := range systems {
 		bins[sys] = len(out)
 		out = append(out, Badge{Key: sys + "-all", Type: "set", Sys: sys}, Badge{Key: sys + "-disc", Type: "physical", Sys: sys})
 	}
@@ -228,7 +251,7 @@ func (l *Library) Badges() []Badge {
 			}
 		}
 	}
-	return append(out, Badge{"big", "big", "", n, 1000}, Badge{"played", "played", "", p, 250}, Badge{"shelf", "shelf", "", s, 500}, Badge{"regular", "regular", "", len(hardware), len(Systems)})
+	return append(out, Badge{"big", "big", "", n, 1000}, Badge{"played", "played", "", p, 250}, Badge{"shelf", "shelf", "", s, 500}, Badge{"regular", "regular", "", min(len(hardware), len(Systems)), len(Systems)})
 }
 func (l *Library) Titles(scope string) (result []int, ok bool) {
 	switch scope {
@@ -281,7 +304,7 @@ var pricePattern = regexp.MustCompile(`^[0-9]{1,6}(\.[0-9]{1,2})?$`)
 var photoPattern = regexp.MustCompile(`^/api/v1/photos/[0-9a-f]{64}$`)
 
 func (c *Copy) valid() bool {
-	if !identifier.MatchString(c.ID) || !slices.Contains(Systems, c.Sys) || !slices.Contains([]string{"physical", "digital"}, c.Kind) || !slices.Contains([]string{"new", "mint", "good", "wear"}, c.Condition) {
+	if !identifier.MatchString(c.ID) || !platform.Known(c.Sys) || !slices.Contains([]string{"physical", "digital"}, c.Kind) || !slices.Contains([]string{"new", "mint", "good", "wear"}, c.Condition) {
 		return false
 	}
 	if !Bounded(c.Store, 80) || !Bounded(c.Edition, 100) || c.Photo != "" && (c.Kind != "physical" || !photoPattern.MatchString(c.Photo)) {
@@ -305,12 +328,12 @@ func (g *Game) Validate() error {
 	if g.Cover != "" && !photoPattern.MatchString(g.Cover) {
 		return ErrInvalid
 	}
-	if g.ID < 1 || g.ID > 1_000_000_000 || !Title(g.Name, 240) || g.Art < 0 || g.Art > 31 || len(g.Platforms) < 1 || len(g.Platforms) > len(Systems) || g.Copies == nil || len(g.Copies) > 100 || g.Year != 0 && (g.Year < 1950 || g.Year > 2099) || !slices.Contains(genres, g.Genre) || !Bounded(g.Studio, 110) || g.Duration < 0 || g.Duration > 9999 || !Bounded(g.Description, 800) || !slices.Contains(Statuses, g.State) || g.Hrs < 0 || g.Hrs > 1_000_000 || g.Rating < 0 || g.Rating > 10 || !Bounded(g.Note, 1000) || !Bounded(g.Review, 210) {
+	if g.ID < 1 || g.ID > 1_000_000_000 || !Title(g.Name, 240) || g.Art < 0 || g.Art > 31 || len(g.Platforms) < 1 || len(g.Platforms) > len(readableSystems) || g.Copies == nil || len(g.Copies) > 100 || g.Year != 0 && (g.Year < 1950 || g.Year > 2099) || !slices.Contains(genres, g.Genre) || !Bounded(g.Studio, 110) || g.Duration < 0 || g.Duration > 9999 || !Bounded(g.Description, 800) || !slices.Contains(Statuses, g.State) || g.Hrs < 0 || g.Hrs > 1_000_000 || g.Rating < 0 || g.Rating > 10 || !Bounded(g.Note, 1000) || !Bounded(g.Review, 210) {
 		return ErrInvalid
 	}
 	seen := map[string]bool{}
 	for _, sys := range g.Platforms {
-		if !slices.Contains(Systems, sys) || seen[sys] {
+		if !platform.Known(sys) || seen[sys] {
 			return ErrInvalid
 		}
 		seen[sys] = true
@@ -338,9 +361,13 @@ func (l *Library) Validate() error {
 	ids := map[int]bool{}
 	steam := map[int64]bool{}
 	sources := map[string]bool{}
+	expanded := l.expanded()
 	for i := range l.Games {
 		g := &l.Games[i]
 		if _, ok := ids[g.ID]; ok {
+			return ErrInvalid
+		}
+		if !expanded && usesNewPlatform(*g) {
 			return ErrInvalid
 		}
 		if e := g.Validate(); e != nil {
@@ -363,8 +390,8 @@ func (l *Library) Validate() error {
 		}
 		ids[g.ID] = len(g.Copies) > 0
 	}
-	for k := range canonical {
-		if _, ok := ids[k]; !ok {
+	for _, item := range catalog {
+		if _, ok := ids[item.ID]; !ok {
 			return ErrInvalid
 		}
 	}
