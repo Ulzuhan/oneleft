@@ -81,3 +81,26 @@ func BenchmarkSearch(b *testing.B) {
 		Search("mario kart", "sw", 0, 8)
 	}
 }
+func TestSwitchEditionsAndRetro(t *testing.T) {
+	for _, title := range []string{"Pokémon Legends: Z-A (Nintendo Switch 2 Edition)", "Leyendas Pokémon Z-A – Edición para Nintendo Switch 2", "Pokémon-Legenden: Z-A – Nintendo Switch 2-Edition", "Légendes Pokémon : Z-A – Édition Nintendo Switch 2"} {
+		base, ed := SplitTitle(title)
+		rows, _ := Search(title, "sw2", 0, 5)
+		if ed != Switch2Edition || len(rows) == 0 || rows[0].Ref != "Q124672125" || !slices.Contains(rows[0].Platforms, "sw") || !Matches(rows[0].Ref, Normalize(base), true) {
+			t.Fatal("localized edition", title, base, ed, rows)
+		}
+	}
+	for _, v := range []struct{ q, sys, ref string }{
+		{"Mario Kart World", "sw2", "Q131767872"},
+		{"Dynasty Warriors: Origins", "sw2", "Q126199525"},
+		{"Mario Kart World", "sw", ""},
+		{"Sonic the Hedgehog", "md", "*"},
+		{"Super Mario World", "snes", "*"},
+		{"Gran Turismo", "ps1", "*"},
+		{"Tetris", "gb", "*"},
+	} {
+		rows, n := Search(v.q, v.sys, 0, 5)
+		if v.ref == "" && n != 0 || v.ref != "" && (n == 0 || v.ref != "*" && rows[0].Ref != v.ref) {
+			t.Fatal(v, rows)
+		}
+	}
+}

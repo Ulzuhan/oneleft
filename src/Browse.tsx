@@ -22,6 +22,7 @@ import {
   Star,
   Trophy,
 } from 'lucide-react'
+import { PlatformPicker } from './PlatformPicker'
 import { Hardware, MedalArt } from './Art'
 import { OneLeftMark } from './Brand'
 import { Wishlist, story } from './Game'
@@ -48,6 +49,8 @@ import {
   badges,
   cardById,
   formatCount,
+  platformTotals,
+  findPlatforms,
   genres,
   hardware,
   has,
@@ -273,16 +276,13 @@ export function Library() {
         </div>
         {show && (
           <div className="filterbox">
-            <Field label={t('platform')}>
-              <select value={sys} onChange={(e) => setS(e.target.value)}>
-                <option value="all">{t('allSystems')}</option>
-                {systems.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <PlatformPicker
+              label
+              value={sys}
+              onPick={setS}
+              onClear={() => setS('all')}
+              allowed={[...platformTotals(acc).keys()]}
+            />
             <Field label={t('format')}>
               <select value={format} onChange={(e) => setFormat(e.target.value)}>
                 {['all', 'physical', 'digital'].map((s) => (
@@ -387,7 +387,45 @@ export function Library() {
   )
 }
 export function Consoles() {
-  const { acc, t, num, navigate } = useApp()
+  const { acc, t, num, navigate, open } = useApp()
+  const [query, search] = useState(''),
+    [tab, switchTab] = useState('all'),
+    [family, choose] = useState('all'),
+    [limit, more] = useState(12)
+  const totals = useMemo(() => platformTotals(acc), [acc])
+  const goals = new Map(
+    badges(acc)
+      .filter((b) => b.type === 'set')
+      .map((b) => [b.sys, b]),
+  )
+  const featured: System[] = [
+    'sw2',
+    'sw',
+    'ps5',
+    'xbox',
+    'pc',
+    'ps4',
+    '3ds',
+    'cube',
+    'gba',
+    'ps2',
+    'snes',
+    'md',
+  ]
+  const order = (sys: System) => (featured.includes(sys) ? featured.indexOf(sys) : featured.length)
+  const rows = findPlatforms(query).filter(
+    (s) =>
+      (family === 'all' || s.family === family) &&
+      (tab === 'all' || (tab === 'mine' ? totals.has(s.id) : goals.has(s.id))),
+  )
+  if (!query.trim())
+    rows.sort((a, b) => Number(totals.has(b.id)) - Number(totals.has(a.id)) || order(a.id) - order(b.id))
+  function clear() {
+    search('')
+    choose('all')
+    switchTab('all')
+    more(12)
+  }
   return (
     <>
       <PageTop title={t('consolesTitle')} sub={t('libraryNote')}>
@@ -396,10 +434,63 @@ export function Consoles() {
           {t('toAwards')}
         </button>
       </PageTop>
+      <div className="platform-controls">
+        <Choice
+          label={t('systems')}
+          value={tab}
+          onChange={(v) => {
+            switchTab(v)
+            more(12)
+          }}
+          options={[
+            ['all', t('allSystems') + ' · ' + systems.length],
+            ['mine', t('onShelf') + ' · ' + totals.size],
+            ['challenges', t('withGoals') + ' · ' + goals.size],
+          ]}
+        />
+        <div className="platform-filters">
+          <SearchInput
+            hint={t('searchPlatforms')}
+            v={query}
+            change={(v) => {
+              search(v)
+              more(12)
+            }}
+          />
+          <select
+            aria-label={t('familyAll')}
+            value={family}
+            onChange={(e) => {
+              choose(e.target.value)
+              more(12)
+            }}
+          >
+            <option value="all">{t('familyAll')}</option>
+            {Array.from(new Set(systems.map((s) => s.family)))
+              .sort()
+              .map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+          </select>
+        </div>
+      </div>
+      <div className="sr-only" role="status">
+        {t('platformCount', rows.length, systems.length)}
+      </div>
+      {!rows.length && (
+        <Empty
+          text={t('noResults')}
+          action={
+            <button className="btn" onClick={clear}>
+              {t('clear')}
+            </button>
+          }
+        />
+      )}
       <div className="machine-grid">
-        {systems.map((s) => {
-          const count = acc.games.filter((g) => has(g, s.id)).length
-          const group = sets(acc, s.id)
+        {rows.slice(0, limit).map((s) => {
+          const count = totals.get(s.id) ?? 0,
+            group = goals.get(s.id)
           return (
             <article key={s.id} className="machine" style={{ '--hue': s.a } as CSSProperties}>
               <button className="machine-link" onClick={() => navigate({ page: 'console', system: s.id })}>
@@ -408,32 +499,51 @@ export function Consoles() {
                 </div>
                 <div className="machine-data">
                   <p className="eyebrow">
-                    {num(count)} {t('games')}
+                    {s.family} · {num(count)} {t('games')}
                   </p>
                   <h2>
-                    {s.name} <ChevronRight />
+                    {s.name}
+                    <ChevronRight />
                   </h2>
                 </div>
               </button>
-              <button
-                className="machine-meter"
-                onClick={() =>
-                  navigate({ page: 'console', system: s.id, filter: group.max ? 'exclusives' : 'all' })
-                }
-              >
-                <span className="apart">
-                  <span>
-                    <Trophy />
-                    {t('exclusives')}
+              {group ? (
+                <button
+                  className="machine-meter"
+                  onClick={() => navigate({ page: 'console', system: s.id, filter: 'exclusives' })}
+                >
+                  <span className="apart">
+                    <span>
+                      <Trophy />
+                      {t('exclusives')}
+                    </span>
+                    <b>
+                      {group.n} / {group.max}
+                    </b>
                   </span>
-                  <b>{group.max ? group.n + ' / ' + group.max : t('notYet')}</b>
-                </span>
-                <Progress value={group.n} total={group.max} label={t('exclusives')} fill={s.a} />
-              </button>
+                  <Progress value={group.n} total={group.max} label={t('exclusives')} fill={s.a} />
+                </button>
+              ) : (
+                <button
+                  className="machine-meter machine-add"
+                  aria-label={t('systemAdd', s.name)}
+                  onClick={() => open({ type: 'add', sys: s.id })}
+                >
+                  <Plus />
+                  {t('addGame')}
+                </button>
+              )}
             </article>
           )
         })}
       </div>
+      {rows.length > limit && (
+        <div className="platform-more">
+          <button className="btn" onClick={() => more((n) => n + 12)}>
+            {t('more')} · {num(limit)} / {num(rows.length)} <ChevronRight />
+          </button>
+        </div>
+      )}
       <Rules />
     </>
   )
@@ -452,6 +562,7 @@ export function Rules() {
       <div className="source-links">
         {Object.entries({
           sw: 'Nintendo_Switch',
+          sw2: 'Nintendo_Switch_2',
           ps5: 'PlayStation_5',
           ps4: 'PlayStation_4',
           '3ds': 'Nintendo_3DS',
@@ -545,20 +656,13 @@ export function Console() {
           <ArrowLeft />
           {t('systems')}
         </button>
-        <select
+        <PlatformPicker
           value={sys}
-          aria-label={t('platform')}
-          onChange={(e) => {
+          onPick={(id) => {
             setQ('')
-            navigate({ ...route, system: e.target.value as System })
+            navigate({ ...route, system: id })
           }}
-        >
-          {systems.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+        />
       </div>
       <section className="console-hero" style={{ '--hue': box.a } as CSSProperties}>
         <div>
@@ -632,6 +736,12 @@ export function Console() {
           </div>
           <div className="actions">
             <SearchInput v={query} change={setQ} />
+            {tab === 'all' && list.length > 0 && (
+              <button className="btn primary" onClick={() => open({ type: 'add', sys, physical })}>
+                <Plus />
+                {t('add')}
+              </button>
+            )}
             {tab !== 'missing' && list.some((g) => has(g, sys, physical)) && (
               <button
                 className="btn"
@@ -681,8 +791,11 @@ export function Console() {
         <Empty
           text={query ? t('noResults') : tab === 'missing' ? t('allDone') : t('nothing')}
           action={
-            <button className="btn" onClick={() => (query ? setQ('') : navigate({ page: 'awards' }))}>
-              {t(query ? 'clear' : 'awards')}
+            <button
+              className="btn"
+              onClick={() => (query ? setQ('') : open({ type: 'add', sys, physical }))}
+            >
+              {t(query ? 'clear' : 'addGame')}
             </button>
           }
         />
@@ -872,22 +985,20 @@ export function Ledger() {
             ['digital', t('digital')],
           ]}
         />
-        <select
-          aria-label={t('platform')}
+        <PlatformPicker
           value={sys}
-          onChange={(e) => {
-            system(e.target.value)
+          allowed={[...platformTotals(acc).keys()]}
+          onPick={(id) => {
+            system(id)
             limit(40)
             setStart(0)
           }}
-        >
-          <option value="all">{t('allPlatforms')}</option>
-          {systems.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+          onClear={() => {
+            system('all')
+            limit(40)
+            setStart(0)
+          }}
+        />
         <SearchInput
           v={q}
           change={(v) => {

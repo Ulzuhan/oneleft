@@ -85,6 +85,8 @@ const updateUrl = (r: Route, replace = true, overlay?: Overlay) => {
   ;['page', 'system', 'filter', 'goal', 'list', 'panel'].forEach((k) => p.delete(k))
   if (r.page !== 'library') p.set('page', r.page)
   if (r.system) p.set('system', r.system)
+  if (overlay?.type === 'add' && overlay.sys) p.set('system', overlay.sys)
+  if (overlay?.type !== 'add') p.delete('title')
   if (r.filter) p.set('filter', r.filter)
   if (r.phys) p.set('goal', 'physical')
   if (r.list) p.set('list', r.list)
@@ -96,7 +98,9 @@ const updateUrl = (r: Route, replace = true, overlay?: Overlay) => {
 }
 function panel(): Overlay[] {
   const p = query().get('panel')
-  return p === 'steam' || p === 'add' ? [{ type: p }] : []
+  if (p === 'add')
+    return [{ type: 'add', sys: fromUrl().system, scope: query().get('title')?.slice(0, 120) }]
+  return p === 'steam' ? [{ type: p }] : []
 }
 function App() {
   const share = query().get('share')

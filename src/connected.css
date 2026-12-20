@@ -658,3 +658,431 @@ input[readonly] {
     padding-bottom: 51px;
   }
 }
+.review-queue {
+  padding: clamp(16px, 2.3vw, 28px);
+  margin-bottom: 24px;
+}
+.review-queue h2 {
+  font: 700 22px/1.25 var(--display);
+  margin: 0 0 4px;
+}
+.review-queue small {
+  color: var(--muted);
+}
+.review-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.review-items:empty {
+  margin: 0;
+}
+.review-items .review-action {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+.review-items .review-action > strong {
+  font: 700 20px/1.2 var(--display);
+}
+.review-items .review-action > p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.review-items .review-action .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.05em;
+}
+.review-items .review-action .mini {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.review-action.outdated {
+  background: var(--bg);
+  border-style: dashed;
+}
+.review-action .actions {
+  margin-top: 4px;
+}
+.review-items .proposal-list {
+  max-width: 100%;
+}
+@media (max-width: 520px) {
+  .review-items .review-action {
+    padding: 14px;
+  }
+  .review-items .review-action .actions {
+    width: 100%;
+    gap: 7px;
+  }
+  .review-items .review-action .btn {
+    justify-content: center;
+    padding-inline: 11px;
+    flex-grow: 1;
+  }
+  .review-queue h2 {
+    font-size: 19px;
+  }
+}
+
+/* Find a platform by name, family or collector shorthand. */
+.platform-controls,
+.platform-filters,
+.platform-picker,
+.platform-options [role='option'],
+.machine-add,
+.platform-more,
+.copy-warning label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.platform-controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 0 24px;
+}
+.platform-filters {
+  min-width: 0;
+}
+.platform-filters .search {
+  width: clamp(265px, 24vw, 350px);
+}
+.platform-filters select {
+  width: auto;
+  max-width: 205px;
+}
+.platform-field {
+  min-width: 0;
+  max-width: 100%;
+}
+.platform-picker {
+  background: var(--bg);
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid var(--edge);
+  text-align: left;
+  padding: 10px 13px;
+  line-height: 1.4;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+}
+.platform-picker:not(:disabled):hover {
+  border-color: var(--link);
+}
+.platform-picker span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.platform-picker svg {
+  width: 17px;
+  height: 17px;
+  color: var(--dim);
+  flex-shrink: 0;
+}
+.platform-picker svg:last-child {
+  margin-left: auto;
+}
+.platform-picker i,
+.platform-options i {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #08132825;
+  flex-shrink: 0;
+}
+.platform-dialog {
+  width: min(440px, 100vw - 24px);
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.45;
+  font-size: 14px;
+  letter-spacing: normal;
+}
+.platform-dialog .dialog-shell {
+  height: min(590px, 80dvh);
+  max-height: min(80dvh, 670px);
+}
+.platform-dialog .dialog-top h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.platform-find {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px 8px;
+}
+.platform-find .search {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.platform-dialog .platform-find .search input {
+  width: 100%;
+  height: 44px;
+}
+.platform-find small {
+  font-size: 12px;
+}
+.platform-options {
+  overflow: auto;
+  scroll-padding: 10px;
+  padding: 0 10px 12px;
+  overscroll-behavior: contain;
+}
+.platform-options [role='option'] {
+  padding: 9px 12px;
+  border-radius: 10px;
+  min-height: 50px;
+  cursor: pointer;
+  gap: 12px;
+}
+.platform-options [role='option'] .grow {
+  font-weight: 600;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.platform-options small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  max-width: 180px;
+}
+.platform-options [role='option'].pointed {
+  background: var(--hover);
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+}
+.platform-options [role='option']:hover {
+  background: var(--tint);
+}
+.platform-options [role='option'][aria-selected='true'] {
+  color: var(--link);
+}
+.platform-options svg {
+  width: 18px;
+  flex: none;
+}
+.platform-empty {
+  text-align: center;
+  padding: 30px 18px;
+  color: var(--muted);
+}
+.platform-more {
+  justify-content: center;
+  margin: 24px auto 10px;
+}
+.machine-grid .machine {
+  display: flex;
+  flex-direction: column;
+}
+.machine-grid .machine-meter {
+  margin-top: auto;
+}
+.machine-data h2 {
+  overflow-wrap: anywhere;
+}
+.machine-data h2 svg {
+  flex-shrink: 0;
+}
+.machine-meter.machine-add {
+  display: flex;
+  justify-content: flex-start;
+  color: var(--link);
+  min-height: 69px;
+  font-weight: 600;
+}
+.machine-meter.machine-add svg {
+  width: 17px;
+}
+.section-row.pre .platform-field,
+.trend .platform-field {
+  max-width: min(285px, 55vw);
+}
+.add-search {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+  align-items: center;
+}
+.add-search .search {
+  width: 100%;
+  min-width: 0;
+}
+.copy-warning {
+  padding: 13px 16px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  width: 100%;
+  background: var(--goldbg);
+  border: 1px solid color-mix(in srgb, var(--warm) 40%, transparent);
+  border-radius: 12px;
+  color: var(--fg);
+}
+.copy-warning b {
+  color: var(--warm);
+}
+.copy-warning p {
+  margin: 0;
+}
+.copy-warning label {
+  font-weight: 600;
+  min-height: 38px;
+  cursor: pointer;
+}
+.copy-warning label input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.system-bars {
+  max-height: 490px;
+  overflow: auto;
+}
+@media (max-width: 1020px) {
+  .platform-controls {
+    gap: 14px;
+  }
+  .platform-filters {
+    width: 100%;
+  }
+  .platform-filters .search {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}
+@media (max-width: 620px) {
+  .platform-controls .choices {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .platform-controls .choices button {
+    font-size: 12px;
+    flex: auto;
+    padding: 7px 6px;
+    min-height: 40px;
+  }
+  .platform-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .platform-filters .search,
+  .platform-filters select {
+    width: 100%;
+    max-width: none;
+  }
+  .add-search {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .platform-dialog .dialog-shell {
+    height: min(570px, 78dvh);
+  }
+  .platform-dialog .platform-options small {
+    max-width: 115px;
+  }
+  .platform-picker {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .machine-meter.machine-add {
+    font-size: 13px;
+    min-height: 58px;
+    padding: 12px;
+  }
+  .machine-data h2 {
+    font-size: 17px;
+  }
+  .machine-data h2 svg {
+    width: 15px;
+  }
+  .machine-data .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .machine-meter .apart {
+    flex-wrap: wrap;
+  }
+  .section-row.pre .platform-field {
+    max-width: 60%;
+  }
+  .trend .platform-field {
+    max-width: 100%;
+  }
+}
+
+.platform-dialog .platform-find .search input[type='search'] {
+  padding: 9px 12px 9px 40px;
+}
+.platform-field .platform-picker span {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.platform-picker span {
+  flex: 1;
+}
+.platform-dialog .platform-options [role='option'] small {
+  max-width: none;
+}
+.platform-dialog .platform-options [role='option'] > small {
+  max-width: 117px;
+  text-align: right;
+  font-size: 11px;
+}
+.platform-options [role='option'] .grow {
+  min-width: 0;
+}
+.platform-picker i,
+.platform-options i {
+  display: block;
+}
+.dialog .form .platform-field .platform-picker {
+  padding-inline: 10px;
+  gap: 7px;
+}
+.platform-controls .choices button {
+  min-height: 40px;
+}
+@media (max-width: 580px) {
+  .platform-dialog.dialog {
+    width: 100%;
+    margin: auto 0 0;
+  }
+  .dialog .form .fields:has(> .platform-field) {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: end;
+  }
+  .dialog .form .fields:has(> .platform-field) select {
+    height: 44px;
+  }
+  .platform-dialog .platform-find .search input[type='search'] {
+    font-size: 16px;
+  }
+  .dialog .form .platform-field .platform-picker {
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 370px) {
+  .dialog .form .fields:has(> .platform-field) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

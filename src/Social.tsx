@@ -1,3 +1,4 @@
+import { PlatformPicker } from './PlatformPicker'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   ChevronUp,
@@ -36,7 +37,6 @@ import {
   listRows,
   hasScope,
   owned,
-  systems,
   norm,
   nextID,
   emptyGame,
@@ -711,21 +711,7 @@ function Visitor({ p, preview = false }: { p: PublicView; preview?: boolean }) {
                 {g.review && <p>{g.review}</p>}
                 {canSave &&
                   (!mine && pending === i ? (
-                    <select
-                      autoFocus
-                      aria-label={t('platform')}
-                      defaultValue=""
-                      onChange={(e) => toggle(g, e.target.value as System)}
-                    >
-                      <option value="" disabled>
-                        {t('platform')}
-                      </option>
-                      {systems.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
+                    <PlatformPicker autoOpen onPick={(id) => toggle(g, id)} />
                   ) : (
                     <button
                       className="quiet"

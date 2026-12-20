@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { Component, useEffect, useRef, useState, type ReactNode, type FormEvent } from 'react'
 import {
   ArrowRight,
   Check,
@@ -20,8 +20,9 @@ import { OneLeftMark } from './Brand'
 import { SimpleHeader } from './Shell'
 import { snapshotTitle } from './Social'
 import { Steam } from './Steam'
-import { type System, hardware, systems, cardById, sets, has } from './library'
+import { type System, hardware, isSystem, systems, cardById, sets, has } from './library'
 import { api, Fault } from './api'
+import { translations } from './words'
 import {
   connect,
   connected,
@@ -45,15 +46,22 @@ function refresh() {
 function useNetwork() {
   const [data, load] = useState<Network>({ connections: [], proposals: [], events: [] })
   const [issue, warn] = useState(false)
+  const settled = useRef(new Set<string>())
+  function dismiss(id: string) {
+    settled.current.add(id)
+    load((prev) => ({ ...prev, proposals: prev.proposals.filter((p) => p.id !== id) }))
+  }
   useEffect(() => {
     let live = true,
-      last = 0
+      last = 0,
+      waiting = false
     async function update() {
       if (document.hidden) return
       const request = ++last,
         client = connected()
+      waiting = true
       try {
-        const network = await api<Network>('/api/v1/connections')
+        const network = await api<Network>('/api/v1/connections?review=2')
         if (live && request === last) {
           if (
             client &&
@@ -61,25 +69,34 @@ function useNetwork() {
             !network.connections.some((c) => c.id === client.connection_id)
           )
             forget()
-          load(network)
-          warn(false)
+          const valid = network.proposals.filter((p) => typeof p?.id === 'string' && p.id.length > 0)
+          load({ ...network, proposals: valid.filter((p) => !settled.current.has(p.id)) })
+          warn(valid.length !== network.proposals.length)
         }
       } catch {
         if (live && request === last) warn(true)
+      } finally {
+        if (request === last) waiting = false
       }
     }
     update()
-    const timer = setInterval(update, 6500)
+    // Slow responses must still get a chance to render. Manual refreshes
+    // and new decisions can always supersede the last read.
+    const timer = setInterval(() => {
+      if (!waiting) void update()
+    }, 6500)
     document.addEventListener('visibilitychange', update)
     window.addEventListener(events, update)
+    window.addEventListener('online', update)
     return () => {
       live = false
       clearInterval(timer)
       window.removeEventListener(events, update)
+      window.removeEventListener('online', update)
       document.removeEventListener('visibilitychange', update)
     }
   }, [])
-  return { data, issue }
+  return { data, issue, dismiss }
 }
 function Permissions({
   write,
@@ -422,11 +439,54 @@ export function ConnectDialogs() {
   if (overlay?.type === 'auth') return <KeyForm />
   return null
 }
-function RequestCard({ item }: { item: Proposal }) {
-  const { acc, t, reload, toast, lang, open } = useApp()
+// A bad entry from an older or newer client must not take down the whole queue.
+function readable(a: Action | null | undefined) {
+  if (!a || typeof a.op !== 'string' || !Object.hasOwn(translations, 'action_' + a.op)) return false
+  if (a.system !== undefined && !isSystem(a.system)) return false
+  if (
+    a.op === 'add_copy' &&
+    (!a.system || (a.kind !== 'digital' && a.kind !== 'physical') || !(a.gameId || a.wikidata || a.title))
+  )
+    return false
+  if (a.op === 'share_titles' && (!a.system || !a.ids?.length)) return false
+  if (a.ids !== undefined && (!Array.isArray(a.ids) || !a.ids.every(Number.isInteger))) return false
+  if (a.op === 'import_steam' && !a.steam?.length) return false
+  return (
+    a.steam === undefined ||
+    (Array.isArray(a.steam) &&
+      a.steam.every((row) => Number.isInteger(row?.appid) && typeof row?.name === 'string'))
+  )
+}
+
+class ReviewBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode; attempt: number },
+  { failed: boolean }
+> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidUpdate(previous: Readonly<typeof this.props>) {
+    // Retrying a failed card should not remount its neighbours during a write.
+    if (this.state.failed && this.props.attempt !== previous.attempt) this.setState({ failed: false })
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+type Decision = 'approved' | 'rejected' | 'pending' | 'stale'
+function RequestCard({ item, complete }: { item: Proposal; complete: (v: Decision) => void }) {
+  const { acc, t, toast, lang } = useApp()
+  const sending = useRef(false)
+  const [confirmed, confirm] = useState(false)
+
   const [busy, block] = useState(false)
   const a = item.action,
     g = cardById(acc, a.gameId || -1)
+  // A related approval may have just created the game. Do not offer an
+  // approval without a title while the updated library is still arriving.
+  if (!item.stale && ((a.gameId && !g) || (a.wikidata && !item.source?.name)))
+    return <p role="alert">{t('queueFailure')}</p>
   const copy = g?.copies.find((c) => c.id === a.copyId)
   const sys = a.system || copy?.sys,
     kind = a.kind || copy?.kind
@@ -436,8 +496,8 @@ function RequestCard({ item }: { item: Proposal }) {
   const sensitive = ['remove_copy', 'revoke_share'].includes(a.op)
   const summary = [
     a.title || g?.name || item.source?.name,
-    item.source?.year || '',
-    item.source?.wikidata,
+    item.source?.year || g?.year || '',
+    a.op === 'add_copy' ? '' : item.source?.wikidata,
     list?.label,
     shared && (shared.label || snapshotTitle({ kind: shared.scope, label: shared.label }, t)),
     shared && t(shared.audience),
@@ -454,30 +514,53 @@ function RequestCard({ item }: { item: Proposal }) {
     a.enabled !== undefined ? t(a.enabled ? 'enabledOn' : 'enabledOff') : '',
   ].filter(Boolean)
   async function decide(approve: boolean) {
-    if (busy) return
+    if (sending.current || (approve && (blocking || (a.allowDuplicate && !confirmed)))) return
+    sending.current = true
     block(true)
+    const url = '/api/v1/proposals/' + encodeURIComponent(item.id)
     try {
-      await api('/api/v1/proposals/' + item.id, { approve })
-      if (approve) {
-        await reload(true)
-        if (a.op === 'share_titles') open({ type: 'links' })
+      await api(url, { approve, ...(approve && a.allowDuplicate ? { confirmDuplicate: confirmed } : {}) })
+      complete(approve ? 'approved' : 'rejected')
+    } catch {
+      // A dropped response can follow a successful commit. Re-read its receipt,
+      // including decisions made in another tab. Never retry a write blindly.
+      try {
+        const { status } = await api<{ status: Decision }>(url)
+        if (status === 'approved' || status === 'rejected') complete(status)
+        else toast(t(status === 'stale' ? 'oldProposal' : 'checkDecision'))
+      } catch (error) {
+        toast(t(error instanceof Fault && error.status === 404 ? 'goneDecision' : 'checkDecision'))
       }
-      toast(t(approve ? 'approved' : 'cancelled'))
-    } catch (e) {
-      toast(t(e instanceof Fault && e.status === 409 ? 'conflict' : 'error'))
     } finally {
+      sending.current = false
       block(false)
       refresh()
     }
   }
   return (
-    <div className="response review-action">
+    <div className={'response review-action' + (blocking ? ' outdated' : '')} aria-busy={busy}>
       <div className="eyebrow">
         <ShieldCheck />
-        {item.name} · {t('pendingApproval')}
+        <span translate="no">{item.name}</span> ·{' '}
+        <span>{t(blocking ? 'needsReview' : 'pendingApproval')}</span>
       </div>
-      <strong>{t('action_' + a.op)}</strong>
-      {summary.length > 0 && <p>{summary.join(' · ')}</p>}
+      <strong translate="no">
+        {a.op === 'add_copy' && summary.length > 0 ? summary.shift() : t('action_' + a.op)}
+      </strong>
+      {summary.length > 0 && <p translate="no">{summary.join(' · ')}</p>}
+      {a.op === 'add_copy' && (item.source?.wikidata || g?.wikidata) && (
+        <small className="muted">Wikidata · {item.source?.wikidata || g?.wikidata}</small>
+      )}
+      {a.allowDuplicate && !blocking && (
+        <div className="copy-warning">
+          <b>{t('reviewCopy')}</b>
+          <p>{t('existing')}</p>
+          <label>
+            <input type="checkbox" checked={confirmed} onChange={(e) => confirm(e.target.checked)} />
+            {t('intentionalCopy')}
+          </label>
+        </div>
+      )}
       {a.ids && (
         <>
           <p>{t('confirmSelection')}</p>
@@ -528,17 +611,25 @@ function RequestCard({ item }: { item: Proposal }) {
         {!blocking && (
           <button
             className={'btn ' + (sensitive ? 'danger' : 'primary')}
-            disabled={busy}
+            disabled={busy || (a.allowDuplicate && !confirmed)}
             onClick={() => decide(true)}
           >
             <Check />
-            {t(
-              a.op === 'share_titles'
-                ? 'confirmLink'
-                : a.op === 'revoke_share'
-                  ? 'action_revoke_share'
-                  : 'applyChange',
-            )}
+            <span>
+              {busy
+                ? t('savingDecision')
+                : t(
+                    a.allowDuplicate
+                      ? 'another'
+                      : a.op === 'add_copy'
+                        ? 'action_add_copy'
+                        : a.op === 'share_titles'
+                          ? 'confirmLink'
+                          : a.op === 'revoke_share'
+                            ? 'action_revoke_share'
+                            : 'applyChange',
+                  )}
+            </span>
           </button>
         )}
         <button className="btn" disabled={busy} onClick={() => decide(false)}>
@@ -551,7 +642,33 @@ function RequestCard({ item }: { item: Proposal }) {
 type Result = { label: string; tool: string; data: Answer }
 export function Dots() {
   const { t, acc, open, toast, navigate } = useApp()
-  const { data, issue } = useNetwork()
+  const { data, issue, dismiss } = useNetwork()
+  const { reload } = useApp()
+  const [outOfSync, warnSync] = useState(false)
+  const [attempt, retry] = useState(0)
+  async function sync(announce = false) {
+    try {
+      await reload(announce)
+      warnSync(false)
+    } catch {
+      warnSync(true)
+    }
+  }
+  useEffect(() => {
+    const online = () => {
+      void sync()
+    }
+    window.addEventListener('online', online)
+    return () => window.removeEventListener('online', online)
+  }, [reload])
+  function complete(item: Proposal, decision: Decision) {
+    dismiss(item.id)
+    toast(t(decision === 'approved' ? 'approved' : 'cancelled'))
+    if (decision === 'approved')
+      void sync(true).then(() => {
+        if (item.action.op === 'share_titles') open({ type: 'links' })
+      })
+  }
   const [grant, setGrant] = useState<Grant | undefined>(connected)
   const [working, block] = useState(false),
     [text, setText] = useState(''),
@@ -626,7 +743,9 @@ export function Dots() {
     run('propose_change', { ...a, requestId: crypto.randomUUID() }, '')
   }
   const rows = answer?.data.missing || answer?.data.games || []
-  const pending = new Set(data.proposals.filter((p) => !p.stale).map((p) => p.action.gameId))
+  const pending = new Set(
+    data.proposals.filter((p) => !p.stale && readable(p.action)).map((p) => p.action.gameId),
+  )
   async function revoke() {
     if (!grant) return
     try {
@@ -646,6 +765,47 @@ export function Dots() {
           {t('api')}
         </button>
       </PageTop>
+      {(data.proposals.length > 0 || outOfSync || issue) && (
+        <section className="panel review-queue" aria-labelledby="queue-heading">
+          <div className="between">
+            <div>
+              <h2 id="queue-heading">{t('queueTitle')}</h2>
+              <small role="status">
+                {data.proposals.length === 1 ? t('queueSingle') : t('queueLeft', data.proposals.length)}
+              </small>
+            </div>
+            <button
+              className="btn slim"
+              aria-label={t('refreshQueue')}
+              title={t('refreshQueue')}
+              onClick={() => {
+                retry((n) => n + 1)
+                refresh()
+                void sync()
+              }}
+            >
+              <RefreshCw />
+            </button>
+          </div>
+          {outOfSync && <p role="alert">{t('approvedSync')}</p>}
+          {issue && <p role="alert">{t('connectionIssue')}</p>}
+          <div className="review-items">
+            {data.proposals.map((item) => (
+              <ReviewBoundary
+                key={item.id}
+                attempt={attempt}
+                fallback={<p role="alert">{t('queueFailure')}</p>}
+              >
+                {readable(item.action) ? (
+                  <RequestCard item={item} complete={(decision) => complete(item, decision)} />
+                ) : (
+                  <p role="alert">{t('queueFailure')}</p>
+                )}
+              </ReviewBoundary>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="dot-layout">
         <section className="panel dot-aside">
           <div className="dot-icon">
@@ -690,15 +850,12 @@ export function Dots() {
             {t('chat')}
           </h2>
           <p className="muted">{t(grant ? 'chatWelcome' : 'dotGuide')}</p>
-          {(failure || issue) && (
+          {failure && !issue && (
             <div className="notice red" role="alert">
               <RefreshCw />
               {t(issue ? 'connectionIssue' : 'probeFailed')}
             </div>
           )}
-          {data.proposals.map((item) => (
-            <RequestCard key={item.id} item={item} />
-          ))}
           <div className="mcp-query">
             <select
               aria-label={t('platform')}

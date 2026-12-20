@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Database, ExternalLink, Plus } from 'lucide-react'
 import { api } from './api'
 import { Cover, useApp } from './context'
-import { type Game, emptyGame, hardware, has, nextID, norm } from './library'
+import { type Game, type System, emptyGame, hardware, has, nextID, norm } from './library'
 
 type Entry = Pick<Game, 'name' | 'year' | 'genre' | 'studio' | 'platforms' | 'art'> & {
   wikidata: string
   match: string
+  possibleIds?: number[]
+  gameId?: number
 }
 type Results = { entries: Entry[]; size: number; total: number; offset: number }
 
@@ -28,11 +30,13 @@ export function Source({ game }: { game: Game }) {
 
 export function Lookup({
   query,
+  system,
   current,
   localMatches = false,
   onPick,
 }: {
   query: string
+  system?: System
   current?: Game
   localMatches?: boolean
   onPick: (record: Game, existing: boolean) => void
@@ -45,7 +49,7 @@ export function Lookup({
   const valid = norm(q).length >= 2
   useEffect(() => {
     jump(0)
-  }, [q])
+  }, [q, system])
   useEffect(() => {
     let live = true
     fail(false)
@@ -53,7 +57,12 @@ export function Lookup({
     if (!valid) return
     const timer = window.setTimeout(async () => {
       try {
-        const data = await api<Results>('/api/v1/catalogue', { query: q, offset: page * 8, limit: 8 })
+        const data = await api<Results>('/api/v1/catalogue', {
+          query: q,
+          system,
+          offset: page * 8,
+          limit: 8,
+        })
         if (live) set(data)
       } catch {
         if (live) fail(true)
@@ -63,7 +72,7 @@ export function Lookup({
       live = false
       clearTimeout(timer)
     }
-  }, [q, page, valid])
+  }, [q, system, page, valid])
   if (!valid) return null
   if (failed)
     return (
@@ -99,7 +108,7 @@ export function Lookup({
       </div>
       <div className="pick-list">
         {candidates.map((row) => {
-          const { match, ...facts } = row
+          const { match, possibleIds, gameId, ...facts } = row
           const existing = known.get(row.wikidata)
           const entry =
             existing && !current
@@ -109,22 +118,41 @@ export function Lookup({
             row.match,
             entry.year,
             entry.studio,
-            entry.platforms.map((p) => hardware(p).short).join(' / '),
+            system
+              ? hardware(system).name
+              : entry.platforms
+                  .slice(0, 5)
+                  .map((p) => hardware(p).short)
+                  .join(' / ') + (entry.platforms.length > 5 ? ' +' + (entry.platforms.length - 5) : ''),
             has(entry) ? t('owned') : '',
           ]
             .filter(Boolean)
             .join(' · ')
           return (
-            <button type="button" key={row.wikidata} onClick={() => onPick(entry, !!existing && !current)}>
-              <span className="entry">
-                <Cover small g={entry} />
-                <span>
-                  <strong>{entry.name}</strong>
-                  <small>{caption}</small>
+            <Fragment key={row.wikidata}>
+              {!current && possibleIds?.length ? (
+                <div className="copy-warning">
+                  <p>{t('reviewTitle')}</p>
+                  {acc.games
+                    .filter((g) => possibleIds.includes(g.id))
+                    .map((g) => (
+                      <button type="button" className="quiet" key={g.id} onClick={() => onPick(g, true)}>
+                        {g.name} · {t('addCopy')}
+                      </button>
+                    ))}
+                </div>
+              ) : null}
+              <button type="button" onClick={() => onPick(entry, !!existing && !current)}>
+                <span className="entry">
+                  <Cover small g={entry} />
+                  <span>
+                    <strong>{entry.name}</strong>
+                    <small>{caption}</small>
+                  </span>
                 </span>
-              </span>
-              <Plus />
-            </button>
+                <Plus />
+              </button>
+            </Fragment>
           )
         })}
       </div>

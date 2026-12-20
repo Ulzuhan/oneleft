@@ -34,7 +34,7 @@ func setup(t *testing.T) *lab {
 	if _, e = db.Exec(schema); e != nil {
 		t.Fatal(e)
 	}
-	s := &Server{cfg: Config{Origin: "http://127.0.0.1:4750"}, db: db, mux: http.NewServeMux(), limited: map[string]window{}}
+	s := &Server{cfg: Config{Origin: "http://127.0.0.1:4750", BuildVersion: "1.2.3-test"}, db: db, mux: http.NewServeMux(), limited: map[string]window{}}
 	s.routes(fstest.MapFS{})
 	l := &lab{s: s, cookies: map[string]string{}}
 	for _, name := range []string{"a", "b"} {
@@ -232,17 +232,17 @@ func TestRealMCPClient(t *testing.T) {
 		}
 		defer session.Close()
 		info := session.InitializeResult().ServerInfo
-		if info == nil || info.Name != "game-library" || info.Title != "OneLeft" {
+		if info == nil || info.Name != "game-library" || info.Title != "OneLeft" || info.Version != "1.2.3-test" {
 			t.Fatal("MCP must preserve its identifier and advertise the product title")
 		}
 		tools, e := session.ListTools(ctx, nil)
 		if e != nil {
 			t.Fatal(e)
 		}
-		if (len(tools.Tools) == 6) != write || len(tools.Tools) < 4 {
+		if (write && len(tools.Tools) != 8) || (!write && len(tools.Tools) != 6) {
 			t.Fatalf("scope %d", len(tools.Tools))
 		}
-		for name, params := range map[string]m{"library_summary": {}, "library_search": {"query": "Odyssey"}, "library_get": {"id": 10001}, "console_challenge": {"system": "sw"}} {
+		for name, params := range map[string]m{"library_summary": {}, "library_search": {"query": "Odyssey"}, "library_get": {"id": 10001}, "console_challenge": {"system": "sw"}, "platform_search": {"query": "NS2"}, "check_copy": {"gameId": 10001, "kind": "physical", "system": "sw"}} {
 			out, err := session.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: params})
 			if err != nil {
 				t.Fatal(err)

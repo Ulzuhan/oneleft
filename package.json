@@ -6,6 +6,7 @@
     "typecheck": "tsc --noEmit",
     "build": "esbuild src/main.tsx --bundle --minify --legal-comments=inline --target=es2022 --external:/fonts/* --outfile=public/app.js",
     "test": "npm run typecheck && node tests/data.mjs && go test ./...",
+    "test:reviews": "npm run build && node tests/reviews.mjs",
     "fmt": "gofmt -w cmd internal && node_modules/.bin/prettier --write --semi false --single-quote --print-width 108 'src/*.{ts,tsx,css}' 'tests/*.mjs'"
   },
   "dependencies": {

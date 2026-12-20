@@ -13,6 +13,13 @@ import {
   owned,
   unlocked,
   norm,
+  systems,
+  hardware,
+  findPlatforms,
+  platformTotals,
+  splitTitle,
+  switchEdition,
+  copyMatch,
 } from '../src/library.ts'
 const app = JSON.parse(fs.readFileSync('src/catalog.json'))
 const languages = ['es', 'en', 'fr', 'de']
@@ -66,6 +73,42 @@ for (const bad of [
   assert.throws(() => parseFile('bad.json', JSON.stringify(bad)), /steamBad/)
 }
 assert.equal(norm('FiRé   Bluë®'), 'fire blue')
+assert.equal(
+  systems.length,
+  Object.keys(JSON.parse(fs.readFileSync('internal/catalog/release.json')).platforms).length,
+)
+const refs = new Set()
+for (const s of systems) {
+  assert.equal(hardware(s.id).name, s.name)
+  for (const alias of [s.id, s.name, s.short, ...s.aliases])
+    assert.equal(findPlatforms(alias)[0].id, s.id, alias)
+  for (const ref of s.refs) {
+    assert.ok(!refs.has(ref))
+    refs.add(ref)
+  }
+}
+assert.equal(hardware('xbox').name, 'Xbox Series X|S')
+assert.equal(findPlatforms('switch 2')[0].id, 'sw2')
+assert.equal(findPlatforms('GENESIS')[0].id, 'md')
+assert.deepEqual(splitTitle('Leyendas Pokémon: Z-A (Edición para Nintendo Switch 2)'), {
+  title: 'Leyendas Pokémon: Z-A',
+  edition: switchEdition,
+})
+assert.equal(splitTitle('Super Mario Bros. 2').edition, '')
+const two = emptyGame(10002, 'Example', 'sw2')
+two.copies.push({ ...blankCopy('sw2'), edition: switchEdition })
+assert.equal(copyMatch(two, { ...blankCopy('sw2'), edition: 'Nintendo Switch 2-Edition' }), 'identicalCopy')
+assert.equal(copyMatch(two, blankCopy('sw2')), 'possibleCopy')
+assert.equal(copyMatch(two, blankCopy('sw')), '')
+assert.equal(copyMatch(two, blankCopy('sw2', 'digital')), '')
+two.copies.push(blankCopy('sw2', 'digital'), blankCopy('sw', 'physical'))
+assert.deepEqual(
+  [...platformTotals({ ...emptyAccount(), games: [two] })],
+  [
+    ['sw2', 1],
+    ['sw', 1],
+  ],
+)
 const account = emptyAccount(),
   game = emptyGame(100001, 'Fox', 'sw')
 account.games.push(game)

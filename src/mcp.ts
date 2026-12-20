@@ -3,6 +3,8 @@ import type { System } from './library'
 export type Grant = { connection_id: string; access_token: string; scope: string; expires_in: number }
 export type Action = {
   op: string
+  allowDuplicate?: boolean
+  wikidata?: string
   condition?: string
   steam?: { appid: number; name: string; target: number; playtime_forever?: number }[]
   ids?: number[]

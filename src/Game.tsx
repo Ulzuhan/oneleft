@@ -1,3 +1,4 @@
+import { PlatformPicker } from './PlatformPicker'
 import { useState, type FormEvent } from 'react'
 import {
   Plus,
@@ -47,7 +48,9 @@ import {
   norm,
   states,
   genres,
-  systems,
+  splitTitle,
+  editionKey,
+  copyMatch,
   nextID,
   emptyGame,
 } from './library'
@@ -385,64 +388,105 @@ function EditProgress({ g }: { g: Game }) {
   )
 }
 function Add() {
-  const { acc, t, open } = useApp(),
-    [q, change] = useState(''),
-    [n, set] = useState(9)
-  const rows = acc.games.filter((g) => matchGame(g, q)).sort((a, b) => Number(has(a)) - Number(has(b)))
+  const { acc, t, open, overlay, route } = useApp()
+  const [q, change] = useState(overlay?.scope || '')
+  const [sys, choose] = useState<System | undefined>(
+    overlay?.sys || (route.page === 'console' ? route.system : undefined),
+  )
+  const [n, set] = useState(9)
+  const { title, edition } = splitTitle(q)
+  const preferred = edition ? 'sw2' : sys
+  const rows = acc.games
+    .filter((g) => (!preferred || g.platforms.includes(preferred)) && matchGame(g, title))
+    .sort(
+      (a, b) =>
+        Number(norm(b.name) === norm(title)) - Number(norm(a.name) === norm(title)) ||
+        Number(has(b, preferred)) - Number(has(a, preferred)),
+    )
+  function select(game: Game, existing: boolean) {
+    const target = preferred || game.platforms[0]
+    open({
+      type: 'copy',
+      id: game.id,
+      sys: target,
+      tab: 'new',
+      physical: overlay?.physical,
+      edition: target === 'sw2' ? edition : '',
+      draft: existing ? undefined : game,
+    })
+  }
   return (
     <Modal heading={t('addGame')}>
+      <div className="add-search">
+        <SearchInput
+          v={q}
+          change={(v) => {
+            change(v)
+            set(9)
+          }}
+          auto
+        />
+        <PlatformPicker
+          value={preferred}
+          onPick={(v) => {
+            if (edition && v !== 'sw2') change(title)
+            choose(v)
+            set(9)
+          }}
+          onClear={() => {
+            choose(undefined)
+            set(9)
+            if (edition) change(title)
+          }}
+        />
+      </div>
       <div className="actions equal">
         <button className="btn" onClick={() => open({ type: 'steam' })}>
           <ArrowDownToLine />
           {t('steam')}
         </button>
-        <button className="btn" onClick={() => open({ type: 'add', tab: 'manual', scope: q })}>
+        <button
+          className="btn"
+          onClick={() => open({ type: 'add', tab: 'manual', scope: title, sys: preferred, edition })}
+        >
           <Plus />
           {t('manual')}
         </button>
       </div>
-      <SearchInput
-        v={q}
-        change={(v) => {
-          change(v)
-          set(9)
-        }}
-        auto
-      />
       <span className="muted mini">{t('metadata')}</span>
       <div className="pick-list pick-existing">
         {rows.slice(0, n).map((g) => (
-          <button key={g.id} onClick={() => open({ type: 'copy', id: g.id })}>
+          <button key={g.id} onClick={() => select(g, true)}>
             <MiniGame
               g={g}
-              sub={
-                g.platforms.map((k) => hardware(k).short).join(' · ') + (has(g) ? ' • ' + t('owned') : '')
-              }
+              sub={[
+                preferred
+                  ? hardware(preferred).name
+                  : g.platforms
+                      .slice(0, 4)
+                      .map((k) => hardware(k).short)
+                      .join(' · ') + (g.platforms.length > 4 ? ' +' + (g.platforms.length - 4) : ''),
+                has(g, preferred) ? t('owned') : has(g) ? t('knownVersion') : '',
+              ]
+                .filter(Boolean)
+                .join(' • ')}
             />
             <Plus />
           </button>
         ))}
-        {!rows.length && norm(q).length < 2 && <Empty />}
+        {!rows.length && norm(title).length < 2 && <Empty />}
         {n < rows.length && <button onClick={() => set(n + 15)}>{t('moreGames')}</button>}
       </div>
-      <Lookup
-        query={q}
-        localMatches={!!rows.length}
-        onPick={(game, existing) =>
-          open(
-            existing
-              ? { type: 'copy', id: game.id }
-              : { type: 'copy', id: game.id, tab: 'new', draft: game, sys: game.platforms[0] },
-          )
-        }
-      />
+      <Lookup query={title} system={preferred} localMatches={!!rows.length} onPick={select} />
     </Modal>
   )
 }
 function Metadata({ g }: { g?: Game }) {
   const { acc, mutate, open, t, overlay, back } = useApp()
   const [m, set] = useState<Game>(
-    g ? { ...g, description: story(g, t) } : emptyGame(nextID(acc), overlay?.scope || '', 'sw'),
+    g
+      ? { ...g, description: story(g, t) }
+      : emptyGame(nextID(acc), overlay?.scope || '', overlay?.sys || 'sw'),
   )
   const [choose, show] = useState(false)
   const [waiting, wait] = useState(false)
@@ -479,7 +523,15 @@ function Metadata({ g }: { g?: Game }) {
         }, t('saved'))
       )
         back()
-    } else open({ type: 'copy', draft: record, id: m.id, sys: m.platforms[0], tab: 'new' })
+    } else
+      open({
+        type: 'copy',
+        draft: record,
+        id: m.id,
+        sys: m.platforms[0],
+        tab: 'new',
+        edition: m.platforms[0] === 'sw2' ? overlay?.edition : '',
+      })
   }
   return (
     <Modal heading={t(g ? 'editMeta' : 'manual')} back>
@@ -593,18 +645,7 @@ function Metadata({ g }: { g?: Game }) {
         )}
         {!g && (
           <>
-            <Field label={t('platform')}>
-              <select
-                value={m.platforms[0]}
-                onChange={(e) => set({ ...m, platforms: [e.target.value as System] })}
-              >
-                {systems.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <PlatformPicker label value={m.platforms[0]} onPick={(id) => set({ ...m, platforms: [id] })} />
             <p className="mini muted">{t('customHint')}</p>
           </>
         )}
@@ -666,16 +707,33 @@ function EditCopy({ g }: { g: Game }) {
   const first = overlay?.sys || g.platforms[0]
   const [copy, change] = useState<Copy>(
     () =>
-      existing ||
-      blankCopy(first, g.verified && !g.physical ? 'digital' : overlay?.physical ? 'physical' : undefined),
+      existing || {
+        ...blankCopy(
+          first,
+          g.verified && !g.physical ? 'digital' : overlay?.physical ? 'physical' : undefined,
+        ),
+        edition: overlay?.edition || '',
+      },
   )
   const fromSteam = !!existing && g.steam?.copyId === existing.id
   const [moving, move] = useState(false)
   const [del, setDel] = useState(false),
     [error, setError] = useState(''),
     [loading, setLoad] = useState(false)
-  const patch = (p: Partial<Copy>) => change((v) => ({ ...v, ...p }))
-  const duplicate = g.copies.some((c) => c.id !== copy.id && c.sys === copy.sys && c.kind === copy.kind)
+  const [acknowledged, confirm] = useState(false)
+  const patch = (p: Partial<Copy>) => {
+    if (['sys', 'kind', 'edition', 'store'].some((k) => k in p)) confirm(false)
+    change((v) => ({ ...v, ...p }))
+  }
+  const match = copyMatch(g, copy)
+  const duplicate =
+    (!existing ||
+      existing.sys !== copy.sys ||
+      existing.kind !== copy.kind ||
+      editionKey(existing.edition) !== editionKey(copy.edition) ||
+      (existing.kind === 'digital' && norm(existing.store) !== norm(copy.store))) &&
+    (match === 'identicalCopy' || match === 'possibleCopy')
+  const wrongEdition = copy.sys !== 'sw2' && editionKey(copy.edition) === 'nintendo switch 2 edition'
   async function photo(f?: File) {
     if (!f) return
     setError('')
@@ -690,6 +748,7 @@ function EditCopy({ g }: { g: Game }) {
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (loading || wrongEdition || (duplicate && !acknowledged)) return
     const clean = {
       ...copy,
       photo: copy.kind === 'physical' ? copy.photo : undefined,
@@ -760,24 +819,14 @@ function EditCopy({ g }: { g: Game }) {
           )}
         </div>
         <div className="fields">
-          <Field label={t('platform')}>
-            <select
-              disabled={fromSteam}
-              value={copy.sys}
-              onChange={(e) =>
-                patch({
-                  sys: e.target.value as System,
-                  kind: e.target.value === 'pc' ? 'digital' : copy.kind,
-                })
-              }
-            >
-              {(g.verified ? g.platforms : systems.map((s) => s.id)).map((k) => (
-                <option key={k} value={k}>
-                  {hardware(k).name}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <PlatformPicker
+            label
+            disabled={fromSteam}
+            value={copy.sys}
+            preferred={g.platforms}
+            allowed={g.verified ? g.platforms : undefined}
+            onPick={(id) => patch({ sys: id, kind: id === 'pc' ? 'digital' : copy.kind })}
+          />
           <Field label={t('format')}>
             <select
               disabled={fromSteam || (g.verified && !g.physical)}
@@ -863,7 +912,22 @@ function EditCopy({ g }: { g: Game }) {
             )}
           </>
         )}
-        {duplicate && !existing && <p className="notice">{t('existing')}</p>}
+        {wrongEdition && (
+          <p role="alert" className="notice">
+            {t('needSwitch2')}
+          </p>
+        )}
+        {match === 'diffEdition' && !existing && <p className="notice">{t(match)}</p>}
+        {duplicate && (
+          <div className="copy-warning">
+            <b>{t('reviewCopy')}</b>
+            <p>{t(match)}</p>
+            <label>
+              <input type="checkbox" checked={acknowledged} onChange={(e) => confirm(e.target.checked)} />
+              {t('intentionalCopy')}
+            </label>
+          </div>
+        )}
         {error && <span role="alert">{error}</span>}
         <div className="actions end">
           {existing && (
@@ -880,7 +944,11 @@ function EditCopy({ g }: { g: Game }) {
           <button type="button" className="btn" onClick={back}>
             {t('cancel')}
           </button>
-          <button type="submit" disabled={loading} className="btn primary">
+          <button
+            type="submit"
+            disabled={loading || wrongEdition || (duplicate && !acknowledged)}
+            className="btn primary"
+          >
             {t(existing ? 'save' : duplicate ? 'another' : 'addCopy')}
           </button>
         </div>

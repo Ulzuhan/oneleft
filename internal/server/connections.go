@@ -31,9 +31,23 @@ func (s *Server) connectorRoutes() {
 	s.private("POST /api/v1/connections", s.createKey)
 	s.private("DELETE /api/v1/connections/{id}", s.disconnect)
 	s.private("POST /api/v1/proposals/{id}", s.resolve)
+	s.private("GET /api/v1/proposals/{id}", s.decision)
 	s.toolRoutes()
 }
+
+// Tabs loaded before the expanded catalogue poll the original endpoint.
+// They dereference unknown hardware and cannot ask for duplicate consent.
+// Keep those requests pending, unchanged, until a capable tab reviews them.
+func legacyReview(a action) bool {
+	switch a.System {
+	case "", "sw", "ps5", "xbox", "pc", "ps4", "3ds", "cube", "gba":
+		return !a.AllowDuplicate
+	}
+	return false
+}
+
 func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) error {
+	expanded := r.URL.Query().Get("review") == "2"
 	ctx := r.Context()
 	rows, e := s.db.QueryContext(ctx, "SELECT id,label,kind,scope,client,created,used,deadline FROM connections WHERE owner=? AND deadline>? ORDER BY rowid DESC", u.owner, now())
 	if e != nil {
@@ -72,11 +86,13 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 		info := m{"id": id, "name": name, "action": json.RawMessage(raw), "expires": exp, "stale": stale}
 		var a action
 		if !reviewable(raw, &a) {
-			// Omit unsupported requests until the current writer returns.
-			// Their IDs, deadlines and decisions remain untouched.
+			// A single unreadable payload must not break the entire review feed.
+			// Never return partial data as an actionable request.
+			info["action"] = m{}
+			info["stale"] = true
+		} else if !expanded && !legacyReview(a) {
 			continue
-		}
-		if a.Source != "" {
+		} else if a.Source != "" {
 			if entry, ok := catalog.ByRef(a.Source); ok {
 				info["source"] = entry
 			} else {
