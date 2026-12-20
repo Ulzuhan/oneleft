@@ -62,6 +62,8 @@ printf 'Authorization: Bearer %s\n' "$KAI_LIBRARY_TOKEN" | curl --silent --show-
 
 ### Propuestas y reintentos
 
+La pantalla de revisión de OneLeft usa `GET /api/v1/connections?review=2` con la sesión del navegador. Las pestañas que se abrieron antes de v0.2.0 siguen consultando la ruta sin este parámetro. Reciben las propuestas que pueden representar y dejan pendientes las de plataformas nuevas o las que requieren consentimiento para una segunda unidad. Recarga la página para verlas. Los clientes MCP siguen consultando `proposal_status`.
+
 Cada cambio necesita una confirmación del usuario en el catálogo. El conector no puede firmar esa decisión. Usa un identificador de petición nuevo de 8 a 96 caracteres por intención. Repite el mismo identificador y cuerpo tras una interrupción. Una clave ya usada con otro contenido devuelve conflicto. Mientras se conserva el resultado, repetir la misma acción devuelve la decisión original. Tras decidir, se elimina el contenido de la petición y se conserva el resultado hasta 24 horas. Revocar una conexión elimina sus propuestas.
 
 | Operación | Datos |

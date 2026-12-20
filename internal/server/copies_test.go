@@ -94,7 +94,10 @@ func TestDuplicateConsentAndEdition(t *testing.T) {
 	l.send(t, k, "POST", proposePath, a, 409)
 	a["allowDuplicate"] = true
 	p := l.send(t, k, "POST", proposePath, a, 200)
-	decisions := l.send(t, "a", "GET", "/api/v1/connections", nil, 200)["proposals"].([]any)
+	if rows := l.send(t, "a", "GET", "/api/v1/connections", nil, 200)["proposals"].([]any); len(rows) != 0 {
+		t.Fatal("old tab cannot confirm a deliberate duplicate")
+	}
+	decisions := l.send(t, "a", "GET", "/api/v1/connections?review=2", nil, 200)["proposals"].([]any)
 	if len(decisions) != 1 || !strings.Contains(string(encoded(decisions)), `"allowDuplicate":true`) {
 		t.Fatal("website needs explicit warning")
 	}

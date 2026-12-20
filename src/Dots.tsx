@@ -61,7 +61,7 @@ function useNetwork() {
         client = connected()
       waiting = true
       try {
-        const network = await api<Network>('/api/v1/connections')
+        const network = await api<Network>('/api/v1/connections?review=2')
         if (live && request === last) {
           if (
             client &&
