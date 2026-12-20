@@ -41,3 +41,32 @@ id,platforms,physical,year,genre,developer,art,name,wikidata
 10042,sw2,true,2025,racing,Nintendo EPD,12,Mario Kart World,Q131767872
 10043,sw2,true,2025,platformer,Nintendo EPD,5,Donkey Kong Bananza,Q133804475
 10044,sw2,true,2025,action,Sora Ltd. / Bandai Namco Studios,21,Kirby Air Riders,Q133804482
+10045,sw2,true,2025,action,Koei Tecmo Games,7,Hyrule Warriors: Age of Imprisonment,Q133804382
+10046,sw2,true,2026,platformer,Good-Feel,11,Yoshi and the Mysterious Book,Q136231548
+10047,sw2,false,2025,sport,Nintendo,14,Drag x Drive,Q133804575
+10048,sw2,true,2026,sport,Camelot Software Planning,12,Mario Tennis Fever,Q136231667
+10049,sw2,true,2026,sim,Game Freak / Koei Tecmo Games,19,Pokémon Pokopia,Q136231470
+10050,sw2,false,2025,explore,Nintendo EPD / Nintendo Cube,2,Nintendo Switch 2 Welcome Tour,Q133806623
+10051,sw2,true,2026,action,Nintendo,6,Splatoon Raiders,Q134822854
+10052,sw,true,2017,action,Nintendo EPD,6,Splatoon 2,Q28129061
+10053,sw,true,2019,sport,Nintendo,17,Ring Fit Adventure,Q69557147
+10054,sw,true,2022,sport,Nintendo EPD,15,Nintendo Switch Sports,Q110875040
+10055,sw,true,2020,rpg,Intelligent Systems,22,Paper Mario: The Origami King,Q94397518
+10056,sw,true,2019,platformer,Nintendo EPD,7,Super Mario Maker 2,Q61831178
+10057,sw,true,2018,sport,Camelot Software Planning,18,Mario Tennis Aces,Q47208788
+10058,sw,true,2019,platformer,Good-Feel,27,Yoshi’s Crafted World,Q30612356
+10059,sw,true,2020,action,Omega Force,16,Hyrule Warriors: Age of Calamity,Q98969837
+10060,sw,true,2019,action,PlatinumGames,12,Astral Chain,Q61727129
+10061,sw,true,2018,sim,Nintendo Cube,11,Super Mario Party,Q54936079
+10062,ps3,true,2013,racing,Polyphony Digital,3,Gran Turismo 6,Q5884557
+10063,ps3,true,2010,racing,Polyphony Digital,12,Gran Turismo 5,Q773395
+10064,ps3,true,2009,action,Guerrilla Games,14,Killzone 2,Q608954
+10065,ps3,true,2011,action,Guerrilla Games,16,Killzone 3,Q528128
+10066,wii,true,2009,sport,Nintendo EAD,11,Wii Sports Resort,Q1135241
+10067,wii,true,2006,sim,Nintendo EAD,21,Wii Play,Q877492
+10068,wii,true,2006,sport,Nintendo EAD,18,Wii Sports,Q71936
+10069,wii,true,2009,sport,Nintendo EAD,11,Wii Fit Plus,Q1151487
+10070,ds,true,2006,platformer,Nintendo,7,New Super Mario Bros.,Q301555
+10071,ds,true,2005,racing,Nintendo EAD,12,Mario Kart DS,Q858564
+10072,ds,true,2005,sim,Nintendo EAD,14,Animal Crossing: Wild World,Q877501
+10073,ds,true,2009,adventure,Nintendo EAD,8,The Legend of Zelda: Spirit Tracks,Q868545

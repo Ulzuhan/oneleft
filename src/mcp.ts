@@ -2,6 +2,19 @@ import { Fault } from './api'
 import type { System } from './library'
 export type Grant = { connection_id: string; access_token: string; scope: string; expires_in: number }
 export type Action = {
+  batch?: string
+  position?: string
+  unsure?: boolean
+  purchaseDate?: string
+  priceEUR?: string
+  region?: string
+  boxLanguage?: string
+  barcode?: string
+  medium?: string
+  access?: string
+  seal?: string
+  box?: string
+  manual?: string
   op: string
   allowDuplicate?: boolean
   wikidata?: string
@@ -33,6 +46,8 @@ export type Connection = {
   until: number
 }
 export type Proposal = {
+  proof?: string
+  connection?: string
   source?: { name: string; year: number; wikidata: string }
   id: string
   name: string
@@ -40,7 +55,16 @@ export type Proposal = {
   expires: number
   stale: boolean
 }
+export type HistoryItem = {
+  id: string
+  kind: 'batch' | 'move' | 'correction' | 'merge' | 'revision' | 'copy'
+  at: number
+  count: number
+  decisions?: number
+}
 export type Network = {
+  drafts?: Proposal[]
+  history?: HistoryItem[]
   connections: Connection[]
   proposals: Proposal[]
   events: { event: string; at: number; name: string }[]

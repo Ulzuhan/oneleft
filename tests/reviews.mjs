@@ -38,7 +38,7 @@ try {
     if (path === '/api/v1/library')
       return route.fulfill({ json: { ...emptyAccount(), alias: 'Demo', version: 1 } })
     if (path === '/api/v1/connections') {
-      assert.equal(url.searchParams.get('review'), '2')
+      assert.equal(url.searchParams.get('review'), '3')
       if (++reads === 1) await firstRead.promise
       const rows = structuredClone(proposals)
       if (malformed) rows[0].action = null
@@ -81,7 +81,7 @@ try {
     b.click()
   })
   await start.promise
-  const done = page.waitForResponse((r) => r.url().endsWith('/api/v1/connections?review=2'))
+  const done = page.waitForResponse((r) => r.url().endsWith('/api/v1/connections?review=3'))
   await refresh.click()
   await done
   assert.ok(await page.locator('.review-action button.primary').first().isDisabled())

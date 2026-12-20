@@ -22,7 +22,11 @@ func TestCompatibleReader(t *testing.T) {
 	for i := range l.Games {
 		g := &l.Games[i]
 		if g.Exclusive("sw2", false) {
-			g.Copies = []Copy{unit("demo", "sw2", "physical")}
+			kind := "digital"
+			if g.Physical {
+				kind = "physical"
+			}
+			g.Copies = []Copy{unit("demo", "sw2", kind)}
 		}
 	}
 	l.Visible = []string{"sw2-all"}

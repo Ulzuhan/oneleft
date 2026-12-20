@@ -159,6 +159,7 @@ func MatchSteam(app int64, title string) (Entry, bool) {
 
 func Search(query, system string, offset, limit int) ([]Entry, int) {
 	q := TitleKey(query)
+	base, year := QueryYear(query)
 	output := []Entry{}
 	if q == "" || offset < 0 || limit <= 0 {
 		return output, 0
@@ -169,8 +170,12 @@ func Search(query, system string, offset, limit int) ([]Entry, int) {
 	groups := [5][]int{}
 	count := 0
 	for i, r := range x.records {
+		match := q
 		if !strings.Contains(r.terms, q) {
-			continue
+			if year == "" || !strings.Contains(r.terms, base) || strings.SplitN(r.raw, "\t", 3)[1] != year {
+				continue
+			}
+			match = base
 		}
 		if system != "" {
 			platforms := strings.SplitN(r.raw, "\t", 4)[2]
@@ -180,13 +185,13 @@ func Search(query, system string, offset, limit int) ([]Entry, int) {
 		}
 		rank := 4
 		for j, name := range strings.Split(r.terms, "\x1f") {
-			if name == q {
+			if name == match {
 				rank = min(rank, min(j, 1))
 				break
 			}
-			if strings.HasPrefix(name, q) {
+			if strings.HasPrefix(name, match) {
 				rank = min(rank, 2)
-			} else if strings.Contains(name, " "+q) {
+			} else if strings.Contains(name, " "+match) {
 				rank = min(rank, 3)
 			}
 		}
@@ -204,8 +209,26 @@ func Search(query, system string, offset, limit int) ([]Entry, int) {
 			if len(output) >= limit {
 				return output, count
 			}
-			output = append(output, x.records[id].entry(q))
+			key := q
+			if year != "" && !strings.Contains(x.records[id].terms, q) {
+				key = base
+			}
+			output = append(output, x.records[id].entry(key))
 		}
 	}
 	return output, count
+}
+
+// Aliases are generated when opening the library. They are never personal tags.
+func Aliases(ref string) []string {
+	if ref == "" {
+		return nil
+	}
+	x := entries()
+	i, ok := x.ref[ref]
+	if !ok {
+		return nil
+	}
+	fields := strings.Split(x.records[i].raw, "\t")[6:]
+	return fields[:min(len(fields), 12)]
 }

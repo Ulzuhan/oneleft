@@ -317,6 +317,8 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out["version"] = version
+		out["steamDirect"] = s.cfg.SteamKey != ""
+		out["coverSearch"] = s.igdbEnabled()
 		out["csrf"] = u.csrf
 		out["handle"] = handle(u.owner)
 	}

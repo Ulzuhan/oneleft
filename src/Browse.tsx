@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
 import {
-  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   Bookmark,
@@ -10,18 +9,20 @@ import {
   ChevronsUpDown,
   Clock3,
   Disc3,
-  Download,
+  Files,
   Gamepad2,
   Heart,
   Info,
   LockKeyhole,
   Monitor,
   Plus,
+  Pin,
   Share2,
   SlidersHorizontal,
   Star,
   Trophy,
 } from 'lucide-react'
+import { InventoryTools } from './Inventory'
 import { PlatformPicker } from './PlatformPicker'
 import { Hardware, MedalArt } from './Art'
 import { OneLeftMark } from './Brand'
@@ -38,6 +39,7 @@ import {
   SearchInput,
   badgeTitle,
   dateFmt,
+  locale,
   matchGame,
   money,
   useApp,
@@ -49,6 +51,8 @@ import {
   badges,
   cardById,
   formatCount,
+  focusSystem,
+  collected,
   platformTotals,
   findPlatforms,
   genres,
@@ -64,10 +68,47 @@ import {
   won,
 } from './library'
 import { type CSSProperties } from 'react'
-export function Feature({ sys = 'sw' }: { sys?: System }) {
+export function Feature() {
   const { acc, t, navigate } = useApp()
+  const sys = focusSystem(acc)
+  if (!sys)
+    return (
+      <button className="challenge shelf-start" onClick={() => navigate({ page: 'systems' })}>
+        <span className="challenge-label">
+          <Gamepad2 />
+          {t('systems')}
+        </span>
+        <span className="challenge-title">{t('exploreAll')}</span>
+        <span className="challenge-go">
+          {t('toSystems')}
+          <ArrowRight />
+        </span>
+      </button>
+    )
   const set = sets(acc, sys),
     n = set.missing.length
+  if (!set.max)
+    return (
+      <button
+        className="challenge"
+        style={{ '--hue': hardware(sys).a } as CSSProperties}
+        onClick={() => navigate({ page: 'console', system: sys })}
+      >
+        <span className="challenge-label">
+          <Gamepad2 />
+          {t('myGames')}
+        </span>
+        <Hardware sys={sys} />
+        <span className="challenge-title">{hardware(sys).name}</span>
+        <span className="challenge-n">
+          {t('owned')} <b>{platformTotals(acc).get(sys) || 0}</b>
+        </span>
+        <span className="challenge-go">
+          {t('viewSystem')}
+          <ArrowRight />
+        </span>
+      </button>
+    )
   return (
     <button
       className={'challenge sys-' + sys}
@@ -76,7 +117,7 @@ export function Feature({ sys = 'sw' }: { sys?: System }) {
     >
       <span className="challenge-label">
         {n === 1 ? <OneLeftMark /> : <Trophy />}
-        {t('challenge')}
+        {t('catalogSample')}
       </span>
       <Hardware sys={sys} />
       <span className="challenge-title">{hardware(sys).name}</span>
@@ -130,7 +171,7 @@ export function Hero() {
     <div className="features">
       <section aria-label={t('swipe')} className={'feature feat-' + g.art}>
         <div key={g.id} className="scene" aria-hidden="true">
-          {g.art === 0 && !g.cover ? (
+          {g.art === 0 && !g.cover && g.id <= 1536 ? (
             <img alt="" src="/art/sol.webp" fetchPriority="high" />
           ) : (
             <Cover g={g} small />
@@ -208,7 +249,7 @@ export function Library() {
       owned(acc)
         .filter(
           (g) =>
-            matchGame(g, query) &&
+            matchGame(g, query, acc) &&
             (tab === 'all' || (tab === 'favs' ? g.fav : tab === 'completed' ? won(g) : tab === g.state)) &&
             (!exclusive || only(g)) &&
             (genre === 'all' || g.genre === genre) &&
@@ -220,6 +261,11 @@ export function Library() {
           if (sort === 'alpha') return a.name.localeCompare(b.name, lang)
           if (sort === 'most') return b.hrs - a.hrs
           if (sort === 'best') return b.rating - a.rating
+          if (sort === 'catalogued')
+            return (
+              Math.max(...b.copies.map((c) => c.added || 0)) -
+              Math.max(...a.copies.map((c) => c.added || 0))
+            )
           if (sort === 'latest')
             return b.copies
               .map((c) => c.date)
@@ -312,7 +358,7 @@ export function Library() {
             </Field>
             <Field label={t('order')}>
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                {['recent', 'latest', 'alpha', 'best', 'most'].map((s) => (
+                {['recent', 'catalogued', 'latest', 'alpha', 'best', 'most'].map((s) => (
                   <option value={s} key={s}>
                     {t(s)}
                   </option>
@@ -558,6 +604,7 @@ export function Rules() {
       </summary>
       <p>{t('rule')}</p>
       <p>{t('rule2')}</p>
+      <p>{t('setsOwnership')}</p>
       <p>{t('releaseNote', session.release)}</p>
       <div className="source-links">
         {Object.entries({
@@ -568,6 +615,9 @@ export function Rules() {
           '3ds': 'Nintendo_3DS',
           cube: 'GameCube',
           gba: 'Game_Boy_Advance',
+          ds: 'Nintendo_DS',
+          wii: 'Wii',
+          ps3: 'PlayStation_3',
         }).map(([id, name]) => (
           <a
             key={id}
@@ -586,7 +636,7 @@ function LastTitle({ sys, physical, game }: { sys: System; physical: boolean; ga
   const { acc, t, open } = useApp()
   const badge = badges(acc).find((b) => b.sys === sys && b.type === (physical ? 'physical' : 'set'))!
   const info = () => open({ type: 'detail', id: game.id, sys, physical })
-  const digital = has(game, sys)
+  const digital = collected(game, sys)
   return (
     <article className="last-game">
       <button className="last-cover" onClick={info} aria-label={t('view') + ' · ' + game.name}>
@@ -607,7 +657,7 @@ function LastTitle({ sys, physical, game }: { sys: System; physical: boolean; ga
             <Plus />
             {t(physical ? 'addPhysical' : 'addTo')}
           </button>
-          {!digital && <Wishlist g={game} />}
+          {!has(game, sys) && <Wishlist g={game} />}
           <button className="quiet" onClick={info}>
             {t('view')}
             <ArrowRight />
@@ -620,7 +670,15 @@ function LastTitle({ sys, physical, game }: { sys: System; physical: boolean; ga
           <span className="mini">{t('reward')}</span>
           <h3>{t(physical ? 'badgePhysical' : 'badgeSet')}</h3>
           <p className="mini">
-            {t(digital ? 'physicalRequired' : physical ? 'physicalOnlyCount' : 'allFormatsCount')}
+            {t(
+              has(game, sys) && !digital
+                ? 'setsOwnership'
+                : digital
+                  ? 'physicalRequired'
+                  : physical
+                    ? 'physicalOnlyCount'
+                    : 'allFormatsCount',
+            )}
           </p>
         </div>
       </section>
@@ -628,7 +686,7 @@ function LastTitle({ sys, physical, game }: { sys: System; physical: boolean; ga
   )
 }
 export function Console() {
-  const { acc, t, navigate, route, num, open } = useApp()
+  const { acc, t, navigate, route, num, open, mutate } = useApp()
   const [query, setQ] = useState('')
   const sys = route.system || 'sw',
     box = hardware(sys)
@@ -640,9 +698,11 @@ export function Console() {
     tab === 'missing'
       ? group.missing
       : tab === 'exclusives'
-        ? [...group.all].sort((a, b) => Number(has(a, sys, physical)) - Number(has(b, sys, physical)))
+        ? [...group.all].sort(
+            (a, b) => Number(collected(a, sys, physical)) - Number(collected(b, sys, physical)),
+          )
         : systemGames
-  const rows = list.filter((g) => matchGame(g, query))
+  const rows = list.filter((g) => matchGame(g, query, acc))
   const finalSlot = tab === 'missing' && list.length === 1
   const done = group.max > 0 && tab === 'missing' && !list.length
   function change(filter: string, phys = physical) {
@@ -668,9 +728,21 @@ export function Console() {
         <div>
           <div className="eyebrow">
             <Trophy />
-            {t(group.max ? 'catalogSample' : 'library')}
+            {t(group.max ? 'reviewedSet' : 'library')}
           </div>
           <h1>{box.name}</h1>
+          <button
+            className="quiet focus-goal"
+            aria-pressed={acc.focus === sys}
+            onClick={() =>
+              mutate((a) => {
+                a.focus = acc.focus === sys ? '' : sys
+              }, t('saved'))
+            }
+          >
+            <Pin />
+            {t(acc.focus === sys ? 'autoFocusGoal' : 'pinGoal')}
+          </button>
           {group.max ? (
             <>
               <div className="apart">
@@ -805,7 +877,7 @@ export function Console() {
   )
 }
 export function Awards() {
-  const { t, acc, navigate, open } = useApp()
+  const { t, acc, navigate, open, lang } = useApp()
   const [filter, set] = useState('all'),
     all = badges(acc),
     done = all.filter(unlocked)
@@ -831,6 +903,35 @@ export function Awards() {
         />
         <p className="mini muted">{t('awardNote')}</p>
       </div>
+      {Object.keys(acc.milestones || {}).length > 0 && (
+        <details className="explain milestone-history">
+          <summary>
+            <Trophy />
+            {t('milestoneHistory')} · {Object.keys(acc.milestones || {}).length}
+          </summary>
+          <p>{t('milestoneHint')}</p>
+          {Object.entries(acc.milestones || {})
+            .sort((a, b) => b[1].at - a[1].at)
+            .map(([key, m]) => {
+              const b = all.find((b) => b.key === key)
+              if (!b) return null
+              const when = m.previous
+                ? t('beforeUpdate')
+                : new Intl.DateTimeFormat(locale(lang), { dateStyle: 'medium' }).format(m.at * 1000)
+              return (
+                <div className="milestone-entry" key={key}>
+                  <strong>{badgeTitle(b, t)}</strong>
+                  <span>
+                    {when} · {m.target}/{m.target}
+                    {b.sys ? ' · ' + m.selection : ''}
+                  </span>
+                  {b.max !== m.target && <p className="mini">{t('changedSelection', m.target, b.max)}</p>}
+                  {!unlocked(b) && <p className="mini">{t('currentGoal', b.n, b.max)}</p>}
+                </div>
+              )
+            })}
+        </details>
+      )}
       <div className="awards-grid">
         {rows.map((b) => {
           const ok = unlocked(b)
@@ -914,7 +1015,8 @@ export function Ledger() {
               ? c.date
               : c.price
   const rows = inventory(acc).filter(
-    ({ g, c }) => matchGame(g, q) && (fm === 'all' || c.kind === fm) && (sys === 'all' || c.sys === sys),
+    ({ g, c }) =>
+      matchGame(g, q, acc) && (fm === 'all' || c.kind === fm) && (sys === 'all' || c.sys === sys),
   )
   if (order !== 'default')
     rows.sort((a, b) => {
@@ -929,13 +1031,33 @@ export function Ledger() {
   const offset = start < rows.length ? start : 0
   function exportRows() {
     const cell = (x: string) => '"' + (/^[\s]*[=+\-@]/.test(x) ? "'" : '') + x.replaceAll('"', '""') + '"'
-    const exportCols = [...cols, 'edition', 'condition']
+    const exportCols = [
+      ...cols,
+      'edition',
+      'condition',
+      'addedOn',
+      'itemRegion',
+      'itemLanguage',
+      'itemCode',
+      'itemMedium',
+      'itemAccess',
+      'itemSeal',
+      'itemBox',
+      'itemManual',
+    ]
     const content = [
       exportCols.map((k) => t(k)),
       ...rows.map((row) => [
         ...cols.map((k) => get(row, k)),
         row.c.edition || t('standard'),
-        row.c.kind === 'physical' ? t(row.c.condition) : '',
+        row.c.kind === 'physical' && row.c.condition ? t(row.c.condition) : '',
+        row.c.added ? new Date(row.c.added * 1000).toISOString().slice(0, 10) : '',
+        row.c.region || '',
+        row.c.boxLanguage || '',
+        row.c.barcode || '',
+        ...(['medium', 'access', 'seal', 'box', 'manual'] as const).map((key) =>
+          row.c[key] ? t('item_' + row.c[key]) : '',
+        ),
       ]),
     ]
       .map((r) => r.map(cell).join(';'))
@@ -957,19 +1079,19 @@ export function Ledger() {
           </>
         }
       >
-        <button className="btn" disabled={!rows.length} onClick={exportRows}>
-          <Download />
-          {t('export')}
-        </button>
-        <button className="btn" onClick={() => open({ type: 'steam' })}>
-          <ArrowDownToLine />
-          {t('steam')}
+        <button
+          className="btn"
+          onClick={() => open({ type: 'files', csv: rows.length ? exportRows : undefined })}
+        >
+          <Files />
+          {t('fileMenu')}
         </button>
         <button className="btn primary" onClick={() => open({ type: 'add' })}>
           <Plus />
           {t('add')}
         </button>
       </PageTop>
+      <InventoryTools />
       <div className="ledger-tools">
         <Choice
           label={t('format')}
@@ -1030,16 +1152,31 @@ export function Ledger() {
             {rows.slice(offset, offset + n).map(({ g, c }) => (
               <button
                 className="ledger-row record"
-                key={c.id}
+                key={g.id + '/' + c.id}
                 onClick={() => open({ type: 'copy', copy: c.id, id: g.id })}
               >
                 <span className="entry col-game">
                   <Cover g={g} small />
                   <span>
                     <strong>{g.name}</strong>
-                    <small>{c.edition || t('standard')}</small>
+                    <small
+                      className={
+                        c.edition || c.region || c.medium || c.access || c.boxLanguage ? 'edition-info' : ''
+                      }
+                    >
+                      {[
+                        c.edition,
+                        c.region,
+                        c.medium ? t('item_' + c.medium) : '',
+                        c.access ? t('item_' + c.access) : '',
+                        c.boxLanguage,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || t('standard')}
+                    </small>
                     <span className="mini-platform">
                       {hardware(c.sys).short} · {t(c.kind)}
+                      {c.store ? ' · ' + c.store : ''}
                     </span>
                   </span>
                 </span>

@@ -39,6 +39,8 @@ import {
   type Connection,
 } from './mcp'
 
+import { ReviewBatches, Revise, Drafts, attributes } from './Review'
+import { HistoryPanel } from './History'
 const events = 'library-connections'
 function refresh() {
   window.dispatchEvent(new Event(events))
@@ -46,6 +48,7 @@ function refresh() {
 function useNetwork() {
   const [data, load] = useState<Network>({ connections: [], proposals: [], events: [] })
   const [issue, warn] = useState(false)
+  const [ready, setReady] = useState(false)
   const settled = useRef(new Set<string>())
   function dismiss(id: string) {
     settled.current.add(id)
@@ -61,7 +64,7 @@ function useNetwork() {
         client = connected()
       waiting = true
       try {
-        const network = await api<Network>('/api/v1/connections?review=2')
+        const network = await api<Network>('/api/v1/connections?review=3')
         if (live && request === last) {
           if (
             client &&
@@ -71,6 +74,7 @@ function useNetwork() {
             forget()
           const valid = network.proposals.filter((p) => typeof p?.id === 'string' && p.id.length > 0)
           load({ ...network, proposals: valid.filter((p) => !settled.current.has(p.id)) })
+          setReady(true)
           warn(valid.length !== network.proposals.length)
         }
       } catch {
@@ -96,7 +100,7 @@ function useNetwork() {
       document.removeEventListener('visibilitychange', update)
     }
   }, [])
-  return { data, issue, dismiss }
+  return { data, issue, dismiss, ready }
 }
 function Permissions({
   write,
@@ -507,7 +511,7 @@ function RequestCard({ item, complete }: { item: Proposal; complete: (v: Decisio
     kind ? t(kind) : '',
     a.edition || copy?.edition,
     a.store || copy?.store,
-    a.condition ? t(a.condition) : '',
+    ...attributes(a, t),
     a.state ? t(a.state) : '',
     a.hours !== undefined ? a.hours + ' ' + t('hoursShort') : '',
     a.rating !== undefined ? a.rating + '/10' : '',
@@ -519,7 +523,11 @@ function RequestCard({ item, complete }: { item: Proposal; complete: (v: Decisio
     block(true)
     const url = '/api/v1/proposals/' + encodeURIComponent(item.id)
     try {
-      await api(url, { approve, ...(approve && a.allowDuplicate ? { confirmDuplicate: confirmed } : {}) })
+      await api(url, {
+        approve,
+        proof: item.proof,
+        ...(approve && a.allowDuplicate ? { confirmDuplicate: confirmed } : {}),
+      })
       complete(approve ? 'approved' : 'rejected')
     } catch {
       // A dropped response can follow a successful commit. Re-read its receipt,
@@ -538,23 +546,53 @@ function RequestCard({ item, complete }: { item: Proposal; complete: (v: Decisio
     }
   }
   return (
-    <div className={'response review-action' + (blocking ? ' outdated' : '')} aria-busy={busy}>
+    <div
+      tabIndex={-1}
+      className={'response review-action' + (blocking ? ' outdated' : '')}
+      aria-busy={busy}
+    >
       <div className="eyebrow">
         <ShieldCheck />
         <span translate="no">{item.name}</span> ·{' '}
-        <span>{t(blocking ? 'needsReview' : 'pendingApproval')}</span>
+        <span>{t(blocking || a.unsure ? 'needsReview' : 'pendingApproval')}</span>
       </div>
       <strong translate="no">
         {a.op === 'add_copy' && summary.length > 0 ? summary.shift() : t('action_' + a.op)}
       </strong>
       {summary.length > 0 && <p translate="no">{summary.join(' · ')}</p>}
+      {a.op === 'add_copy' && item.proof && <Revise item={item} refresh={refresh} />}
       {a.op === 'add_copy' && (item.source?.wikidata || g?.wikidata) && (
-        <small className="muted">Wikidata · {item.source?.wikidata || g?.wikidata}</small>
+        <details>
+          <summary>{t('reference')}</summary>
+          <small className="muted">Wikidata · {item.source?.wikidata || g?.wikidata}</small>
+        </details>
       )}
       {a.allowDuplicate && !blocking && (
         <div className="copy-warning">
           <b>{t('reviewCopy')}</b>
           <p>{t('existing')}</p>
+          {g && (
+            <ul className="compare-copies">
+              {g.copies
+                .filter((c) => c.sys === a.system && c.kind === a.kind)
+                .map((c) => (
+                  <li key={c.id}>
+                    {[
+                      hardware(c.sys).short,
+                      t(c.kind),
+                      c.edition || t('standard'),
+                      c.region,
+                      c.store,
+                      c.medium ? t('item_' + c.medium) : '',
+                      c.boxLanguage,
+                      c.barcode,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </li>
+                ))}
+            </ul>
+          )}
           <label>
             <input type="checkbox" checked={confirmed} onChange={(e) => confirm(e.target.checked)} />
             {t('intentionalCopy')}
@@ -642,7 +680,17 @@ function RequestCard({ item, complete }: { item: Proposal; complete: (v: Decisio
 type Result = { label: string; tool: string; data: Answer }
 export function Dots() {
   const { t, acc, open, toast, navigate } = useApp()
-  const { data, issue, dismiss } = useNetwork()
+  const { data, issue, dismiss, ready } = useNetwork()
+  const lastBatch = data.history?.find((h) => h.kind === 'batch')
+  const allowPhotos = data.connections.some((c) => c.scope.includes('library.write') && !c.local)
+  function focusPending() {
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body || document.querySelector('dialog[open]')) return
+      const next = document.querySelector<HTMLElement>('.photo-batch,.review-action,.dots-inbox')
+      next?.focus({ preventScroll: true })
+      next?.scrollIntoView({ block: 'nearest' })
+    })
+  }
   const { reload } = useApp()
   const [outOfSync, warnSync] = useState(false)
   const [attempt, retry] = useState(0)
@@ -663,6 +711,8 @@ export function Dots() {
   }, [reload])
   function complete(item: Proposal, decision: Decision) {
     dismiss(item.id)
+    focusPending()
+    refresh()
     toast(t(decision === 'approved' ? 'approved' : 'cancelled'))
     if (decision === 'approved')
       void sync(true).then(() => {
@@ -765,6 +815,41 @@ export function Dots() {
           {t('api')}
         </button>
       </PageTop>
+      <div className="connector-summary">
+        {data.connections
+          .filter((x) => !x.local)
+          .map((c) => (
+            <span key={c.id}>
+              <i /> <strong translate="no">{c.name}</strong> ·{' '}
+              {t(c.scope.includes('library.write') ? 'write' : 'read')}
+            </span>
+          ))}
+      </div>
+      {ready && !data.proposals.length && !issue && !outOfSync && (
+        <section className="panel dots-inbox" tabIndex={-1} aria-labelledby="inbox-title">
+          <div className="between">
+            <h2 id="inbox-title">{t(allowPhotos ? 'queueEmpty' : 'noConnector')}</h2>
+            <button className="btn slim" onClick={refresh} aria-label={t('refreshQueue')}>
+              <RefreshCw />
+            </button>
+          </div>
+          <p>{t(allowPhotos ? 'noQueue' : 'connectPrompt')}</p>
+          {lastBatch && (
+            <p className="last-tally">
+              {t('lastImport', lastBatch.count, lastBatch.decisions || lastBatch.count)}
+            </p>
+          )}
+          <details className="explain">
+            <summary>{t('photoGuide')}</summary>
+            <p>{t('photoGuideBody')}</p>
+            <p className="mini muted">{t('shelfPrompt')}</p>
+            <button className="btn" onClick={() => clipboard(t('shelfPrompt'), toast, t)}>
+              <CopyIcon />
+              {t('copyPrompt')}
+            </button>
+          </details>
+        </section>
+      )}
       {(data.proposals.length > 0 || outOfSync || issue) && (
         <section className="panel review-queue" aria-labelledby="queue-heading">
           <div className="between">
@@ -789,10 +874,19 @@ export function Dots() {
           </div>
           {outOfSync && <p role="alert">{t('approvedSync')}</p>}
           {issue && <p role="alert">{t('connectionIssue')}</p>}
-          <div className="review-items">
-            {data.proposals.map((item) => (
+          <ReviewBatches
+            rows={data.proposals}
+            readable={readable}
+            refresh={refresh}
+            decided={(ids) => {
+              ids.forEach(dismiss)
+              focusPending()
+              refresh()
+              void sync(true)
+            }}
+            render={(item) => (
               <ReviewBoundary
-                key={item.id}
+                key={item.id + (item.proof || '')}
                 attempt={attempt}
                 fallback={<p role="alert">{t('queueFailure')}</p>}
               >
@@ -802,208 +896,218 @@ export function Dots() {
                   <p role="alert">{t('queueFailure')}</p>
                 )}
               </ReviewBoundary>
-            ))}
-          </div>
+            )}
+          />
         </section>
       )}
-      <div className="dot-layout">
-        <section className="panel dot-aside">
-          <div className="dot-icon">
-            <DotMark />
-          </div>
-          <h2>{t('mcpTester')}</h2>
-          <span className={'tag ' + (grant ? 'green' : '')}>{t(grant ? 'connected' : 'localOnly')}</span>
-          <p>
-            {t('dotIntro')}{' '}
-            <a
-              className="source"
-              href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('availability')} ↗
-            </a>
-          </p>
-          <hr />
-          <div className="between">
-            <span>OAuth</span>
-            <b>{grant ? t(writable ? 'write' : 'read') : '—'}</b>
-          </div>
-          <button
-            className={'btn ' + (!grant ? 'primary' : '')}
-            disabled={working}
-            onClick={() => connect().catch(() => fail(true))}
-          >
-            <ShieldCheck />
-            {t(grant ? 'perms' : 'connectDot')}
-          </button>
-          {grant && (
-            <button className="quiet red" onClick={revoke}>
-              <Unplug />
-              {t('revoke')}
-            </button>
-          )}
-        </section>
-        <section className="panel conversation">
-          <h2 className="entry">
-            <MessageSquare />
-            {t('chat')}
-          </h2>
-          <p className="muted">{t(grant ? 'chatWelcome' : 'dotGuide')}</p>
-          {failure && !issue && (
-            <div className="notice red" role="alert">
-              <RefreshCw />
-              {t(issue ? 'connectionIssue' : 'probeFailed')}
+      <Drafts rows={data.drafts || []} refresh={refresh} />
+      <HistoryPanel rows={data.history} refresh={refresh} dots />
+      <details
+        className="shelf-details tools-panel"
+        open={grant || new URLSearchParams(location.search).get('client') === 'local' ? true : undefined}
+      >
+        <summary>
+          <PlugZap /> {t('clientLab')} <span aria-hidden="true">⌄</span>
+        </summary>
+        <div className="dot-layout">
+          <section className="panel dot-aside">
+            <div className="dot-icon">
+              <DotMark />
             </div>
-          )}
-          <div className="mcp-query">
-            <select
-              aria-label={t('platform')}
-              value={sys}
-              onChange={(e) => {
-                system(e.target.value as System)
-                show(undefined)
-              }}
-            >
-              {systems
-                .filter((s) => sets(acc, s.id).max)
-                .map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-            </select>
-            <div className="prompt-examples">
-              <button disabled={!grant || working} onClick={() => missing()}>
-                {t('missingQuery')}
-              </button>
-              <button disabled={!grant || working} onClick={() => missing(true)}>
-                {t('physicalQuery')}
-              </button>
-              <button
-                disabled={!grant || working}
-                onClick={() => run('library_search', { steam: true, limit: 10 }, t('steamTitle'))}
+            <h2>{t('mcpTester')}</h2>
+            <span className={'tag ' + (grant ? 'green' : '')}>{t(grant ? 'connected' : 'localOnly')}</span>
+            <p>
+              {t('dotIntro')}{' '}
+              <a
+                className="source"
+                href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+                target="_blank"
+                rel="noreferrer"
               >
-                {t('steamTitle')}
+                {t('availability')} ↗
+              </a>
+            </p>
+            <hr />
+            <div className="between">
+              <span>OAuth</span>
+              <b>{grant ? t(writable ? 'write' : 'read') : '—'}</b>
+            </div>
+            <button
+              className={'btn ' + (!grant ? 'primary' : '')}
+              disabled={working}
+              onClick={() => connect().catch(() => fail(true))}
+            >
+              <ShieldCheck />
+              {t(grant ? 'perms' : 'connectDot')}
+            </button>
+            {grant && (
+              <button className="quiet red" onClick={revoke}>
+                <Unplug />
+                {t('revoke')}
               </button>
+            )}
+          </section>
+          <section className="panel conversation">
+            <h2 className="entry">
+              <MessageSquare />
+              {t('chat')}
+            </h2>
+            <p className="muted">{t(grant ? 'chatWelcome' : 'dotGuide')}</p>
+            {failure && !issue && (
+              <div className="notice red" role="alert">
+                <RefreshCw />
+                {t(issue ? 'connectionIssue' : 'probeFailed')}
+              </div>
+            )}
+            <div className="mcp-query">
+              <select
+                aria-label={t('platform')}
+                value={sys}
+                onChange={(e) => {
+                  system(e.target.value as System)
+                  show(undefined)
+                }}
+              >
+                {systems
+                  .filter((s) => sets(acc, s.id).max)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+              </select>
+              <div className="prompt-examples">
+                <button disabled={!grant || working} onClick={() => missing()}>
+                  {t('missingQuery')}
+                </button>
+                <button disabled={!grant || working} onClick={() => missing(true)}>
+                  {t('physicalQuery')}
+                </button>
+                <button
+                  disabled={!grant || working}
+                  onClick={() => run('library_search', { steam: true, limit: 10 }, t('steamTitle'))}
+                >
+                  {t('steamTitle')}
+                </button>
+              </div>
             </div>
-          </div>
-          {!grant && !data.proposals.length && (
-            <div className="response">
-              <span className="eyebrow">
-                <DotMark /> MCP · {t('example')}
-              </span>
-              <strong>{t('missingTitles', hardware(sys).name)}</strong>
-              <span className="muted mini">{t('testHelp')}</span>
-            </div>
-          )}
-          {working && <p role="status">{t('loading')}</p>}
-          {answer && (
-            <>
-              <div className="own-message">{answer.label}</div>
+            {!grant && !data.proposals.length && (
               <div className="response">
                 <span className="eyebrow">
-                  <DotMark />
-                  {answer.tool}
+                  <DotMark /> MCP · {t('example')}
                 </span>
-                <p>
-                  {answer.data.missing
-                    ? t(
-                        'challengeResult',
-                        answer.data.owned!,
-                        answer.data.total!,
-                        hardware(answer.data.system!).name,
-                      )
-                    : t('shown', rows.length, answer.data.total || 0)}
-                </p>
-                {rows.length === 0 && (
-                  <span className="muted">{t(answer.data.missing ? 'allDone' : 'noResults')}</span>
-                )}
-                <div className="request-rows">
-                  {rows.map((item) => {
-                    const g = cardById(acc, item.id)
-                    if (!g) return null
-                    const add = answer.tool === 'console_challenge'
-                    return (
-                      <div key={g.id} className="request-game">
-                        <button className="grow" onClick={() => open({ type: 'detail', id: g.id })}>
-                          <b>{item.title}</b>
-                          <small>{has(g) ? t(g.state) : hardware(g.platforms[0]).short}</small>
-                        </button>
-                        {writable && !pending.has(g.id) && (
-                          <button
-                            className="quiet"
-                            disabled={working}
-                            onClick={() =>
-                              propose(
-                                add
-                                  ? {
-                                      op: 'add_copy',
-                                      system: answer.data.system,
-                                      kind: g.physical ? 'physical' : 'digital',
-                                      gameId: g.id,
-                                    }
-                                  : { op: 'favorite', gameId: g.id, enabled: !g.fav },
-                              )
-                            }
-                          >
-                            {t(
-                              add
-                                ? g.physical
-                                  ? 'proposePhysical'
-                                  : 'proposeDigital'
-                                : g.fav
-                                  ? 'unfavor'
-                                  : 'favor',
-                            )}
-                            <ArrowRight />
-                          </button>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-                {answer.data.system && (
-                  <button
-                    className="quiet"
-                    onClick={() =>
-                      navigate({
-                        page: 'console',
-                        system: answer.data.system,
-                        filter: 'missing',
-                        phys: answer.data.physical,
-                      })
-                    }
-                  >
-                    {t('exclusives')}
-                    <ArrowRight />
-                  </button>
-                )}
-                {!writable && rows.length > 0 && <p className="mini muted">{t('requestWrite')}</p>}
+                <strong>{t('missingTitles', hardware(sys).name)}</strong>
+                <span className="muted mini">{t('testHelp')}</span>
               </div>
-            </>
-          )}
-          <form className="compose" onSubmit={message}>
-            <input
-              type="search"
-              disabled={!grant || working}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              maxLength={120}
-              placeholder={t('search')}
-              aria-label={t('search')}
-            />
-            <button
-              className="btn primary square"
-              type="submit"
-              disabled={!grant || working || !text.trim()}
-              aria-label={t('send')}
-            >
-              <Send />
-            </button>
-          </form>
-        </section>
-      </div>
+            )}
+            {working && <p role="status">{t('loading')}</p>}
+            {answer && (
+              <>
+                <div className="own-message">{answer.label}</div>
+                <div className="response">
+                  <span className="eyebrow">
+                    <DotMark />
+                    {answer.tool}
+                  </span>
+                  <p>
+                    {answer.data.missing
+                      ? t(
+                          'challengeResult',
+                          answer.data.owned!,
+                          answer.data.total!,
+                          hardware(answer.data.system!).name,
+                        )
+                      : t('shown', rows.length, answer.data.total || 0)}
+                  </p>
+                  {rows.length === 0 && (
+                    <span className="muted">{t(answer.data.missing ? 'allDone' : 'noResults')}</span>
+                  )}
+                  <div className="request-rows">
+                    {rows.map((item) => {
+                      const g = cardById(acc, item.id)
+                      if (!g) return null
+                      const add = answer.tool === 'console_challenge'
+                      return (
+                        <div key={g.id} className="request-game">
+                          <button className="grow" onClick={() => open({ type: 'detail', id: g.id })}>
+                            <b>{item.title}</b>
+                            <small>{has(g) ? t(g.state) : hardware(g.platforms[0]).short}</small>
+                          </button>
+                          {writable && !pending.has(g.id) && (
+                            <button
+                              className="quiet"
+                              disabled={working}
+                              onClick={() =>
+                                propose(
+                                  add
+                                    ? {
+                                        op: 'add_copy',
+                                        system: answer.data.system,
+                                        kind: g.physical ? 'physical' : 'digital',
+                                        gameId: g.id,
+                                      }
+                                    : { op: 'favorite', gameId: g.id, enabled: !g.fav },
+                                )
+                              }
+                            >
+                              {t(
+                                add
+                                  ? g.physical
+                                    ? 'proposePhysical'
+                                    : 'proposeDigital'
+                                  : g.fav
+                                    ? 'unfavor'
+                                    : 'favor',
+                              )}
+                              <ArrowRight />
+                            </button>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                  {answer.data.system && (
+                    <button
+                      className="quiet"
+                      onClick={() =>
+                        navigate({
+                          page: 'console',
+                          system: answer.data.system,
+                          filter: 'missing',
+                          phys: answer.data.physical,
+                        })
+                      }
+                    >
+                      {t('exclusives')}
+                      <ArrowRight />
+                    </button>
+                  )}
+                  {!writable && rows.length > 0 && <p className="mini muted">{t('requestWrite')}</p>}
+                </div>
+              </>
+            )}
+            <form className="compose" onSubmit={message}>
+              <input
+                type="search"
+                disabled={!grant || working}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                maxLength={120}
+                placeholder={t('search')}
+                aria-label={t('search')}
+              />
+              <button
+                className="btn primary square"
+                type="submit"
+                disabled={!grant || working || !text.trim()}
+                aria-label={t('send')}
+              >
+                <Send />
+              </button>
+            </form>
+          </section>
+        </div>
+      </details>
     </>
   )
 }

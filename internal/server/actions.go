@@ -17,17 +17,30 @@ import (
 )
 
 type action struct {
+	Batch          string     `json:"batch,omitempty" jsonschema:"Optional short batch label for add_copy proposals from the same set of photos."`
+	Position       string     `json:"position,omitempty" jsonschema:"For add_copy use a photo and position label, for example 2/06. Do not send image links or images."`
+	Unsure         bool       `json:"unsure,omitempty" jsonschema:"Flag an uncertain add_copy for individual review. Never guess the platform."`
+	Date           *string    `json:"purchaseDate,omitempty" jsonschema:"Optional add_copy or edit_copy. YYYY-MM-DD only if the owner stated it. Empty clears the purchase date."`
+	Price          *string    `json:"priceEUR,omitempty" jsonschema:"Optional add_copy or edit_copy. Only supply a known EUR price with decimal point. Empty clears it."`
+	Region         string     `json:"region,omitempty" jsonschema:"Optional release region, e.g. PAL or Japan."`
+	Language       string     `json:"boxLanguage,omitempty" jsonschema:"Physical copy packaging language if legible."`
+	Barcode        string     `json:"barcode,omitempty" jsonschema:"Physical release EAN or UPC digits. Never a redemption key."`
+	Medium         string     `json:"medium,omitempty" jsonschema:"Physical medium if known. disc, cartridge, keyCard, code or other."`
+	Access         string     `json:"access,omitempty" jsonschema:"Digital copy only. owned or subscription if known."`
+	Seal           string     `json:"seal,omitempty" jsonschema:"Physical only. sealed or opened if confirmed."`
+	Box            string     `json:"box,omitempty" jsonschema:"Physical only. yes, no or na."`
+	Manual         string     `json:"manual,omitempty" jsonschema:"Physical only. yes, no or na."`
 	AllowDuplicate bool       `json:"allowDuplicate,omitempty" jsonschema:"Only for a second matching add_copy after explicit confirmation. Use the existing gameId. Still requires separate web approval."`
 	Source         string     `json:"wikidata,omitempty" jsonschema:"For add_copy only. A new title returned by library_search with set=discover. Omit gameId and title."`
 	Request        string     `json:"requestId,omitempty" jsonschema:"Use a unique 8 to 96 character identifier per intent. Reuse it for retries of this exact change."`
 	Steam          []steamRow `json:"steam,omitempty" jsonschema:"import_steam only. Up to 50 Steam titles per review. Include an explicit target ID for matching existing games or 0 for new entries."`
 	IDs            []int      `json:"ids,omitempty" jsonschema:"share_titles only. Choose 1 to 100 owned game IDs on the specified system. Creates a link with alias and titles after approval."`
 	Share          string     `json:"shareRef,omitempty" jsonschema:"revoke_share only. Use shareRef from library_summary."`
-	Condition      string     `json:"condition,omitempty" jsonschema:"add_copy or edit_copy. Physical condition new, mint, good or wear."`
+	Condition      string     `json:"condition,omitempty" jsonschema:"add_copy or edit_copy. Physical condition new, mint, good, wear or unknown. Omit if not confirmed."`
 	Op             string     `json:"op" jsonschema:"add_copy, edit_copy, remove_copy, progress, favorite, wishlist, create_list, add_to_list, remove_from_list, import_steam, share_titles or revoke_share"`
 	GameID         int        `json:"gameId,omitempty" jsonschema:"Existing game ID for actions on a single title. Omit to create a new title."`
 	Title          string     `json:"title,omitempty" jsonschema:"Title for a new game or list only."`
-	System         string     `json:"system,omitempty" jsonschema:"add_copy or share_titles: use an ID from platform_search. Nintendo Switch 2 = sw2, Nintendo Switch = sw. Do not substitute a different generation."`
+	System         string     `json:"system,omitempty" jsonschema:"add_copy, edit_copy or share_titles: use an ID from platform_search. Nintendo Switch 2 = sw2, Nintendo Switch = sw. Do not substitute a different generation."`
 	Kind           string     `json:"kind,omitempty" jsonschema:"add_copy only: digital or physical"`
 	Store          string     `json:"store,omitempty" jsonschema:"Optional store when adding or editing a copy"`
 	Edition        string     `json:"edition,omitempty" jsonschema:"Optional edition when adding or editing a copy"`
@@ -73,7 +86,10 @@ func applyAction(l *library.Library, a action) error {
 	if g != nil && len(g.Copies) == 0 && a.Op != "add_copy" && a.Op != "wishlist" {
 		return invalid
 	}
-	if a.Op != "add_copy" && (a.System != "" || a.Kind != "") ||
+	if a.Op != "add_copy" && (a.Batch != "" || a.Position != "" || a.Unsure || a.Kind != "") ||
+		!library.Bounded(a.Batch, 64) || !library.Bounded(a.Position, 40) ||
+		a.Op != "add_copy" && a.Op != "edit_copy" && a.rich() ||
+		a.Op != "add_copy" && a.Op != "edit_copy" && a.System != "" ||
 		a.Op != "add_copy" && a.Op != "edit_copy" && (a.Store != "" || a.Edition != "" || a.Condition != "") ||
 		a.Op != "progress" && (a.State != "" || a.Hours != nil || a.Rating != nil) ||
 		a.Op != "remove_copy" && a.Op != "edit_copy" && a.CopyID != "" || a.Op != "favorite" && a.Op != "wishlist" && a.Enabled != nil ||
@@ -118,13 +134,11 @@ func applyAction(l *library.Library, a action) error {
 			}
 			g.Platforms = append(g.Platforms, a.System)
 		}
-		if a.Condition != "" && a.Kind != "physical" {
-			return invalid
+		added := library.Copy{ID: randID(), Kind: a.Kind, Sys: a.System, Details: library.Details{Added: now()}}
+		if err := a.updateCopy(&added); err != nil {
+			return err
 		}
-		if a.Condition == "" {
-			a.Condition = "good"
-		}
-		g.Copies = append(g.Copies, library.Copy{ID: randID(), Kind: a.Kind, Sys: a.System, Store: a.Store, Edition: a.Edition, Condition: a.Condition, Date: time.Now().UTC().Format(time.DateOnly)})
+		g.Copies = append(g.Copies, added)
 		l.Wish = slices.DeleteFunc(l.Wish, func(i int) bool { return i == g.ID })
 	case "edit_copy":
 		j := slices.IndexFunc(g.Copies, func(c library.Copy) bool { return c.ID == a.CopyID })
@@ -133,17 +147,21 @@ func applyAction(l *library.Library, a action) error {
 		}
 		dst := &g.Copies[j]
 		old := *dst
-		if a.Store != "" {
-			dst.Store = a.Store
+		if e := a.updateCopy(dst); e != nil {
+			return e
 		}
-		if a.Edition != "" {
-			dst.Edition = a.Edition
-		}
-		if a.Condition != "" {
-			if dst.Kind != "physical" {
-				return invalid
+		if dst.Sys != old.Sys || dst.Edition != old.Edition || dst.Store != old.Store {
+			if !slices.Contains(g.Platforms, dst.Sys) {
+				if g.Verified || g.Source != "" {
+					return invalid
+				}
+				g.Platforms = append(g.Platforms, dst.Sys)
 			}
-			dst.Condition = a.Condition
+			for k, other := range g.Copies {
+				if k != j && duplicate(library.CopyMatch(*dst, other)) {
+					return conflict
+				}
+			}
 		}
 		if *dst == old {
 			return conflict
@@ -295,6 +313,11 @@ func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
 		if _, e = tx.Exec("INSERT INTO proposals VALUES(?,?,?,?,?,?,?,'pending')", id, c.owner, c.id, rec.Version, payload, now()+900, now()); e != nil {
 			return e
 		}
+		if a.Batch != "" || a.Position != "" {
+			if _, e = tx.Exec("INSERT INTO shelf_drafts(id,owner,connection,payload,expires) VALUES(?,?,?,?,?)", id, c.owner, c.id, payload, now()+86400); e != nil {
+				return e
+			}
+		}
 		if e = remember(); e != nil {
 			return e
 		}
@@ -318,8 +341,9 @@ func (s *Server) proposal(ctx context.Context, c grant, p proposalStatus) (m, er
 // Only an authenticated browser with its own CSRF proof can commit a proposal.
 func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 	var in struct {
-		Approve          *bool `json:"approve"`
-		ConfirmDuplicate bool  `json:"confirmDuplicate"`
+		Approve          *bool  `json:"approve"`
+		ConfirmDuplicate bool   `json:"confirmDuplicate"`
+		Proof            string `json:"proof"`
 	}
 	if parse(r, &in) != nil || in.Approve == nil {
 		return invalid
@@ -334,6 +358,9 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 		if e != nil {
 			return e
 		}
+		if in.Proof != "" && in.Proof != reviewProof(r.PathValue("id"), payload) {
+			return conflict
+		}
 		state := "rejected"
 		if *in.Approve {
 			rec, e := load(ctx, tx, u.owner)
@@ -347,6 +374,9 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 			if !reviewable(payload, &act) {
 				return invalid
 			}
+			if act.rich() && in.Proof != reviewProof(r.PathValue("id"), payload) {
+				return conflict
+			}
 			if act.AllowDuplicate != in.ConfirmDuplicate {
 				return conflict
 			}
@@ -356,6 +386,27 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 			}
 			if e = updatePhotos(tx, u.owner, &rec.Library, nil); e != nil {
 				return e
+			}
+			if act.Op == "add_copy" || act.Op == "edit_copy" {
+				target := act.GameID
+				if target == 0 && len(rec.Games) > before {
+					target = rec.Games[len(rec.Games)-1].ID
+				}
+				if target == 0 && act.Source != "" {
+					if g := rec.FindSource(act.Source); g != nil {
+						target = g.ID
+					}
+				}
+				kind := "batch"
+				if act.Op == "edit_copy" {
+					kind = "revision"
+				}
+				if target == 0 {
+					return conflict
+				}
+				if _, e = rememberChanges(ctx, tx, u.owner, kind, &rec, map[int][]string{target: {r.PathValue("id")}}); e != nil {
+					return e
+				}
 			}
 			if e = rec.persist(tx, u.owner); e != nil {
 				return e
@@ -367,6 +418,9 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 		}
 		// Preserve outcome but remove the request body once decided.
 		if _, e = tx.Exec("UPDATE proposals SET status=?,action=X'',expires=? WHERE id=? AND owner=?", state, now()+86400, r.PathValue("id"), u.owner); e != nil {
+			return e
+		}
+		if _, e = tx.Exec("DELETE FROM shelf_drafts WHERE owner=? AND id=?", u.owner, r.PathValue("id")); e != nil {
 			return e
 		}
 		return logEvent(tx, u.owner, label, state)

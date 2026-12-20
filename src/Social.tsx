@@ -902,7 +902,7 @@ export function Directory() {
   )
 }
 function LinkRow({ s }: { s: Share }) {
-  const { lang, theme, t, mutate, toast, overlay } = useApp()
+  const { lang, theme, t, mutate, toast, overlay, open } = useApp()
   const url = linkTo(s, lang, theme)
   const [bad, setBad] = useState(false)
   async function remove() {
@@ -939,6 +939,10 @@ function LinkRow({ s }: { s: Share }) {
           {t('revoke')}
         </button>
       </div>
+      <button className="btn slim" onClick={() => open({ type: 'refreshShare', scope: s.id })}>
+        <Eye />
+        {t('updateShare')}
+      </button>
       {bad && <span role="alert">{t('error')}</span>}
     </div>
   )
@@ -1120,6 +1124,8 @@ export function SocialDialogs() {
       return <EditProfile />
     case 'share':
       return <SharePanel />
+    case 'refreshShare':
+      return <RefreshShare s={acc.links.find((l) => l.id === overlay.scope)} />
     case 'links':
       return (
         <Modal heading={t('shared')} sub={t('previewOnly')}>
@@ -1129,4 +1135,191 @@ export function SocialDialogs() {
     default:
       return null
   }
+}
+type Publication = { before: Snapshot; after: Snapshot; revision: string }
+function comparison(a: Snapshot, b: Snapshot) {
+  const bucket = (arr: PublicCard[]) => {
+    const counts = new Map<string, number>()
+    return arr.map((c) => {
+      const key = JSON.stringify([c.edition, c.title])
+      const n = (counts.get(key) ?? 0) + 1
+      counts.set(key, n)
+      return [key + '#' + n, c] as const
+    })
+  }
+  const before = new Map(bucket(a.cards)),
+    after = new Map(bucket(b.cards))
+  const plus: string[] = [],
+    minus: string[] = [],
+    changed: string[] = []
+  for (const [k, c] of after) {
+    const prev = before.get(k)
+    if (!prev) plus.push(c.title)
+    else if (JSON.stringify(prev) !== JSON.stringify(c)) changed.push(c.title)
+  }
+  for (const [k, c] of before) if (!after.has(k)) minus.push(c.title)
+  return {
+    plus,
+    minus,
+    changed,
+    identity:
+      a.name !== b.name ||
+      a.bio !== b.bio ||
+      a.label !== b.label ||
+      JSON.stringify(a.badgeKeys) !== JSON.stringify(b.badgeKeys),
+  }
+}
+function PublicationList({ title, data }: { title: string; data: Snapshot }) {
+  const { t } = useApp()
+  const p = translated(data, t)
+  const [limit, more] = useState(40)
+  return (
+    <details className="explain" open={title === t('afterShare')}>
+      <summary>
+        {title} · {p.cards.length}
+      </summary>
+      <div role="region" aria-label={title} tabIndex={0} className="share-preview">
+        <strong>
+          {p.name} · {p.heading}
+        </strong>
+        {p.bio && <p>{p.bio}</p>}
+        {p.badges.length > 0 && <p>{p.badges.join(' · ')}</p>}
+        {p.cards.slice(0, limit).map((g, i) => (
+          <p key={i}>
+            {g.title}
+            {g.review && (
+              <>
+                <br />
+                <span className="muted">{g.review}</span>
+              </>
+            )}
+          </p>
+        ))}
+        {limit < p.cards.length && (
+          <button className="btn slim" onClick={() => more(limit + 40)}>
+            {t('more')}
+          </button>
+        )}
+      </div>
+    </details>
+  )
+}
+function RefreshShare({ s }: { s?: Share }) {
+  const { acc, t, reload, toast, back } = useApp()
+  const [view, show] = useState<Publication>()
+  const [reviews, include] = useState(false)
+  const [ids, select] = useState<number[]>([])
+  const [busy, wait] = useState(false)
+  const [error, warn] = useState('')
+  const [version] = useState(acc.version)
+  const sys = s?.scope.startsWith('sys-') ? s.scope.slice(4) : ''
+  const active = isSystem(sys) ? sys : undefined
+  const changed = view && comparison(view.before, view.after)
+  const same = !!view && JSON.stringify(view.before) === JSON.stringify(view.after)
+  const empty = s && s.scope !== 'profile' && !(active ? ids : listRows(acc, s.scope)).length
+  async function send() {
+    if (!s || busy || version !== acc.version) return
+    wait(true)
+    warn('')
+    try {
+      const result = await api<Publication>('/api/v1/shares/' + s.id + '/refresh', {
+        version,
+        reviews,
+        ids,
+        revision: view?.revision,
+      })
+      if (!view) show(result)
+      else {
+        await reload()
+        back()
+        toast(t('shareUpdated'))
+      }
+    } catch (e) {
+      if (e instanceof Fault && [404, 409].includes(e.status)) {
+        show(undefined)
+        warn(t('shareStale'))
+        await reload().catch(() => {})
+      } else warn(t('error'))
+    } finally {
+      wait(false)
+    }
+  }
+  return (
+    <Modal
+      heading={t('updateShare')}
+      back
+      footer={
+        <>
+          <button disabled={busy} className="btn" onClick={() => (view ? show(undefined) : back())}>
+            {t(view ? 'edit' : 'cancel')}
+          </button>
+          <button
+            disabled={!s || empty || same || busy || version !== acc.version}
+            className="btn primary"
+            onClick={send}
+          >
+            {t(busy ? 'loading' : view ? 'publishSameLink' : 'preview')}
+          </button>
+        </>
+      }
+    >
+      <div className="form">
+        {s && (
+          <div className="notice">
+            <b>
+              {s.label || snapshotTitle({ kind: s.scope, label: s.label }, t)} · {t(s.audience)} {s.invite}
+            </b>
+            <p>{t('sameAudience')}</p>
+          </div>
+        )}
+        {(!s || version !== acc.version || error) && <p role="alert">{error || t('shareStale')}</p>}
+        {s && !view && (
+          <>
+            {active ? (
+              <Picker
+                items={owned(acc).filter((g) => has(g, active))}
+                selected={ids}
+                toggle={(i) => select(flip(ids, i))}
+                sys={active}
+              />
+            ) : (
+              <p>{t(empty ? 'noSelectionForShare' : 'chooseVisible')}</p>
+            )}
+            <label className="tick">
+              <input type="checkbox" disabled={busy} checked={reviews} onChange={() => include(!reviews)} />
+              {t('includeReviews')}
+            </label>
+          </>
+        )}
+        {view && changed && (
+          <>
+            <div role="status" className="restore-data">
+              <b>
+                {same
+                  ? t('samePublication')
+                  : t('shareCounts', changed.plus.length, changed.minus.length, changed.changed.length)}
+              </b>
+              {changed.identity && <span>{t('identityChanged')}</span>}
+              {(
+                [
+                  ['+', changed.plus],
+                  ['−', changed.minus],
+                  ['↻', changed.changed],
+                ] as const
+              )
+                .filter(([, arr]) => arr.length)
+                .map(([k, arr]) => (
+                  <p key={k}>
+                    {k} {arr.slice(0, 8).join(' · ')}
+                    {arr.length > 8 ? ' …' : ''}
+                  </p>
+                ))}
+            </div>
+            <PublicationList title={t('current')} data={view.before} />
+            <PublicationList title={t('afterShare')} data={view.after} />
+          </>
+        )}
+      </div>
+    </Modal>
+  )
 }

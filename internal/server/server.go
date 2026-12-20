@@ -34,10 +34,16 @@ import (
 var schema string
 
 type Config struct {
+	SteamKey, IGDBClient, IGDBSecret                                string `json:"-"`
 	BuildVersion                                                    string `json:"-"`
 	Origin, Account, Issuer, ClientID, ClientSecret, Key, Group, DB string
 }
 type Server struct {
+	pictureSlots  chan struct{}
+	providerLock  sync.Mutex
+	igdbToken     string
+	igdbUntil     int64
+	igdbNext      time.Time
 	cfg           Config
 	db            *sql.DB
 	mux           *http.ServeMux
@@ -97,7 +103,7 @@ func bad(w http.ResponseWriter, e error) {
 	for _, p := range []struct {
 		err    error
 		status int
-	}{{invalid, 400}, {errUnauthorized, 401}, {errForbidden, 403}, {errNotFound, 404}, {conflict, 409}, {errLimit, 429}, {errTemporary, 503}} {
+	}{{invalid, 400}, {errUnauthorized, 401}, {errForbidden, 403}, {errNotFound, 404}, {conflict, 409}, {errLimit, 429}, {errCapacity, 507}, {errTemporary, 503}} {
 		if errors.Is(e, p.err) {
 			respond(w, p.status, m{"error": p.err.Error()})
 			return
@@ -147,8 +153,8 @@ func (s *Server) allowed(key string, max int) bool {
 }
 func (s *Server) Sweep(ctx context.Context) {
 	for _, stmt := range []string{
-		"DELETE FROM sessions WHERE expires<=?", "DELETE FROM logins WHERE expires<=?", "DELETE FROM clients WHERE expires<=?",
-		"DELETE FROM consent WHERE expires<=?", "DELETE FROM imports WHERE expires<=?", "DELETE FROM proposals WHERE expires<=?",
+		"DELETE FROM restore_plans WHERE expires<=?", "DELETE FROM shelf_drafts WHERE expires<=?", "DELETE FROM shelf_history WHERE expires<=?", "DELETE FROM sessions WHERE expires<=?", "DELETE FROM logins WHERE expires<=?", "DELETE FROM clients WHERE expires<=?",
+		"DELETE FROM consent WHERE expires<=?", "DELETE FROM imports WHERE expires<=?", "DELETE FROM proposals WHERE expires<=? AND id NOT IN(SELECT id FROM shelf_drafts)",
 		"DELETE FROM connections WHERE deadline<=?", "DELETE FROM activity WHERE stamp + 2592000 <=?",
 	} {
 		_, _ = s.db.ExecContext(ctx, stmt, now())
@@ -181,7 +187,7 @@ func New(ctx context.Context, c Config, public fs.FS) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{cfg: c, mux: http.NewServeMux(), sealed: box, client: &http.Client{Timeout: 9 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, limited: make(map[string]window)}
+	s := &Server{pictureSlots: make(chan struct{}, 2), cfg: c, mux: http.NewServeMux(), sealed: box, client: &http.Client{Timeout: 9 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, limited: make(map[string]window)}
 	db, e := sql.Open("sqlite", c.DB)
 	if e != nil {
 		return nil, e
@@ -217,8 +223,11 @@ func (s *Server) routes(files fs.FS) {
 	h.HandleFunc("GET /api/v1/session", s.session)
 	s.private("POST /auth/logout", s.logout)
 	s.libraryRoutes()
+	s.archiveRoutes()
 	s.shareRoutes()
 	s.steamRoutes()
+	s.private("POST /api/v1/covers/search", s.coverSearch)
+	s.private("GET /api/v1/covers/igdb/{id}", s.coverFile)
 	s.connectorRoutes()
 	h.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" && r.Method != "HEAD" {
@@ -262,7 +271,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.Set("Strict-Transport-Security", "max-age=31536000")
 	}
 	h.Set("Cross-Origin-Resource-Policy", "same-origin")
-	h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; connect-src 'self'; frame-ancestors 'none'")
+	h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; img-src 'self' data: blob:; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; connect-src 'self'; frame-ancestors 'none'")
 	origin := r.Header.Get("Origin")
 	if !strings.HasSuffix(s.cfg.Origin, "://"+r.Host) || origin != "" && origin != s.cfg.Origin {
 		bad(w, errForbidden)
@@ -272,6 +281,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		limit := int64(1 << 20)
 		if r.URL.Path == "/api/v1/steam/preview" {
 			limit = 12 << 20
+		}
+		if strings.HasPrefix(r.URL.Path, "/api/v1/archive/") {
+			limit = 2 << 20
+		}
+		if r.URL.Path == "/api/v1/archive/preview" {
+			limit = 26 << 20
 		}
 		if r.URL.Path == "/api/v1/changes" {
 			limit = 3 << 20
@@ -288,7 +303,11 @@ func (s *Server) private(pattern string, f request) {
 				e = errForbidden
 			}
 		}
-		if e == nil && !s.allowed("web:"+u.owner, 600) {
+		if e == nil && pattern == "POST /api/v1/archive/{id}/photo/{file}" {
+			if !s.allowed("photo-restore:"+u.owner, 2048) {
+				e = errLimit
+			}
+		} else if e == nil && !s.allowed("web:"+u.owner, 600) {
 			e = errLimit
 		}
 		if e == nil {

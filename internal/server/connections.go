@@ -31,6 +31,8 @@ func (s *Server) connectorRoutes() {
 	s.private("POST /api/v1/connections", s.createKey)
 	s.private("DELETE /api/v1/connections/{id}", s.disconnect)
 	s.private("POST /api/v1/proposals/{id}", s.resolve)
+	s.private("POST /api/v1/proposals/{id}/revise", s.revise)
+	s.private("POST /api/v1/review/batch", s.batch)
 	s.private("GET /api/v1/proposals/{id}", s.decision)
 	s.toolRoutes()
 }
@@ -47,7 +49,8 @@ func legacyReview(a action) bool {
 }
 
 func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) error {
-	expanded := r.URL.Query().Get("review") == "2"
+	current := r.URL.Query().Get("review") == "3"
+	expanded := current || r.URL.Query().Get("review") == "2"
 	ctx := r.Context()
 	rows, e := s.db.QueryContext(ctx, "SELECT id,label,kind,scope,client,created,used,deadline FROM connections WHERE owner=? AND deadline>? ORDER BY rowid DESC", u.owner, now())
 	if e != nil {
@@ -68,18 +71,18 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 	if e = rows.Err(); e != nil {
 		return e
 	}
-	rows, e = s.db.QueryContext(ctx, `SELECT p.id,c.label,p.action,p.expires,p.version!=o.version FROM proposals p JOIN connections c ON c.id=p.connection
+	rows, e = s.db.QueryContext(ctx, `SELECT p.id,c.label,p.action,p.expires,p.version!=o.version,p.connection FROM proposals p JOIN connections c ON c.id=p.connection
  JOIN owners o ON o.owner=p.owner WHERE p.owner=? AND c.owner=p.owner AND c.scope=? AND c.deadline>? AND p.expires>? AND p.status='pending' ORDER BY p.rowid DESC`, u.owner, writeScope, now(), now())
 	if e != nil {
 		return e
 	}
 	proposals := []m{}
 	for rows.Next() {
-		var id, name string
+		var id, name, connectionID string
 		var raw []byte
 		var exp int64
 		var stale bool
-		if e = rows.Scan(&id, &name, &raw, &exp, &stale); e != nil {
+		if e = rows.Scan(&id, &name, &raw, &exp, &stale, &connectionID); e != nil {
 			rows.Close()
 			return e
 		}
@@ -90,7 +93,7 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 			// Never return partial data as an actionable request.
 			info["action"] = m{}
 			info["stale"] = true
-		} else if !expanded && !legacyReview(a) {
+		} else if (!expanded && !legacyReview(a)) || (!current && a.rich()) {
 			continue
 		} else if a.Source != "" {
 			if entry, ok := catalog.ByRef(a.Source); ok {
@@ -98,6 +101,10 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 			} else {
 				info["stale"] = true
 			}
+		}
+		if current {
+			info["proof"] = reviewProof(id, raw)
+			info["connection"] = connectionID
 		}
 		proposals = append(proposals, info)
 	}
@@ -122,7 +129,14 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 	if e = rows.Err(); e != nil {
 		return e
 	}
-	respond(w, 200, m{"connections": cs, "proposals": proposals, "events": events})
+	out := m{"connections": cs, "proposals": proposals, "events": events}
+	if current {
+		rows.Close()
+		if err := s.reviewExtras(ctx, u.owner, out); err != nil {
+			return err
+		}
+	}
+	respond(w, 200, out)
 	return nil
 }
 func (s *Server) createKey(w http.ResponseWriter, r *http.Request, u user) error {

@@ -40,6 +40,7 @@ func configuration(path string, get func(string) string) (server.Config, string,
 		return c, u.Host, nil
 	}
 	c = server.Config{
+		SteamKey: get("ONELEFT_STEAM_WEB_KEY"), IGDBClient: get("ONELEFT_IGDB_CLIENT_ID"), IGDBSecret: get("ONELEFT_IGDB_CLIENT_SECRET"),
 		Origin: get("ONELEFT_ORIGIN"), Account: get("ONELEFT_ACCOUNT"), Issuer: get("ONELEFT_ISSUER"),
 		ClientID: get("ONELEFT_CLIENT_ID"), ClientSecret: get("ONELEFT_CLIENT_SECRET"),
 		Key: get("ONELEFT_KEY"), Group: get("ONELEFT_GROUP"), DB: "/data/oneleft.db",

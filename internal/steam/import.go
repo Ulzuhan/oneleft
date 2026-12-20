@@ -196,7 +196,7 @@ func Apply(l *library.Library, p Preview, selected []Selection) (Result, error) 
 		i := slices.IndexFunc(g.Copies, digital)
 		if i < 0 {
 			i = len(g.Copies)
-			g.Copies = append(g.Copies, library.Copy{ID: "steam-" + strconv.FormatInt(row.AppID, 10), Sys: "pc", Kind: "digital", Store: "Steam", Condition: "good"})
+			g.Copies = append(g.Copies, library.Copy{ID: "steam-" + strconv.FormatInt(row.AppID, 10), Sys: "pc", Kind: "digital", Store: "Steam", Details: library.Details{Added: time.Now().Unix()}})
 		}
 		g.Copies[i].Store = "Steam"
 		g.Steam = &library.Steam{AppID: row.AppID, Minutes: minutes, CopyID: g.Copies[i].ID}

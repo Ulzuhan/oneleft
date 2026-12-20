@@ -12,6 +12,9 @@ import (
 // Ordinary edits, old conflicts, other owners and expired requests are never
 // rebased. All decisions still go through reviewAction in a fresh transaction.
 func advanceQueue(tx *sql.Tx, owner, decided string, rec *record, applied action, before int) error {
+	return advanceMany(tx, owner, decided, rec, []action{applied}, before)
+}
+func advanceMany(tx *sql.Tx, owner, decided string, rec *record, applied []action, before int) error {
 	rows, err := tx.Query(`SELECT id,action FROM proposals
         WHERE owner=? AND id<>? AND version=? AND status='pending' AND expires>?`,
 		owner, decided, rec.Version-1, now())
@@ -29,7 +32,7 @@ func advanceQueue(tx *sql.Tx, owner, decided string, rec *record, applied action
 			return err
 		}
 		var next action
-		if reviewable(raw, &next) && independent(&rec.Library, &added, applied, &next) {
+		if reviewable(raw, &next) && advanceOnly(&rec.Library, &added, applied, &next) {
 			keep[id] = encoded(next)
 		}
 	}
