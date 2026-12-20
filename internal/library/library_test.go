@@ -1,0 +1,143 @@
+package library
+
+import (
+	"errors"
+	idx "github.com/Ulzuhan/oneleft/internal/catalog"
+	"slices"
+	"testing"
+)
+
+func badge(l *Library, key string) Badge {
+	for _, b := range l.Badges() {
+		if b.Key == key {
+			return b
+		}
+	}
+	panic("missing goal")
+}
+func unit(id, sys, kind string) Copy { return Copy{ID: id, Sys: sys, Kind: kind, Condition: "good"} }
+func TestConsoleSelections(t *testing.T) {
+	l := New("Example player")
+	if e := l.Validate(); e != nil {
+		t.Fatal(e)
+	}
+	verified, total := 0, 0
+	for i := range l.Games {
+		g := &l.Games[i]
+		if _, ok := idx.ByRef(g.Source); !ok {
+			t.Fatal(g.Name)
+		}
+		if g.Exclusive("", false) {
+			verified++
+		}
+	}
+	for _, k := range Systems {
+		total += badge(&l, k+"-all").Max
+	}
+	if total != 38 || verified != 38 || badge(&l, "sw-disc").Max != 11 || badge(&l, "sw-all").Max != 12 {
+		t.Fatal(l.Badges())
+	}
+	if badge(&l, "pc-all").Earned() || badge(&l, "xbox-all").Earned() {
+		t.Fatal("empty selection awarded")
+	}
+	main := l.Find(10041)
+	main.Copies = []Copy{unit("eu", "sw", "physical")}
+	if main.Exclusive("sw", false) {
+		t.Fatal("multiplatform title used as exclusive")
+	}
+	manual := Game{ID: ManualStart, Name: "Unconfirmed", Genre: "unknown", State: "pending", Platforms: []string{"sw"}, Copies: []Copy{unit("physical", "sw", "physical")}}
+	if e := l.Apply(Change{Games: []Game{manual}}); e != nil {
+		t.Fatal(e)
+	}
+	if b := badge(&l, "sw-all"); b.N != 0 || b.Max != 12 {
+		t.Fatal("one owned platform is not release evidence")
+	}
+	for i := range l.Games {
+		g := &l.Games[i]
+		if !g.Exclusive("sw", false) {
+			continue
+		}
+		kind := "physical"
+		if !g.Physical {
+			kind = "digital"
+		}
+		g.Copies = []Copy{unit("region-eu", "sw", kind), unit("region-jp", "sw", kind)}
+		g.Copies[0].Edition = "EU"
+		g.Copies[1].Edition = "JP"
+	}
+	l.Visible = []string{"sw-all", "sw-disc", "sw-disc", "invented"}
+	if e := l.Validate(); e != nil || !slices.Equal(l.Visible, []string{"sw-all", "sw-disc"}) {
+		t.Fatal(e, l.Visible)
+	}
+	for _, key := range []string{"sw-all", "sw-disc"} {
+		b := badge(&l, key)
+		if !b.Earned() || b.N != b.Max {
+			t.Fatal(b)
+		}
+	}
+	if e := l.RemoveCopy(10012, "region-eu"); e != nil {
+		t.Fatal(e)
+	}
+	if !badge(&l, "sw-disc").Earned() {
+		t.Fatal("second edition still owned")
+	}
+	if e := l.RemoveCopy(10012, "region-jp"); e != nil {
+		t.Fatal(e)
+	}
+	if e := l.Validate(); e != nil || len(l.Visible) != 0 || badge(&l, "sw-all").N != 11 {
+		t.Fatal(e, l.Visible)
+	}
+	g := l.Find(10006)
+	g.Copies[0].Kind = "physical"
+	if !errors.Is(l.Validate(), ErrInvalid) {
+		t.Fatal("digital-only edition counted as physical")
+	}
+}
+func TestRosterRefreshProtectsPersonalData(t *testing.T) {
+	l := New("Example")
+	g := l.Find(10041)
+	g.Copies = []Copy{unit("switch", "sw", "digital")}
+	g.Note = "keep this"
+	g.Hrs = 42
+	g.Rating = 8
+	g.Description = "my description"
+	g.Platforms = []string{"sw"}
+	g.Art = 17
+	g.Year = 1997
+	l.Catalog()
+	l.Catalog()
+	if g.Exclusive("sw", false) || !slices.Contains(g.Platforms, "pc") || g.Year != 2020 || g.Note != "keep this" || g.Hrs != 42 || g.Rating != 8 || g.Description != "my description" || g.Art != 17 || len(l.Games) != len(catalog) {
+		t.Fatal("roster reconciliation")
+	}
+	g2 := *g
+	g2.Name = "My favourite exclusive"
+	if e := l.Apply(Change{Games: []Game{g2}}); e == nil {
+		t.Fatal("modified curated identity")
+	}
+}
+func TestCorrectionPreservesEdition(t *testing.T) {
+	l := New("Noa")
+	g := l.Find(10001)
+	c := unit("eu", "sw", "physical")
+	c.Store = "Example"
+	c.Price = "12.00"
+	c.Photo = "/api/v1/photos/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	g.Copies = []Copy{c}
+	g.Hrs = 64
+	g.Note = "private"
+	l.Lists = []List{{ID: "weekend", Label: "Weekend", Games: []int{g.ID}}}
+	l.Pins = []int{g.ID}
+	l.Wish = []int{10012}
+	if _, e := l.Reassign(g.ID, c.ID, 10013, ""); e == nil {
+		t.Fatal("wrong platform")
+	}
+	if _, e := l.Reassign(g.ID, c.ID, 10006, ""); e == nil {
+		t.Fatal("no physical edition")
+	}
+	if _, e := l.Reassign(g.ID, c.ID, 10012, ""); e != nil {
+		t.Fatal(e)
+	}
+	if len(l.Pins)+len(l.Lists[0].Games)+len(l.Wish) != 0 || g.Note != "private" || g.Hrs != 64 || l.Find(10012).Copies[0] != c {
+		t.Fatal("unexpected changes to the collection")
+	}
+}

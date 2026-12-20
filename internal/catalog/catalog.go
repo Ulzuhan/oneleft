@@ -1,0 +1,211 @@
+// Package catalog is an offline, read-only index of structured CC0 facts.
+// An index hit is a suggestion, never evidence of exclusivity or ownership.
+package catalog
+
+import (
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	_ "embed"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"unicode"
+
+	"golang.org/x/text/unicode/norm"
+)
+
+//go:embed games.tsv.gz
+var compressed []byte
+
+type Entry struct {
+	Ref       string   `json:"wikidata"`
+	Name      string   `json:"name"`
+	Year      int      `json:"year"`
+	Platforms []string `json:"platforms"`
+	Genre     string   `json:"genre"`
+	Studio    string   `json:"studio"`
+	Art       int      `json:"art"`
+	Match     string   `json:"match,omitempty"`
+}
+
+type record struct{ raw, terms string }
+type index struct {
+	records []record
+	ref     map[string]int
+	steam   map[int64]int
+}
+
+func Normalize(s string) string {
+	return strings.Join(strings.Fields(strings.Map(func(c rune) rune {
+		if unicode.IsMark(c) {
+			return -1
+		}
+		if unicode.IsNumber(c) || unicode.IsLetter(c) {
+			return unicode.ToLower(c)
+		}
+		return ' '
+	}, norm.NFD.String(s))), " ")
+}
+
+var entries = sync.OnceValue(func() *index {
+	r, e := gzip.NewReader(bytes.NewReader(compressed))
+	if e != nil {
+		panic(e)
+	}
+	defer r.Close()
+	x := &index{records: make([]record, 0, 125000), ref: make(map[string]int, 125000), steam: make(map[int64]int, 110000)}
+	scan := bufio.NewScanner(r)
+	for scan.Scan() {
+		row := scan.Text()
+		a := strings.Split(row, "\t")
+		if len(a) < 7 {
+			panic("invalid game record")
+		}
+		i := len(x.records)
+		x.ref[a[0]] = i
+		for _, key := range strings.Split(a[5], ",") {
+			if key == "" {
+				continue
+			}
+			v, err := strconv.ParseInt(key, 10, 64)
+			if err != nil {
+				panic(err)
+			}
+			if _, ok := x.steam[v]; ok {
+				x.steam[v] = -1
+			} else {
+				x.steam[v] = i
+			}
+		}
+		keys := a[6:]
+		for j := range keys {
+			keys[j] = Normalize(keys[j])
+		}
+		x.records = append(x.records, record{row, strings.Join(keys, "\x1f")})
+	}
+	if e = scan.Err(); e != nil {
+		panic(e)
+	}
+	return x
+})
+
+func Size() int { return len(entries().records) }
+func art(genre string, id int) int {
+	switch genre {
+	case "racing":
+		return []int{2, 12, 17, 21}[id%4]
+	case "rpg":
+		return []int{4, 8, 16, 25}[id%4]
+	case "platformer":
+		return []int{5, 11, 24, 26}[id%4]
+	case "adventure":
+		return []int{1, 3, 6, 8, 13, 15, 24, 30}[id%8]
+	case "sport":
+		return []int{17, 29}[id%2]
+	case "puzzle":
+		return []int{7, 14, 18, 25}[id%4]
+	case "action":
+		return []int{4, 6, 10, 16, 23, 27}[id%6]
+	case "sim":
+		return []int{5, 7, 15, 24}[id%4]
+	default:
+		return id % 32
+	}
+}
+func (r record) entry(query string) Entry {
+	a := strings.Split(r.raw, "\t")
+	id, _ := strconv.Atoi(a[0][1:])
+	year, _ := strconv.Atoi(a[1])
+	v := Entry{Ref: a[0], Name: a[6], Year: year, Genre: a[3], Platforms: strings.Split(a[2], ","), Studio: a[4], Art: art(a[3], id)}
+	if query != "" && !strings.Contains(Normalize(v.Name), query) {
+		for _, label := range a[7:] {
+			if strings.Contains(Normalize(label), query) {
+				v.Match = label
+				break
+			}
+		}
+	}
+	return v
+}
+func ByRef(ref string) (Entry, bool) {
+	if ref == "" {
+		return Entry{}, false
+	}
+	x := entries()
+	i, ok := x.ref[ref]
+	if !ok {
+		return Entry{}, false
+	}
+	return x.records[i].entry(""), true
+}
+
+// MatchSteam requires both a unique AppID and a matching name or known alias.
+// A mismatched or incomplete file is never trusted to identify a release.
+func MatchSteam(app int64, title string) (Entry, bool) {
+	x := entries()
+	i, ok := x.steam[app]
+	if !ok || i < 0 {
+		return Entry{}, false
+	}
+	row := x.records[i]
+	k := Normalize(title)
+	if k == "" || !slices.Contains(strings.Split(row.terms, "\x1f"), k) {
+		return Entry{}, false
+	}
+	return row.entry(k), true
+}
+
+func Search(query, system string, offset, limit int) ([]Entry, int) {
+	q := Normalize(query)
+	output := []Entry{}
+	if q == "" || offset < 0 || limit <= 0 {
+		return output, 0
+	}
+	x := entries()
+	// Exact title, translated title, prefix and substring. Keep only enough
+	// candidates to page the requested range, even for common short queries.
+	groups := [5][]int{}
+	count := 0
+	for i, r := range x.records {
+		if !strings.Contains(r.terms, q) {
+			continue
+		}
+		if system != "" {
+			platforms := strings.SplitN(r.raw, "\t", 4)[2]
+			if !slices.Contains(strings.Split(platforms, ","), system) {
+				continue
+			}
+		}
+		rank := 4
+		for j, name := range strings.Split(r.terms, "\x1f") {
+			if name == q {
+				rank = min(rank, min(j, 1))
+				break
+			}
+			if strings.HasPrefix(name, q) {
+				rank = min(rank, 2)
+			} else if strings.Contains(name, " "+q) {
+				rank = min(rank, 3)
+			}
+		}
+		if len(groups[rank]) < offset+limit {
+			groups[rank] = append(groups[rank], i)
+		}
+		count++
+	}
+	for _, group := range groups {
+		for _, id := range group {
+			if offset > 0 {
+				offset--
+				continue
+			}
+			if len(output) >= limit {
+				return output, count
+			}
+			output = append(output, x.records[id].entry(q))
+		}
+	}
+	return output, count
+}

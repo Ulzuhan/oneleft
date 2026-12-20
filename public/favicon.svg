@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" color="#ed803b">
+  <title>OneLeft</title>
+  <g id="tiles" fill="currentColor">
+    <rect x="3" y="3" width="15" height="15" rx="4"/>
+    <rect x="3" y="22" width="15" height="15" rx="4" opacity=".56"/>
+    <rect x="22" y="22" width="15" height="15" rx="4" opacity=".8"/>
+  </g>
+  <path id="spark" fill="currentColor" d="M29.5 2 32 8 38 10.5 32 13 29.5 19 27 13 21 10.5 27 8Z"/>
+</svg>
