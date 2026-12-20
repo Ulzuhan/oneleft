@@ -158,7 +158,7 @@ func MatchSteam(app int64, title string) (Entry, bool) {
 }
 
 func Search(query, system string, offset, limit int) ([]Entry, int) {
-	q := Normalize(query)
+	q := TitleKey(query)
 	output := []Entry{}
 	if q == "" || offset < 0 || limit <= 0 {
 		return output, 0

@@ -31,6 +31,7 @@ func (s *Server) connectorRoutes() {
 	s.private("POST /api/v1/connections", s.createKey)
 	s.private("DELETE /api/v1/connections/{id}", s.disconnect)
 	s.private("POST /api/v1/proposals/{id}", s.resolve)
+	s.private("GET /api/v1/proposals/{id}", s.decision)
 	s.toolRoutes()
 }
 func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) error {
@@ -72,11 +73,11 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 		info := m{"id": id, "name": name, "action": json.RawMessage(raw), "expires": exp, "stale": stale}
 		var a action
 		if !reviewable(raw, &a) {
-			// Omit unsupported requests until the current writer returns.
-			// Their IDs, deadlines and decisions remain untouched.
-			continue
-		}
-		if a.Source != "" {
+			// A single unreadable payload must not break the entire review feed.
+			// Never return partial data as an actionable request.
+			info["action"] = m{}
+			info["stale"] = true
+		} else if a.Source != "" {
 			if entry, ok := catalog.ByRef(a.Source); ok {
 				info["source"] = entry
 			} else {

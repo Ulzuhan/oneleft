@@ -1,7 +1,8 @@
+import { PlatformPicker } from './PlatformPicker'
 import { useState } from 'react'
 import { ChevronRight, Clock3, Disc3, Star, Trophy, Wallet } from 'lucide-react'
 import { PageTop, locale, money, Progress, useApp, Cover } from './context'
-import { type System, owned, has, won, states, systems } from './library'
+import { type System, owned, platformTotals, won, states, systems } from './library'
 import { inventory } from './Browse'
 export function Stats() {
   const { t, acc, num, lang, navigate, open } = useApp()
@@ -39,8 +40,10 @@ export function Stats() {
     })
     .join(', ')
   const rated = shelf.filter((g) => g.rating > 0)
+  const totals = platformTotals(acc)
   const systemsCount = systems
-    .map((s) => ({ ...s, n: shelf.filter((g) => has(g, s.id)).length }))
+    .map((s) => ({ ...s, n: totals.get(s.id) ?? 0 }))
+    .filter((s) => s.n > 0)
     .sort((a, b) => b.n - a.n)
   return (
     <>
@@ -99,6 +102,7 @@ export function Stats() {
         </section>
         <section className="panel">
           <h2>{t('perSystem')}</h2>
+          {!systemsCount.length && <p className="muted">{t('nothing')}</p>}
           <div className="system-bars">
             {systemsCount.map((s) => (
               <button key={s.id} onClick={() => navigate({ page: 'console', system: s.id })}>
@@ -116,18 +120,12 @@ export function Stats() {
               <p className="mini muted">{t('yearTotal', num(copies.length), year)}</p>
             </div>
             <div className="actions">
-              <select
-                aria-label={t('platform')}
+              <PlatformPicker
                 value={sys}
-                onChange={(e) => system(e.target.value as System | 'all')}
-              >
-                <option value="all">{t('allPlatforms')}</option>
-                {systems.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                onPick={system}
+                onClear={() => system('all')}
+                allowed={[...totals.keys()]}
+              />
               <select
                 aria-label={t('calendar')}
                 value={year}

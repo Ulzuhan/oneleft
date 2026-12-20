@@ -8,11 +8,14 @@ A private video game library for people who collect across consoles. Track a phy
 
 - Sign in with KaiCorp Account. A new account starts with an empty inventory.
 - Add games manually or import Steam app manifests (`.acf`) and owned-games JSON. The browser extracts game metadata from each file. Never upload passwords, authentication cookies or API keys.
+- Search platforms by name, maker or abbreviation. Nintendo Switch and Switch 2 have separate inventories. Use a single game record for copies across systems.
 - Track editions, platforms, progress and physical condition. Console challenges reflect a curated, versioned selection. Coverage is incomplete.
 - Create a snapshot for a specific account, anyone with the link, or the public directory. Review the selection first. Revoking a snapshot stops future access through OneLeft. Copies already saved by recipients remain outside your control.
 - Enable a personal token or authorise a compatible client with OAuth. The MCP endpoint is `/mcp`. Start with read access. Write access permits **proposals** that still require your approval in the browser. The built-in client can test this independently of any external assistant.
 
 The web interface supports English, Spanish, French and German, light and dark themes, and phone and desktop layouts.
+
+Connected assistants can call `platform_search` to resolve a platform, `library_search` with `set=discover` to find a game, and `check_copy` before proposing an addition. When working from photos, the assistant identifies the packaging. OneLeft receives the proposed metadata. Independent proposals can be reviewed in any order, and the owner confirms each one. See [duplicate handling and retries](docs/API.md#propuestas-y-reintentos).
 
 ## Build and test
 
@@ -26,6 +29,8 @@ go test -race ./...
 python3 -m unittest discover -s scripts/tests
 docker build --build-arg VERSION="$(cat VERSION)" -t oneleft .
 ```
+
+Use `npm run test:reviews` to exercise the approval screen with a locally installed Playwright Chromium browser. You can also specify `npm run test:reviews -- webkit` or `npm run test:reviews -- firefox` with the matching browser installed. The test intercepts every request and uses fictional proposals.
 
 ## Hosting
 

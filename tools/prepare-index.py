@@ -12,12 +12,10 @@ import sys
 import unicodedata
 
 REVISION = "48823a992034edc1907def8e9f58339213935cba"
-SYSTEMS = {
-    "Q1406": "pc", "Q14116": "pc", "Q388": "pc", "Q170434": "pc",
-    "Q19610114": "sw", "Q5014725": "ps4", "Q98973368": "xbox",
-    "Q63184502": "ps5", "Q188642": "gba", "Q203597": "3ds",
-    "Q182172": "cube",
-}
+REGISTRY = json.loads((Path(__file__).resolve().parents[1] / "internal/platform/systems.json").read_text(encoding="utf-8"))
+SYSTEMS = {ref: code for code, system in REGISTRY.items() for ref in system["refs"]}
+if len(SYSTEMS) != sum(len(p["refs"]) for p in REGISTRY.values()):
+    raise ValueError("A Wikidata platform ID maps to more than one system")
 CATEGORIES = {
     "platformer": r"platform game",
     "racing": r"racing video game|kart racing|driving game",
@@ -98,11 +96,13 @@ def build(root):
     with gzip.GzipFile(str(dst / "games.tsv.gz"), "wb", compresslevel=9, mtime=0) as f:
         f.write(data)
     apps = Counter(k for row in items if row[5] for k in row[5].split(","))
+    counts = Counter(s for item in items for s in item[2].split(","))
     manifest = {
         "source": "https://github.com/focalnull/focalnull-data/tree/"+rev+"/sources/wikidata-details",
         "license": "https://creativecommons.org/publicdomain/zero/1.0/",
         "date": labels["as_of"],
         "titles": len(items),
+        "platforms": {k: counts[k] for k in sorted(REGISTRY)},
         "unambiguousAppIDs": sum(v == 1 for v in apps.values()),
         "sha256": hashlib.sha256(data).hexdigest()
     }

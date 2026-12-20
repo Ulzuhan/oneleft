@@ -13,35 +13,37 @@ import (
 
 	"github.com/Ulzuhan/oneleft/internal/catalog"
 	"github.com/Ulzuhan/oneleft/internal/library"
+	"github.com/Ulzuhan/oneleft/internal/platform"
 )
 
 type action struct {
-	Source    string     `json:"wikidata,omitempty" jsonschema:"For add_copy only. A new title returned by library_search with set=discover. Omit gameId and title."`
-	Request   string     `json:"requestId,omitempty" jsonschema:"Use a unique 8 to 96 character identifier per intent. Reuse it for retries of this exact change."`
-	Steam     []steamRow `json:"steam,omitempty" jsonschema:"import_steam only. Up to 50 Steam titles per review. Include an explicit target ID for matching existing games or 0 for new entries."`
-	IDs       []int      `json:"ids,omitempty" jsonschema:"share_titles only. Choose 1 to 100 owned game IDs on the specified system. Creates a link with alias and titles after approval."`
-	Share     string     `json:"shareRef,omitempty" jsonschema:"revoke_share only. Use shareRef from library_summary."`
-	Condition string     `json:"condition,omitempty" jsonschema:"add_copy or edit_copy. Physical condition new, mint, good or wear."`
-	Op        string     `json:"op" jsonschema:"add_copy, edit_copy, remove_copy, progress, favorite, wishlist, create_list, add_to_list, remove_from_list, import_steam, share_titles or revoke_share"`
-	GameID    int        `json:"gameId,omitempty" jsonschema:"Existing game ID for actions on a single title. Omit to create a new title."`
-	Title     string     `json:"title,omitempty" jsonschema:"Title for a new game or list only."`
-	System    string     `json:"system,omitempty" jsonschema:"add_copy or share_titles: sw, ps5, ps4, xbox, 3ds, cube, gba or pc"`
-	Kind      string     `json:"kind,omitempty" jsonschema:"add_copy only: digital or physical"`
-	Store     string     `json:"store,omitempty" jsonschema:"Optional store when adding or editing a copy"`
-	Edition   string     `json:"edition,omitempty" jsonschema:"Optional edition when adding or editing a copy"`
-	CopyID    string     `json:"copyId,omitempty" jsonschema:"edit_copy or remove_copy only"`
-	State     string     `json:"state,omitempty" jsonschema:"progress only: playing, pending, completed, paused, mastered or dropped"`
-	Hours     *float64   `json:"hours,omitempty" jsonschema:"progress only: hours played"`
-	Rating    *int       `json:"rating,omitempty" jsonschema:"progress only: 0 to 10"`
-	Enabled   *bool      `json:"enabled,omitempty" jsonschema:"Required for favorite and wishlist"`
-	ListID    string     `json:"listId,omitempty" jsonschema:"Required to add to or remove from a custom list"`
+	AllowDuplicate bool       `json:"allowDuplicate,omitempty" jsonschema:"Only for a second matching add_copy after explicit confirmation. Use the existing gameId. Still requires separate web approval."`
+	Source         string     `json:"wikidata,omitempty" jsonschema:"For add_copy only. A new title returned by library_search with set=discover. Omit gameId and title."`
+	Request        string     `json:"requestId,omitempty" jsonschema:"Use a unique 8 to 96 character identifier per intent. Reuse it for retries of this exact change."`
+	Steam          []steamRow `json:"steam,omitempty" jsonschema:"import_steam only. Up to 50 Steam titles per review. Include an explicit target ID for matching existing games or 0 for new entries."`
+	IDs            []int      `json:"ids,omitempty" jsonschema:"share_titles only. Choose 1 to 100 owned game IDs on the specified system. Creates a link with alias and titles after approval."`
+	Share          string     `json:"shareRef,omitempty" jsonschema:"revoke_share only. Use shareRef from library_summary."`
+	Condition      string     `json:"condition,omitempty" jsonschema:"add_copy or edit_copy. Physical condition new, mint, good or wear."`
+	Op             string     `json:"op" jsonschema:"add_copy, edit_copy, remove_copy, progress, favorite, wishlist, create_list, add_to_list, remove_from_list, import_steam, share_titles or revoke_share"`
+	GameID         int        `json:"gameId,omitempty" jsonschema:"Existing game ID for actions on a single title. Omit to create a new title."`
+	Title          string     `json:"title,omitempty" jsonschema:"Title for a new game or list only."`
+	System         string     `json:"system,omitempty" jsonschema:"add_copy or share_titles: use an ID from platform_search. Nintendo Switch 2 = sw2, Nintendo Switch = sw. Do not substitute a different generation."`
+	Kind           string     `json:"kind,omitempty" jsonschema:"add_copy only: digital or physical"`
+	Store          string     `json:"store,omitempty" jsonschema:"Optional store when adding or editing a copy"`
+	Edition        string     `json:"edition,omitempty" jsonschema:"Optional edition when adding or editing a copy"`
+	CopyID         string     `json:"copyId,omitempty" jsonschema:"edit_copy or remove_copy only"`
+	State          string     `json:"state,omitempty" jsonschema:"progress only: playing, pending, completed, paused, mastered or dropped"`
+	Hours          *float64   `json:"hours,omitempty" jsonschema:"progress only: hours played"`
+	Rating         *int       `json:"rating,omitempty" jsonschema:"progress only: 0 to 10"`
+	Enabled        *bool      `json:"enabled,omitempty" jsonschema:"Required for favorite and wishlist"`
+	ListID         string     `json:"listId,omitempty" jsonschema:"Required to add to or remove from a custom list"`
 }
 
 // Never silently approve a later writer's payload with new consent fields.
 func reviewable(raw []byte, a *action) bool {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
-	return json.Valid(raw) && dec.Decode(a) == nil && a.Op != "" && (a.System == "" || slices.Contains(library.Systems, a.System))
+	return json.Valid(raw) && dec.Decode(a) == nil && a.Op != "" && (a.System == "" || platform.Known(a.System))
 }
 
 type proposalStatus struct {
@@ -58,7 +60,7 @@ func changeIDs(ids []int, id int, want bool) ([]int, error) {
 	return slices.DeleteFunc(ids, func(x int) bool { return x == id }), nil
 }
 func applyAction(l *library.Library, a action) error {
-	if a.Request != "" || len(a.IDs) != 0 || len(a.Steam) != 0 || a.Share != "" {
+	if (a.AllowDuplicate && a.Op != "add_copy") || a.Request != "" || len(a.IDs) != 0 || len(a.Steam) != 0 || a.Share != "" {
 		return invalid
 	}
 	if a.Source != "" && (a.Op != "add_copy" || a.GameID != 0 || a.Title != "") {
@@ -81,9 +83,17 @@ func applyAction(l *library.Library, a action) error {
 	}
 	switch a.Op {
 	case "add_copy":
-		if !slices.Contains(library.Systems, a.System) {
+		match, _, err := identifyCopy(l, &a)
+		if err != nil {
+			return err
+		}
+		if match == "review_title" || duplicate(match) && !a.AllowDuplicate {
+			return conflict
+		}
+		if match == "platform_mismatch" || match == "format_mismatch" || a.AllowDuplicate && !duplicate(match) {
 			return invalid
 		}
+		g = l.Find(a.GameID)
 		if a.Source != "" {
 			entry, ok := catalog.ByRef(a.Source)
 			if !ok {
@@ -98,12 +108,6 @@ func applyAction(l *library.Library, a action) error {
 		if g == nil {
 			if !library.Title(a.Title, 200) {
 				return invalid
-			}
-			title := library.Normalize(a.Title)
-			for j := range l.Games {
-				if library.Normalize(l.Games[j].Name) == title {
-					return conflict
-				}
 			}
 			l.Games = append(l.Games, library.Game{ID: l.Next(), Name: strings.TrimSpace(a.Title), Art: 7, Genre: "unknown", Platforms: []string{a.System}, State: "pending", Copies: []library.Copy{}})
 			g = &l.Games[len(l.Games)-1]
@@ -249,6 +253,21 @@ func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
 		if e != nil {
 			return e
 		}
+		if a.System != "" {
+			id, ok := platform.Resolve(a.System)
+			if !ok {
+				return invalid
+			}
+			a.System = id
+		}
+		if a.Op == "add_copy" {
+			// Bind a known source to the existing title before the user sees
+			// the request. Keep the original wire body as the retry receipt.
+			if _, _, err := identifyCopy(&rec.Library, &a); err != nil {
+				return err
+			}
+		}
+		payload := encoded(a)
 		if e = reviewAction(ctx, tx, c.owner, &rec.Library, a, false); e != nil {
 			return e
 		}
@@ -259,7 +278,7 @@ func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
 			_, e := tx.Exec("INSERT INTO proposal_receipts VALUES(?,?,?,?)", c.id, hash(key), hash(string(raw)), id)
 			return e
 		}
-		e = tx.QueryRow("SELECT id FROM proposals WHERE owner=? AND connection=? AND version=? AND action=? AND expires>? AND status='pending'", c.owner, c.id, rec.Version, raw, now()).Scan(&id)
+		e = tx.QueryRow("SELECT id FROM proposals WHERE owner=? AND connection=? AND version=? AND action=? AND expires>? AND status='pending'", c.owner, c.id, rec.Version, payload, now()).Scan(&id)
 		if e == nil {
 			return remember()
 		}
@@ -273,7 +292,7 @@ func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
 			return errLimit
 		}
 		id = randID()
-		if _, e = tx.Exec("INSERT INTO proposals VALUES(?,?,?,?,?,?,?,'pending')", id, c.owner, c.id, rec.Version, raw, now()+900, now()); e != nil {
+		if _, e = tx.Exec("INSERT INTO proposals VALUES(?,?,?,?,?,?,?,'pending')", id, c.owner, c.id, rec.Version, payload, now()+900, now()); e != nil {
 			return e
 		}
 		if e = remember(); e != nil {
@@ -299,7 +318,8 @@ func (s *Server) proposal(ctx context.Context, c grant, p proposalStatus) (m, er
 // Only an authenticated browser with its own CSRF proof can commit a proposal.
 func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 	var in struct {
-		Approve *bool `json:"approve"`
+		Approve          *bool `json:"approve"`
+		ConfirmDuplicate bool  `json:"confirmDuplicate"`
 	}
 	if parse(r, &in) != nil || in.Approve == nil {
 		return invalid
@@ -327,6 +347,10 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 			if !reviewable(payload, &act) {
 				return invalid
 			}
+			if act.AllowDuplicate != in.ConfirmDuplicate {
+				return conflict
+			}
+			before := len(rec.Games)
 			if e = reviewAction(ctx, tx, u.owner, &rec.Library, act, true); e != nil {
 				return e
 			}
@@ -334,6 +358,9 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 				return e
 			}
 			if e = rec.persist(tx, u.owner); e != nil {
+				return e
+			}
+			if e = advanceQueue(tx, u.owner, r.PathValue("id"), &rec, act, before); e != nil {
 				return e
 			}
 			state = "approved"
@@ -348,5 +375,18 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 		return e
 	}
 	respond(w, 200, m{"approved": *in.Approve})
+	return nil
+}
+
+// Recover the outcome of an interrupted browser approval without repeating a write.
+func (s *Server) decision(w http.ResponseWriter, r *http.Request, u user) error {
+	var state string
+	err := s.db.QueryRowContext(r.Context(), `SELECT CASE WHEN p.status='pending' AND p.version!=o.version THEN 'stale' ELSE p.status END
+ FROM proposals p JOIN owners o ON o.owner=p.owner JOIN connections c ON c.id=p.connection AND c.owner=p.owner
+ WHERE p.id=? AND p.owner=? AND p.expires>? AND c.deadline>? AND c.scope=?`, r.PathValue("id"), u.owner, now(), now(), writeScope).Scan(&state)
+	if err != nil {
+		return err
+	}
+	respond(w, 200, m{"status": state})
 	return nil
 }

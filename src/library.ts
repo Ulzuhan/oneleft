@@ -1,21 +1,11 @@
 // Domain DTOs mirror internal/library. Only the server assigns reviewed release data.
 import registry from '../internal/platform/systems.json' with { type: 'json' }
 
-export const systems = [
-  { id: 'sw', name: 'Nintendo Switch', short: 'Switch', color: '#f56465', a: '#ff545d', year: 2017 },
-  { id: 'ps5', name: 'PlayStation 5', short: 'PS5', color: '#629aff', a: '#79a6ff', year: 2020 },
-  { id: 'xbox', name: 'Xbox Series X|S', short: 'Xbox', color: '#58c781', a: '#45cc77', year: 2020 },
-  { id: 'pc', name: 'PC', short: 'PC', color: '#aa85ed', a: '#8868f2', year: 2002 },
-  { id: 'ps4', name: 'PlayStation 4', short: 'PS4', color: '#4ccefe', a: '#4abdff', year: 2013 },
-  { id: '3ds', name: 'Nintendo 3DS', short: '3DS', color: '#ff9c6e', a: '#f29045', year: 2011 },
-  { id: 'cube', name: 'GameCube', short: 'GameCube', color: '#b599ff', a: '#b388ff', year: 2001 },
-  { id: 'gba', name: 'Game Boy Advance', short: 'GBA', color: '#75d9cf', a: '#43cdb3', year: 2001 },
-] as const
-export type System = (typeof systems)[number]['id']
-// The picker keeps the current generation. Following a rollback, existing
-// copies and shared snapshots can reference the next generation's labels.
-export const hardware = (id: System) => systems.find((s) => s.id === id) ?? registry[id]
-export const isSystem = (id: string | null): id is System => systems.some((s) => s.id === id)
+export type System = keyof typeof registry
+export const systems = (Object.keys(registry) as System[]).map((id) => ({ id, ...registry[id] }))
+export type Platform = (typeof systems)[number]
+export const hardware = (id: System) => registry[id]
+export const isSystem = (id: string | null): id is System => id !== null && Object.hasOwn(registry, id)
 export const states = ['playing', 'pending', 'completed', 'paused', 'mastered', 'dropped'] as const
 export type Status = (typeof states)[number]
 export const genres = [
@@ -203,3 +193,70 @@ export const emptyAccount = (): Account => ({
   links: [],
   wish: [],
 })
+const platformKey = (value: string) => norm(value).replaceAll(' ', '')
+const titles = systems.map((s) => ({
+  ...s,
+  terms: [s.id, s.name, s.short, ...s.aliases].map(platformKey),
+  maker: platformKey(s.family),
+}))
+export function findPlatforms(query: string) {
+  const key = platformKey(query)
+  if (!key) return systems
+  const order = (s: (typeof titles)[number]) =>
+    s.terms.includes(key) ? 0 : s.terms.some((v) => v.startsWith(key)) ? 1 : 2
+  return titles
+    .filter(
+      (s) =>
+        s.terms.some((v) => v.includes(key)) ||
+        s.maker.includes(key) ||
+        (s.maker + s.terms[1]).includes(key),
+    )
+    .sort((a, b) => order(a) - order(b))
+}
+
+// Count a title once per platform even when multiple editions are on the shelf.
+export function platformTotals(acc: Account) {
+  const totals = new Map<System, number>()
+  for (const game of acc.games) {
+    for (const id of new Set(game.copies.map((c) => c.sys))) totals.set(id, (totals.get(id) ?? 0) + 1)
+  }
+  return totals
+}
+
+export const switchEdition = 'Nintendo Switch 2 Edition'
+export function splitTitle(value: string) {
+  const s = value.trim()
+  const title = s
+    .replace(
+      /[\s(–—:·-]+(?:(?:edici[oó]n|[eé]dition)(?: para| pour)?\s+(?:nintendo\s+)?switch\s*2|(?:nintendo\s+)?switch\s*2[-\s]+(?:edition|[eé]dition|edici[oó]n))\s*\)?\s*$/iu,
+      '',
+    )
+    .trim()
+  return title && title !== s ? { title, edition: switchEdition } : { title: s, edition: '' }
+}
+export function editionKey(value: string) {
+  const key = norm(value)
+  if (
+    ['standard', 'standard edition', 'edicion estandar', 'edition standard', 'standardedition'].includes(
+      key,
+    )
+  )
+    return ''
+  if (splitTitle('x ' + value).edition) return norm(switchEdition)
+  return key
+}
+export function copyMatch(game: Game, copy: Copy) {
+  let result = ''
+  for (const c of game.copies) {
+    if (c.id === copy.id || c.sys !== copy.sys || c.kind !== copy.kind) continue
+    const a = editionKey(c.edition),
+      b = editionKey(copy.edition)
+    if (a !== b) {
+      if (!a || !b) result = 'possibleCopy'
+      else if (!result) result = 'diffEdition'
+    } else if (c.kind === 'digital' && norm(c.store) !== norm(copy.store)) {
+      if (!norm(c.store) || !norm(copy.store)) result = 'possibleCopy'
+    } else return 'identicalCopy'
+  }
+  return result
+}

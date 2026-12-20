@@ -21,6 +21,7 @@ export type Page =
 export type Route = { page: Page; system?: System; filter?: string; phys?: boolean; list?: string }
 export type Overlay = {
   draft?: Game
+  edition?: string
   ids?: number[]
   type:
     | 'pickSystem'

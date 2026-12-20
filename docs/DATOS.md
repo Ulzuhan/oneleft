@@ -10,20 +10,23 @@ Al iniciar sesión por primera vez se crea una biblioteca sin juegos en propieda
 
 ## Búsqueda sin conexión
 
-El buscador usa **121.292 fichas** con **107.730 identificadores de Steam sin ambigüedad en este índice**. La extracción del 20 de diciembre de 2026 procede de [datos estructurados de Wikidata publicados por FocalNull](https://github.com/focalnull/focalnull-data/tree/48823a992034edc1907def8e9f58339213935cba/sources/wikidata-details). Se usa únicamente el subdirectorio `wikidata-details`. Véanse la [licencia de la extracción](https://github.com/focalnull/focalnull-data/blob/48823a992034edc1907def8e9f58339213935cba/sources/wikidata-details/LICENSE-DATA.md) y las [condiciones de Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing). Los datos estructurados se ofrecen bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+El buscador usa **139.904 fichas** con **107.740 identificadores de Steam sin ambigüedad en este índice**. La extracción del 20 de diciembre de 2026 procede de [datos estructurados de Wikidata publicados por FocalNull](https://github.com/focalnull/focalnull-data/tree/48823a992034edc1907def8e9f58339213935cba/sources/wikidata-details). Se usa únicamente el subdirectorio `wikidata-details`. Véanse la [licencia de la extracción](https://github.com/focalnull/focalnull-data/blob/48823a992034edc1907def8e9f58339213935cba/sources/wikidata-details/LICENSE-DATA.md) y las [condiciones de Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing). Los datos estructurados se ofrecen bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 El índice admite nombres y alias en inglés, español, francés y alemán, cuando existen. La búsqueda normaliza mayúsculas, acentos y signos de puntuación. El título de referencia puede conservar el nombre internacional. Se muestra el primer año conocido, hasta dos estudios, el género principal estimado y las plataformas reconocidas. Un año desconocido puede quedar vacío. La ficha puede contener omisiones, confundir versiones o corresponder a una edición distinta.
 
-Se agrupan Windows, macOS, Linux y DOS en PC. Las otras plataformas son Nintendo Switch, Nintendo 3DS, GameCube, Game Boy Advance, PS4, PS5 y Xbox Series X|S. Un lanzamiento ausente de este conjunto puede existir en otras plataformas. Los resultados de búsqueda sugieren datos y el usuario confirma qué copia tiene. Al corregir una ficha se puede reasignar la copia conservando la edición, las fotos y su origen de Steam.
+El [registro de plataformas](../internal/platform/systems.json) contiene 95 sistemas, con 552 títulos indexados para Nintendo Switch 2. La web, el servidor, el MCP y el generador del índice usan los mismos identificadores. Windows, macOS, Linux y DOS conservan el código `pc`. Las revisiones de hardware compatibles pueden ser alias, como Switch Lite. Switch 2 tiene el identificador `sw2`. Xbox original usa `xbog` y Xbox Series X|S conserva `xbox`.
+
+Cada juego conserva sus copias y datos personales. Al abrir una ficha identificada por Wikidata, la aplicación también ofrece las plataformas que ha incorporado el índice. No reasigna ninguna copia. Si ya habías anotado «Switch 2» en la edición de una copia de Switch, revisa el soporte físico antes de corregir su plataforma. Las fichas manuales siguen disponibles para juegos ausentes o mal identificados.
 
 Las ilustraciones de esta versión son genéricas o propias de OneLeft. Las 39 fichas de referencia incluyen textos breves en cuatro idiomas. Para otros juegos se puede editar la descripción, completar la duración estimada y añadir una portada propia. Las imágenes de usuario se quedan en la biblioteca privada. El catálogo funciona sin descargar carátulas o consultar un proveedor externo durante la búsqueda.
 
 ## Retos de exclusivos
 
-La selección **2026.12-1** cubre 38 títulos de seis consolas. Es una primera selección revisada. El denominador de un reto nunca representa la totalidad de los exclusivos que han existido para ese sistema. Cada fila de [editions.csv](../internal/library/editions.csv) incluye el identificador de Wikidata, las plataformas de lanzamiento y la disponibilidad física que usa el reto.
+La selección **2026.12-2** cubre 41 títulos de siete consolas. Es una primera selección revisada. El denominador de un reto nunca representa la totalidad de los exclusivos que han existido para ese sistema. Cada fila de [editions.csv](../internal/library/editions.csv) incluye el identificador de Wikidata, las plataformas de lanzamiento y la disponibilidad física que usa el reto.
 
 | Consola y referencia para la revisión | Cualquier copia | Solo físicos |
 |---|---:|---:|
+| Nintendo Switch 2 · [Mario Kart World](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Mario-Kart-World-2790000.html), [Donkey Kong Bananza](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Donkey-Kong-Bananza-2785804.html) y [Kirby Air Riders](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Kirby-Air-Riders-2785805.html) | 3 | 3 |
 | [Nintendo Switch](https://en.wikipedia.org/wiki/Category:Nintendo_Switch-only_games) | 12 | 11 |
 | [PS5](https://en.wikipedia.org/wiki/Category:PlayStation_5-only_games) | 2 | 2 |
 | [PS4](https://en.wikipedia.org/wiki/Category:PlayStation_4-only_games) | 6 | 6 |
@@ -31,6 +34,8 @@ La selección **2026.12-1** cubre 38 títulos de seis consolas. Es una primera s
 | [GameCube](https://en.wikipedia.org/wiki/Category:GameCube-only_games) | 6 | 6 |
 | [Game Boy Advance](https://en.wikipedia.org/wiki/Category:Game_Boy_Advance-only_games) | 6 | 6 |
 
+- [Leyendas Pokémon Z-A](https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Leyendas-Pokemon-Z-A-Nintendo-Switch-2-Edition-2827849.html) permite distinguir la edición de Switch 2 del juego de base. Cada caja se registra una vez. [Dynasty Warriors Origins](https://www.koeitecmoeurope.com/dw_origins/uk/) también tiene versiones en otros sistemas. Ninguno de los dos suma al reto de exclusivos.
+- El reto de ocho plataformas sigue requiriendo ocho sistemas distintos. Los sistemas sin selección revisada quedan fuera de los logros de exclusivos.
 - Solo cuenta una ficha revisada con una plataforma nativa. La emulación y la retrocompatibilidad quedan fuera. Una nueva versión con identidad propia se revisa por separado. Un port nativo del mismo juego hace que deje de ser exclusivo al actualizar la selección. La revisión de lanzamientos es manual.
 - Un título con dos ediciones o dos regiones cuenta una vez. La posesión en una sola consola y las plataformas del índice abierto son insuficientes para acreditar una exclusiva. [Hades](https://www.wikidata.org/wiki/Q59756366) sirve de control multiplataforma.
 - El reto físico requiere que exista una edición física y que la persona posea una. Kirby Fighters 2 solo figura en el reto general de Switch. PC y Xbox se pueden agrupar y filtrar aunque todavía carezcan de una selección revisada. Nunca se gana un logro por completar cero de cero.

@@ -34,6 +34,7 @@ import (
 var schema string
 
 type Config struct {
+	BuildVersion                                                    string `json:"-"`
 	Origin, Account, Issuer, ClientID, ClientSecret, Key, Group, DB string
 }
 type Server struct {

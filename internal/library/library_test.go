@@ -34,7 +34,7 @@ func TestConsoleSelections(t *testing.T) {
 	for _, k := range Systems {
 		total += badge(&l, k+"-all").Max
 	}
-	if total != 38 || verified != 38 || badge(&l, "sw-disc").Max != 11 || badge(&l, "sw-all").Max != 12 {
+	if total != 41 || verified != 41 || badge(&l, "sw2-disc").Max != 3 || badge(&l, "sw-disc").Max != 11 || badge(&l, "sw-all").Max != 12 {
 		t.Fatal(l.Badges())
 	}
 	if badge(&l, "pc-all").Earned() || badge(&l, "xbox-all").Earned() {
@@ -139,5 +139,74 @@ func TestCorrectionPreservesEdition(t *testing.T) {
 	}
 	if len(l.Pins)+len(l.Lists[0].Games)+len(l.Wish) != 0 || g.Note != "private" || g.Hrs != 64 || l.Find(10012).Copies[0] != c {
 		t.Fatal("unexpected changes to the collection")
+	}
+}
+func TestExistingCollectionAfterPlatformExpansion(t *testing.T) {
+	l := New("Before")
+	old := []string{"sw", "ps5", "xbox", "pc", "ps4", "3ds", "cube", "gba"}
+	l.Games = slices.DeleteFunc(l.Games, func(g Game) bool { return g.ID >= 10042 && g.ID <= 10044 })
+	entry, ok := idx.ByRef("Q124672125")
+	if !ok {
+		t.Fatal("source")
+	}
+	id := l.Next()
+	g := FromSource(entry, id)
+	g.Name = "My local label"
+	g.Platforms = slices.Clone(old)
+	g.Note = "stored note"
+	g.Hrs = 83
+	g.Rating = 9
+	g.Cover = "/api/v1/photos/8032a186c57335f76996562ebc828791e27e9fd876f9712098c333cdf64b7354"
+	for _, sys := range old {
+		cp := unit("old-"+sys, sys, "physical")
+		cp.Edition = "EU"
+		g.Copies = append(g.Copies, cp)
+	}
+	previous := slices.Clone(g.Copies)
+	l.Games = append(l.Games, g)
+	l.Pins = []int{id}
+	l.Lists = []List{{ID: "before", Label: "Keep", Games: []int{id}}}
+	l.Visible = []string{"regular"}
+	for range 3 {
+		l.Catalog()
+	}
+	restored := l.Find(id)
+	if err := l.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(restored.Copies, previous) || len(restored.Platforms) != 9 || restored.Has("sw2", false) || !slices.Contains(restored.Platforms, "sw2") || restored.Name != g.Name || restored.Note != g.Note || restored.Hrs != g.Hrs || restored.Rating != g.Rating || restored.Cover != g.Cover || l.Pins[0] != id || l.Lists[0].Games[0] != id || len(l.Visible) != 1 || !badge(&l, "regular").Earned() || badge(&l, "regular").Max != 8 {
+		t.Fatal("failed to preserve legacy data")
+	}
+	if l.FindSource("Q131767872").ID != 10042 || len(l.Games) != len(catalog)+1 {
+		t.Fatal("repeated reconciliation")
+	}
+}
+
+func TestEditionComparison(t *testing.T) {
+	base := unit("original", "sw2", "physical")
+	base.Edition = "Edición Nintendo Switch 2"
+	other := base
+	other.Edition = "Nintendo Switch 2 Edition"
+	if CopyMatch(base, other) != "duplicate" {
+		t.Fatal("translated edition")
+	}
+	other.Edition = ""
+	if CopyMatch(base, other) != "possible_duplicate" {
+		t.Fatal("missing edition")
+	}
+	other.Edition = "Japan"
+	if CopyMatch(base, other) != "other_edition" {
+		t.Fatal("edition")
+	}
+	other.Sys = "sw"
+	if CopyMatch(base, other) != "other_copy" {
+		t.Fatal("generation")
+	}
+	base = unit("alpha", "pc", "digital")
+	base.Store = "Steam"
+	other = base
+	other.Store = "GOG"
+	if CopyMatch(base, other) != "other_store" {
+		t.Fatal("license")
 	}
 }

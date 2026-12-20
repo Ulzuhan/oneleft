@@ -18,7 +18,7 @@ type steamRow struct {
 }
 
 // Validate and apply to a disposable record first. On approval rebuild against
-// the same version and use the same import and sharing paths as the website.
+// the reviewed version, including any unrelated approvals advanced by advanceQueue.
 func reviewAction(ctx context.Context, tx *sql.Tx, owner string, l *library.Library, a action, commit bool) error {
 	exact := func(expected action) bool { return bytes.Equal(encoded(expected), encoded(a)) }
 	switch a.Op {

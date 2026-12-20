@@ -87,6 +87,7 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	c.BuildVersion = version
 	api, e := server.New(ctx, c, os.DirFS(*assets))
 	if e != nil {
 		log.Fatal("OneLeft could not initialise storage or configuration")

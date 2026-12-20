@@ -84,7 +84,7 @@ func (s *Server) fetch(w http.ResponseWriter, r *http.Request, u user) error {
 	if err != nil {
 		return err
 	}
-	rec.Rewards = rec.Badges()
+	rec.Rewards = rec.Goals()
 	rec.Links, err = s.links(ctx, u.owner)
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 		for i := range input.Games {
 			changed = append(changed, *rec.Find(input.Games[i].ID))
 		}
-		output = m{"version": rec.Version, "games": changed, "visibleBadges": rec.Visible, "rewards": rec.Badges()}
+		output = m{"version": rec.Version, "games": changed, "visibleBadges": rec.Visible, "rewards": rec.Goals()}
 		return nil
 	})
 	if err != nil {
