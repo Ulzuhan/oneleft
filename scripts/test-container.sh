@@ -21,6 +21,26 @@ cleanup() {
 }
 trap cleanup EXIT
 export ONELEFT_KEY="$(openssl rand -hex 32)" ONELEFT_CLIENT_SECRET="$(openssl rand -hex 30)"
+# Docker may accept TCP on the published port before the process listens.
+# Retry only startup transport failures. Any HTTP error or bad body must fail.
+wait_for_health() {
+  local attempt response status
+  for attempt in {1..12}; do
+    if response=$(curl --max-time 3 "$@"); then
+      grep -q '"ok":true' <<<"$response"
+      return
+    else
+      status=$?
+    fi
+    case "$status" in
+      7|52|56) ;;
+      *) return "$status" ;;
+    esac
+    if [[ $attempt == 12 ]]; then return "$status"; fi
+    sleep 0.5
+  done
+}
+
 probe() {
   docker run --name "$name" -d --read-only --cap-drop ALL --security-opt no-new-privileges \
     --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m --memory 512m --memory-swap 512m \
@@ -30,7 +50,7 @@ probe() {
     -e ONELEFT_ISSUER=https://id.example.org/auth/v1 "$1" >/dev/null
   local url="http://$(docker port "$name" 3477/tcp)"
   local opts=(-fsS -H "Host: games.example.org")
-  curl "${opts[@]}" --retry 5 --retry-connrefused "$url/healthz" | grep -q '"ok":true'
+  wait_for_health "${opts[@]}" "$url/healthz"
   docker exec "$name" /oneleft healthcheck
   curl "${opts[@]}" "$url/" | grep -q OneLeft
   curl "${opts[@]}" "$url/api/v1/session" | grep -q '"signedIn":false'
