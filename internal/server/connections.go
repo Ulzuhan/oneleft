@@ -28,6 +28,7 @@ type grantKey struct{}
 
 func (s *Server) connectorRoutes() {
 	s.oauthRoutes()
+	s.assistRoutes()
 	s.private("GET /api/v1/connections", s.connections)
 	s.private("POST /api/v1/connections", s.createKey)
 	s.private("DELETE /api/v1/connections/{id}", s.disconnect)
@@ -50,7 +51,8 @@ func legacyReview(a action) bool {
 }
 
 func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) error {
-	current := r.URL.Query().Get("review") == "3"
+	advanced := r.URL.Query().Get("review") == "4"
+	current := advanced || r.URL.Query().Get("review") == "3"
 	expanded := current || r.URL.Query().Get("review") == "2"
 	ctx := r.Context()
 	rows, e := s.db.QueryContext(ctx, "SELECT id,label,kind,scope,client,created,used,deadline,EXISTS(SELECT 1 FROM finding_grants WHERE connection=connections.id) FROM connections WHERE owner=? AND deadline>? ORDER BY rowid DESC", u.owner, now())
@@ -113,7 +115,14 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 	if e = rows.Err(); e != nil {
 		return e
 	}
-	rows, e = s.db.QueryContext(ctx, `SELECT label,event,stamp FROM activity WHERE owner=? AND stamp>? ORDER BY rowid DESC LIMIT 15`, u.owner, now()-2592000)
+	eventsQuery := `SELECT label,event,stamp FROM activity WHERE owner=? AND stamp>? ORDER BY rowid DESC LIMIT 15`
+	if advanced {
+		eventsQuery = `SELECT label,event,stamp FROM (
+        SELECT rowid AS seq,label,event,stamp FROM activity WHERE owner=?1 AND stamp>?2
+        UNION ALL SELECT rowid,label,event,stamp FROM assistant_activity WHERE owner=?1 AND stamp>?2
+    ) ORDER BY stamp DESC,seq DESC LIMIT 15`
+	}
+	rows, e = s.db.QueryContext(ctx, eventsQuery, u.owner, now()-2592000)
 	if e != nil {
 		return e
 	}
@@ -125,7 +134,9 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 		if e = rows.Scan(&name, &event, &at); e != nil {
 			return e
 		}
-		events = append(events, m{"name": name, "event": event, "at": at})
+		if advanced || among(event, "approved", "rejected", "propose_change", "propose_gifts", "save_findings") {
+			events = append(events, m{"name": name, "event": event, "at": at})
+		}
 	}
 	if e = rows.Err(); e != nil {
 		return e
@@ -134,6 +145,16 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 	if current {
 		rows.Close()
 		if err := s.reviewExtras(ctx, u.owner, out); err != nil {
+			return err
+		}
+	}
+	if !advanced {
+		if history, ok := out["history"].([]m); ok {
+			out["history"] = classicHistory(history)
+		}
+	}
+	if advanced {
+		if err := s.assistQueue(ctx, u.owner, out); err != nil {
 			return err
 		}
 	}
@@ -224,10 +245,15 @@ func (s *Server) protect(next http.Handler) http.HandlerFunc {
 	}
 }
 func logEvent(tx *sql.Tx, owner, label, event string) error {
-	_, e := tx.Exec("INSERT INTO activity VALUES(?,?,?,?)", owner, label, event, now())
+	table := "activity"
+	if !among(event, "approved", "rejected", "propose_change", "propose_gifts", "save_findings") {
+		table = "assistant_activity"
+	}
+	_, e := tx.Exec(`INSERT INTO `+table+`(rowid,owner,label,event,stamp)
+        VALUES(max(coalesce((SELECT max(rowid) FROM activity),0),coalesce((SELECT max(rowid) FROM assistant_activity),0))+1,?,?,?,?)`, owner, label, event, now())
 	if e != nil {
 		return e
 	}
-	_, e = tx.Exec("DELETE FROM activity WHERE owner=? AND rowid NOT IN(SELECT rowid FROM activity WHERE owner=? ORDER BY rowid DESC LIMIT 200)", owner, owner)
+	_, e = tx.Exec("DELETE FROM "+table+" WHERE owner=? AND rowid NOT IN(SELECT rowid FROM "+table+" WHERE owner=? ORDER BY rowid DESC LIMIT 200)", owner, owner)
 	return e
 }

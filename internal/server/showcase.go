@@ -10,9 +10,13 @@ import (
 
 	"github.com/Ulzuhan/oneleft/internal/catalog"
 	"github.com/Ulzuhan/oneleft/internal/library"
+	"github.com/Ulzuhan/oneleft/internal/platform"
 )
 
 type showcasePlan struct {
+	System     string   `json:"system,omitempty"`
+	Kind       string   `json:"kind,omitempty"`
+	Unlisted   bool     `json:"unlisted,omitempty"`
 	ID         string   `json:"id,omitempty"`
 	Alias      string   `json:"alias,omitempty"`
 	Label      string   `json:"label"`
@@ -29,6 +33,7 @@ type showcasePlan struct {
 }
 
 type publication struct {
+	Base     string       `json:"base,omitempty"`
 	Plan     showcasePlan `json:"plan"`
 	Version  int          `json:"version"`
 	Revision int          `json:"revision"`
@@ -37,6 +42,7 @@ type publication struct {
 
 type boardInfo struct {
 	showcasePlan
+	Base      string   `json:"base,omitempty"`
 	Version   int      `json:"version"`
 	Revision  int      `json:"revision"`
 	Published int64    `json:"published"`
@@ -138,10 +144,13 @@ func (p *showcasePlan) valid() bool {
 		p.AllWishes && len(p.Wishes) > 0 || p.ID != "" && !giftID.MatchString(p.ID) {
 		return false
 	}
+	if p.System != "" && !platform.Known(p.System) || !among(p.Kind, "", "physical", "digital") || p.Collection == "none" && (p.System != "" || p.Kind != "") {
+		return false
+	}
 	if p.Audience == "family" {
 		return p.Alias == "" && p.Expires > now()+60 && p.Expires <= now()+366*86400
 	}
-	return p.Audience == "public" && p.Expires == 0 && (p.Alias == "" || aliasRule.MatchString(p.Alias) &&
+	return p.Audience == "public" && (p.Expires == 0 || p.Expires > now()+60 && p.Expires <= now()+366*86400) && (p.Alias == "" || aliasRule.MatchString(p.Alias) &&
 		!among(p.Alias, "admin", "oneleft", "kaicorp", "support", "help", "official", "api", "login", "account"))
 }
 func (h *giftShelf) project(rec *record, p showcasePlan) (showcase, error) {
@@ -160,9 +169,12 @@ func (h *giftShelf) project(rec *record, p showcasePlan) (showcase, error) {
 		if len(g.Copies) == 0 || p.Collection == "none" || p.Collection == "pins" && !pins[g.ID] || p.Collection == "selected" && !selected[g.ID] {
 			continue
 		}
-		delete(selected, g.ID)
 		aliases := publicNames(g.Source, g.Name)
 		for _, c := range g.Copies {
+			if p.System != "" && c.Sys != p.System || p.Kind != "" && c.Kind != p.Kind {
+				continue
+			}
+			delete(selected, g.ID)
 			v := publicEdition{Title: g.Name, Art: g.Art, Sys: c.Sys, Kind: c.Kind, Pinned: pins[g.ID]}
 			if c.Kind == "digital" {
 				v.Access = c.Access
@@ -236,7 +248,7 @@ func updateBoardInfo(b *boardInfo, view showcase) {
 	}
 }
 func listShowcases(ctx context.Context, tx *sql.Tx, owner string) ([]boardInfo, error) {
-	rows, e := tx.QueryContext(ctx, "SELECT config FROM showcases WHERE owner=? AND (expires=0 OR expires>?) ORDER BY stamp DESC", owner, now())
+	rows, e := tx.QueryContext(ctx, "SELECT config,revision FROM showcases WHERE owner=? AND (expires=0 OR expires>?) ORDER BY stamp DESC,id", owner, now())
 	if e != nil {
 		return nil, e
 	}
@@ -245,17 +257,20 @@ func listShowcases(ctx context.Context, tx *sql.Tx, owner string) ([]boardInfo, 
 	for rows.Next() {
 		var b []byte
 		var cfg boardInfo
-		if e = rows.Scan(&b); e != nil {
+		var rev string
+		if e = rows.Scan(&b, &rev); e != nil {
 			return nil, e
 		}
 		if e = json.Unmarshal(b, &cfg); e != nil {
 			return nil, e
 		}
+		cfg.Base = rev
 		out = append(out, cfg)
 	}
 	return out, rows.Err()
 }
 func saveBoard(tx *sql.Tx, owner string, b boardInfo, view showcase) error {
+	b.Base = "" // supplied only to the active owner, never part of a saved plan
 	updateBoardInfo(&b, view)
 	data := encoded(view)
 	if len(data) > 12<<20 {
@@ -338,32 +353,26 @@ func (s *Server) publishShowcase(w http.ResponseWriter, r *http.Request, u user)
 		if rec.Version != in.Version || in.Revision != h.Revision {
 			return conflict
 		}
-		var revision string
-		if p.ID != "" {
-			var audience, alias string
-			var expires int64
-			if e = tx.QueryRow(`SELECT audience,coalesce(alias,''),revision,expires FROM showcases WHERE id=? AND owner=? AND (expires=0 OR expires>?)`, p.ID, u.owner, now()).Scan(&audience, &alias, &revision, &expires); e != nil {
+		revision, e := checkPlan(tx, u.owner, p)
+		if e != nil {
+			return e
+		}
+		// Keep an old client from dropping filters or expiry without seeing
+		// them. New editors bind the preview to the page they opened.
+		if in.Base != "" && in.Base != revision {
+			return conflict
+		}
+		if p.ID != "" && in.Base == "" {
+			var raw []byte
+			if e = tx.QueryRow("SELECT config FROM showcases WHERE owner=? AND id=?", u.owner, p.ID).Scan(&raw); e != nil {
 				return e
 			}
-			if p.Audience != audience || p.Alias != alias || p.Expires != expires {
-				return invalid
-			}
-		} else {
-			var n int
-			if e = tx.QueryRow("SELECT count(*) FROM showcases WHERE owner=? AND (expires=0 OR expires>?)", u.owner, now()).Scan(&n); e != nil {
+			var saved boardInfo
+			if e = json.Unmarshal(raw, &saved); e != nil {
 				return e
 			}
-			if n >= 12 {
-				return errLimit
-			}
-			if p.Alias != "" {
-				var taken bool
-				if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM showcase_names WHERE digest=?)", hash(p.Alias)).Scan(&taken); e != nil {
-					return e
-				}
-				if taken {
-					return conflict
-				}
+			if saved.System != "" || saved.Kind != "" || saved.Unlisted || saved.Audience == "public" && saved.Expires > 0 {
+				return conflict
 			}
 		}
 		view, e := h.project(&rec, p)
@@ -386,16 +395,7 @@ func (s *Server) publishShowcase(w http.ResponseWriter, r *http.Request, u user)
 		if proof != expected {
 			return conflict
 		}
-		if p.ID == "" {
-			p.ID = randID()
-			if p.Alias != "" {
-				if _, e = tx.Exec("INSERT INTO showcase_names VALUES(?)", hash(p.Alias)); e != nil {
-					return e
-				}
-			}
-		}
-		info := boardInfo{showcasePlan: p, Version: in.Version, Revision: in.Revision}
-		if e = saveBoard(tx, u.owner, info, view); e != nil {
+		if e = storePlan(tx, u.owner, &p, in.Version, in.Revision, view); e != nil {
 			return e
 		}
 		if _, err := tx.Exec("UPDATE showcase_previews SET issued=? WHERE digest=? AND owner=?", p.ID, hash(in.Proof), u.owner); err != nil {
@@ -420,4 +420,59 @@ func (s *Server) dropShowcase(w http.ResponseWriter, r *http.Request, u user) er
 	}
 	respond(w, 200, m{"revoked": true})
 	return nil
+}
+
+// A profile always keeps its canonical ID and audience. Retire old aliases
+// permanently so that printed codes can never send visitors to a new owner.
+func checkPlan(tx *sql.Tx, owner string, p showcasePlan) (string, error) {
+	var revision, alias string
+	if p.ID != "" {
+		var audience string
+		if e := tx.QueryRow(`SELECT audience,coalesce(alias,''),revision FROM showcases WHERE id=? AND owner=? AND (expires=0 OR expires>?)`, p.ID, owner, now()).Scan(&audience, &alias, &revision); e != nil {
+			return "", e
+		}
+		if audience != p.Audience {
+			return "", invalid
+		}
+	} else {
+		var n int
+		if e := tx.QueryRow("SELECT count(*) FROM showcases WHERE owner=? AND (expires=0 OR expires>?)", owner, now()).Scan(&n); e != nil {
+			return "", e
+		}
+		if n >= 12 {
+			return "", errLimit
+		}
+	}
+	if p.Alias != "" && p.Alias != alias {
+		var taken bool
+		if e := tx.QueryRow("SELECT EXISTS(SELECT 1 FROM showcase_names WHERE digest=?)", hash(p.Alias)).Scan(&taken); e != nil {
+			return "", e
+		}
+		if taken {
+			return "", conflict
+		}
+	}
+	return revision, nil
+}
+
+func storePlan(tx *sql.Tx, owner string, p *showcasePlan, version, revision int, view showcase) error {
+	var old string
+	if p.ID == "" {
+		p.ID = randID()
+	} else {
+		if e := tx.QueryRow("SELECT coalesce(alias,'') FROM showcases WHERE id=? AND owner=?", p.ID, owner).Scan(&old); e != nil {
+			return e
+		}
+		if old != p.Alias {
+			if _, e := tx.Exec("UPDATE showcases SET alias=nullif(?,'') WHERE id=? AND owner=?", p.Alias, p.ID, owner); e != nil {
+				return e
+			}
+		}
+	}
+	if p.Alias != "" && old != p.Alias {
+		if _, e := tx.Exec("INSERT INTO showcase_names VALUES(?)", hash(p.Alias)); e != nil {
+			return e
+		}
+	}
+	return saveBoard(tx, owner, boardInfo{showcasePlan: *p, Version: version, Revision: revision}, view)
 }

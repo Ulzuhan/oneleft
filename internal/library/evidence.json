@@ -3,43 +3,45 @@
     "id": 10001,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q28234671"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Super-Mario-Odyssey-1173332.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q28312454": {
     "id": 10002,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q28312454"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/ARMS-1173200.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q54093632": {
     "id": 10003,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q54093632"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Super-Smash-Bros-Ultimate-1395713.html"
   },
   "Q54960673": {
     "id": 10004,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q54960673"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Fire-Emblem-Three-Houses-1175482.html"
   },
   "Q56641109": {
     "id": 10005,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q56641109"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Luigi-s-Mansion-3-1437312.html"
   },
   "Q99655088": {
     "id": 10006,
     "native": "sw",
     "format": "download",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q99655088"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Kirby-Fighters-2-1839925.html"
   },
   "Q96357198": {
     "id": 10007,
@@ -52,218 +54,220 @@
     "id": 10008,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q105552720"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Splatoon-3-1924751.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q113956929": {
     "id": 10009,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q113956929"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Fire-Emblem-Engage-2267157.html"
   },
   "Q126722673": {
     "id": 10010,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q126722673"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Mario-Luigi-Brothership-2590264.html"
   },
   "Q126722717": {
     "id": 10011,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q126722717"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/The-Legend-of-Zelda-Echoes-of-Wisdom-2590490.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q17006956": {
     "id": 10012,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q17006956"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Metroid-Dread-1987653.html"
   },
   "Q126199700": {
     "id": 10013,
     "native": "ps5",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q126199700"
+    "reviewed": "2026-12-21",
+    "source": "https://www.playstation.com/en-us/games/astro-bot"
   },
   "Q96227146": {
     "id": 10014,
     "native": "ps5",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q96227146"
+    "reviewed": "2026-12-21",
+    "source": "https://www.playstation.com/en-us/games/demons-souls/"
   },
   "Q17154554": {
     "id": 10015,
     "native": "ps4",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q17154554"
+    "reviewed": "2026-12-21",
+    "source": "https://www.playstation.com/en-us/games/bloodborne/"
   },
   "Q2701341": {
     "id": 10016,
     "native": "ps4",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q2701341"
+    "reviewed": "2026-12-21",
+    "source": "https://store.playstation.com/en-us/product/UP9000-CUSA03627_00-LASTGUARDIANUS00/"
   },
   "Q23013629": {
     "id": 10017,
     "native": "ps4",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q23013629"
+    "reviewed": "2026-12-21",
+    "source": "https://store.playstation.com/en-us/product/UP9000-CUSA03694_00-GRAVITYRUSH20000"
   },
   "Q5087859": {
     "id": 10018,
     "native": "ps4",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q5087859"
+    "reviewed": "2026-12-21",
+    "source": "https://store.playstation.com/en-us/product/UP9000-CUSA00190_00-KZ4RELEASE000041/"
   },
   "Q28127331": {
     "id": 10019,
     "native": "ps4",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q28127331"
+    "reviewed": "2026-12-21",
+    "source": "https://store.playstation.com/en-us/product/UP9000-CUSA08014_00-KNACK20000000000/"
   },
   "Q6028768": {
     "id": 10020,
     "native": "ps4",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q6028768"
+    "reviewed": "2026-12-21",
+    "source": "https://www.playstation.com/en-us/games/infamous-second-son/"
   },
   "Q44462": {
     "id": 10021,
     "native": "3ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q44462"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/News/2013/June/In-shops-and-on-Nintendo-eShop-now-Animal-Crossing-New-Leaf-766577.html"
   },
   "Q3072790": {
     "id": 10022,
     "native": "3ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q3072790"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-3DS-games/Fire-Emblem-Awakening-725039.html"
   },
   "Q1117024": {
     "id": 10023,
     "native": "3ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q1117024"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-3DS-games/Mario-Kart-7-274402.html"
   },
   "Q23011263": {
     "id": 10024,
     "native": "3ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q23011263"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-3DS-games/Kirby-Planet-Robobot-1091342.html"
   },
   "Q11300470": {
     "id": 10025,
     "native": "3ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q11300470"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-3DS-games/The-Legend-of-Zelda-A-Link-Between-Worlds-765381.html"
   },
   "Q3197316": {
     "id": 10026,
     "native": "3ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q3197316"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-3DS-games/Kirby-Triple-Deluxe-855023.html"
   },
   "Q1940315": {
     "id": 10027,
     "native": "cube",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q1940315"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-GameCube/F-Zero-GX-267972.html"
   },
   "Q1052131": {
     "id": 10028,
     "native": "cube",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q1052131"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-GameCube/Super-Smash-Bros-Melee-268951.html"
   },
   "Q5721431": {
     "id": 10029,
     "native": "cube",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q5721431"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-GameCube/Mario-Kart-Double-Dash--268269.html"
   },
   "Q2463814": {
     "id": 10030,
     "native": "cube",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q2463814"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-GameCube/Fire-Emblem-Path-of-Radiance-268082.html"
   },
   "Q2291002": {
     "id": 10031,
     "native": "cube",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q2291002"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-GameCube/Pokemon-Colosseum-268566.html"
   },
   "Q2181182": {
     "id": 10032,
     "native": "cube",
     "format": "disc",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q2181182"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-GameCube/Kirby-Air-Ride-268214.html"
   },
   "Q2478949": {
     "id": 10033,
     "native": "gba",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q2478949"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Metroid-Fusion-267046.html"
   },
   "Q2012171": {
     "id": 10034,
     "native": "gba",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q2012171"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Metroid-Zero-Mission-267057.html"
   },
   "Q474798": {
     "id": 10035,
     "native": "gba",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q474798"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/The-Legend-of-Zelda-The-Minish-Cap-267486.html"
   },
   "Q2045645": {
     "id": 10036,
     "native": "gba",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q2045645"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Pokemon-Emerald-Version-267112.html"
   },
   "Q150169": {
     "id": 10037,
     "native": "gba",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q150169"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/Fire-Emblem-The-Sacred-Stones-266749.html"
   },
   "Q953869": {
     "id": 10038,
     "native": "gba",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q953869"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/F-Zero-Maximum-Velocity-266639.html"
   },
   "Q59756366": {
     "id": 10041,
@@ -423,7 +427,7 @@
     "id": 10063,
     "native": "ps3",
     "format": "disc",
-    "reviewed": "2026-12-20",
+    "reviewed": "2026-12-21",
     "source": "https://www.gran-turismo.com/us/products/gt5/"
   },
   "Q608954": {
@@ -465,35 +469,35 @@
     "id": 10069,
     "native": "wii",
     "format": "disc",
-    "reviewed": "2026-12-20",
+    "reviewed": "2026-12-21",
     "source": "https://www.nintendo.com/en-gb/News/2009/In-shops-now-Wii-Fit-Plus-251326.html"
   },
   "Q301555": {
     "id": 10070,
     "native": "ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
+    "reviewed": "2026-12-21",
     "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/New-Super-Mario-Bros-271969.html"
   },
   "Q858564": {
     "id": 10071,
     "native": "ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
+    "reviewed": "2026-12-21",
     "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/Mario-Kart-DS-271518.html"
   },
   "Q877501": {
     "id": 10072,
     "native": "ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
+    "reviewed": "2026-12-21",
     "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/Animal-Crossing-Wild-World-270011.html"
   },
   "Q868545": {
     "id": 10073,
     "native": "ds",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
+    "reviewed": "2026-12-21",
     "source": "https://www.nintendo.com/en-gb/Games/Nintendo-DS/The-Legend-of-Zelda-Spirit-Tracks-273300.html"
   },
   "Q124672125": {
@@ -571,14 +575,16 @@
     "native": "sw",
     "format": "cartridge",
     "reviewed": "2026-12-21",
-    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Escarlata-2179556.html"
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Escarlata-2179556.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q111031687": {
     "id": 10083,
     "native": "sw",
     "format": "cartridge",
     "reviewed": "2026-12-21",
-    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Purpura-2180576.html"
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Purpura-2180576.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q119833218": {
     "id": 10084,
@@ -620,7 +626,8 @@
     "native": "sw",
     "format": "cartridge",
     "reviewed": "2026-12-21",
-    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-Kart-8-Deluxe-1173281.html"
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-Kart-8-Deluxe-1173281.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q40888841": {
     "id": 10088,
@@ -634,7 +641,8 @@
     "native": "sw",
     "format": "cartridge",
     "reviewed": "2026-12-21",
-    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/The-Legend-of-Zelda-Link-s-Awakening-1514327.html"
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/The-Legend-of-Zelda-Link-s-Awakening-1514327.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q107250201": {
     "id": 10090,
@@ -788,7 +796,8 @@
     "native": "sw",
     "format": "cartridge",
     "reviewed": "2026-12-21",
-    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Big-Brain-Academy-Batalla-de-ingenio-2034538.html"
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Big-Brain-Academy-Batalla-de-ingenio-2034538.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
   },
   "Q60761273": {
     "id": 10112,
@@ -859,5 +868,507 @@
     "format": "multi",
     "reviewed": "2026-12-21",
     "source": "https://champions.pokemon.com/es-es/"
+  },
+  "Q136231263": {
+    "id": 10115,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/fire-emblem-fortunes-weave-125688/"
+  },
+  "Q137363789": {
+    "id": 10116,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/orbitals-128083/"
+  },
+  "Q139683849": {
+    "id": 10117,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/star-fox-125676/"
+  },
+  "Q140139769": {
+    "id": 10118,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/nintendo-switch-sports-resort-125691/"
+  },
+  "Q140140365": {
+    "id": 10119,
+    "native": "sw2",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-ca/store/products/the-legend-of-zelda-ocarina-of-time-125698/"
+  },
+  "Q133807542": {
+    "id": 10120,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Fast-Fusion-2807412.html"
+  },
+  "Q133807567": {
+    "id": 10121,
+    "native": "sw2",
+    "format": "keyCard",
+    "reviewed": "2026-12-21",
+    "source": "https://www.konami.com/games/shinepost/"
+  },
+  "Q133808355": {
+    "id": 10122,
+    "native": "sw2",
+    "format": "keyCard",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Survival-Kids-2807680.html"
+  },
+  "Q138024000": {
+    "id": 10123,
+    "native": "sw2",
+    "format": "keyCard",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/eFootball-Kick-Off--3060035.html"
+  },
+  "Q133567956": {
+    "id": 10124,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Rhythm-Paradise-Groove-2786371.html"
+  },
+  "Q28325024": {
+    "id": 10125,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/ULTRA-STREET-FIGHTER-II-The-Final-Challengers-1174793.html"
+  },
+  "Q56036984": {
+    "id": 10126,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Taiko-no-Tatsujin-Drum-n-Fun--1455739.html"
+  },
+  "Q65040559": {
+    "id": 10127,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.bandainamcoent.com/games/disney-tsum-tsum-festival"
+  },
+  "Q85879320": {
+    "id": 10128,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Dr-Kawashima-s-Brain-Training-for-Nintendo-Switch-1656777.html"
+  },
+  "Q89374092": {
+    "id": 10129,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Good-Job--1748054.html"
+  },
+  "Q96418692": {
+    "id": 10130,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jump-Rope-Challenge-1797663.html"
+  },
+  "Q105100597": {
+    "id": 10131,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/jp/switch/aq2fa/products/soft.html"
+  },
+  "Q105560569": {
+    "id": 10132,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/The-Legend-of-Zelda-Skyward-Sword-HD-1923575.html"
+  },
+  "Q113493729": {
+    "id": 10133,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/ultra-kaiju-monster-rancher-switch/"
+  },
+  "Q116764426": {
+    "id": 10134,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/games/oms/labo/robot.html"
+  },
+  "Q116765033": {
+    "id": 10135,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/games/oms/labo/variety.html"
+  },
+  "Q124629204": {
+    "id": 10136,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Super-Monkey-Ball-Banana-Rumble-2528573.html"
+  },
+  "Q28312055": {
+    "id": 10137,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Snipperclips-Cut-it-out-together--1173331.html"
+  },
+  "Q60747960": {
+    "id": 10138,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Fitness-Boxing-1451183.html"
+  },
+  "Q62083522": {
+    "id": 10139,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/BOXBOY-BOXGIRL--1514293.html"
+  },
+  "Q62128701": {
+    "id": 10140,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Cadence-of-Hyrule-Crypt-of-the-NecroDancer-Featuring-The-Legend-of-Zelda-1533129.html"
+  },
+  "Q76747792": {
+    "id": 10141,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/The-Stretchers-1655738.html"
+  },
+  "Q100000040": {
+    "id": 10142,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Pikmin-3-Deluxe-1821101.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
+  },
+  "Q105106422": {
+    "id": 10143,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Super-Mario-3D-World-Bowser-s-Fury-1832228.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
+  },
+  "Q106725413": {
+    "id": 10144,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Game-Builder-Garage-1964648.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
+  },
+  "Q110801459": {
+    "id": 10145,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Miitopia-1923516.html"
+  },
+  "Q115827872": {
+    "id": 10146,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Fitness-Boxing-Fist-of-the-North-Star-2265908.html"
+  },
+  "Q120838532": {
+    "id": 10147,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/The-World-Ends-With-You-Final-Remix-1325998.html"
+  },
+  "Q121792853": {
+    "id": 10148,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Luigi-s-Mansion-2-HD-2442032.html"
+  },
+  "Q122666151": {
+    "id": 10149,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Another-Code-Recollection-2439372.html"
+  },
+  "Q124302322": {
+    "id": 10150,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Fitness-Boxing-feat-HATSUNE-MIKU-2618708.html"
+  },
+  "Q126723063": {
+    "id": 10151,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Donkey-Kong-Country-Returns-HD-2590475.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
+  },
+  "Q129972156": {
+    "id": 10152,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/sg/games/switch/detail/70010000086818"
+  },
+  "Q56809272": {
+    "id": 10153,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/New-Super-Mario-Bros-U-Deluxe-1438640.html",
+    "update": "https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/"
+  },
+  "Q63972445": {
+    "id": 10154,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Hyrule-Warriors-Definitive-Edition-1325999.html"
+  },
+  "Q119819453": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Super-Mario-Bros-Wonder-Nintendo-Switch-2-Edition-Meetup-in-Bellabel-Park-2915162.html"
+  },
+  "Q126723011": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Super-Mario-Party-Jamboree-Nintendo-Switch-2-Edition-Jamboree-TV-2785806.html"
+  },
+  "Q106974926": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Xenoblade-Chronicles-Definitive-Edition-Nintendo-Switch-2-Edition-3116045.html"
+  },
+  "Q130729158": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Xenoblade-Chronicles-X-Definitive-Edition-Nintendo-Switch-2-Edition-3026104.html"
+  },
+  "Q108670544": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Kirby-and-the-Forgotten-Land-Nintendo-Switch-2-Edition-Star-Crossed-World-2787773.html"
+  },
+  "Q141426192": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Pikmin-4-Nintendo-Switch-2-Edition-Dandori-Academy-3188744.html"
+  },
+  "Q133805627": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://press.na.square-enix.com/BRAVELY-DEFAULT-FLYING-FAIRY-HD-REMASTER-AVAILABLE-NOW-ON-PC-AND-XBOX"
+  },
+  "Q17185964": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Wii-U-games/The-Legend-of-Zelda-Breath-of-the-Wild-893260.html"
+  },
+  "Q141430224": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Xenoblade-Chronicles-Definitive-Edition-Nintendo-Switch-2-Edition-3116045.html"
+  },
+  "Q141430225": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Xenoblade-Chronicles-2-Nintendo-Switch-2-Edition-3116254.html"
+  },
+  "Q141430226": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Xenoblade-Chronicles-3-Nintendo-Switch-2-Edition-3116255.html"
+  },
+  "Q140042327": {
+    "id": 10155,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/beyond-the-dark-nightwatch-switch-2/"
+  },
+  "Q135579891": {
+    "id": 10156,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://oinkgames.com/en/games/digital/chillin-by-the-fire/"
+  },
+  "Q141497549": {
+    "id": 10157,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://chitchatparty.gungho.jp/en/"
+  },
+  "Q140167853": {
+    "id": 10158,
+    "native": "sw2",
+    "format": "keyCard",
+    "reviewed": "2026-12-21",
+    "source": "https://www.gameaddict.co.jp/derbystallion2/faq.php"
+  },
+  "Q133807492": {
+    "id": 10159,
+    "native": "sw2",
+    "format": "keyCard",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Puyo-Puyo-Tetris-2S-2807727.html"
+  },
+  "Q133805775": {
+    "id": 10160,
+    "native": "sw2",
+    "format": "keyCard",
+    "reviewed": "2026-12-21",
+    "source": "https://www.koeitecmoeurope.com/news/wild-hearts-s-is-now-available-on-nintendo-switch-2/"
+  },
+  "Q116734039": {
+    "id": 10161,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/fashion-dreamer-118795/"
+  },
+  "Q96005021": {
+    "id": 10162,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/tokyo-mirage-sessions-fe-encore-110745/"
+  },
+  "Q61721841": {
+    "id": 10163,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/TETRIS-99-1505396.html"
+  },
+  "Q105552962": {
+    "id": 10164,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/store/products/mario-golf-super-rush-113273/"
+  },
+  "Q28426089": {
+    "id": 10165,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://superraregames.com/products/srg-78-fast-rmx-switch"
+  },
+  "Q108571432": {
+    "id": 10166,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xseedgames.com/games/shadowverse-champions-battle/"
+  },
+  "Q44379841": {
+    "id": 10167,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Shin-Megami-Tensei-V-1987419.html"
+  },
+  "Q86729265": {
+    "id": 10168,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xseedgames.com/2018/07/18/xseed-games-reveals-contents-of-the-much-anticipated-physical-editions-for-gungrave-vr-and-gal-metal/"
+  },
+  "Q107284478": {
+    "id": 10169,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Cafe-Enchante-1860356.html"
+  },
+  "Q125506015": {
+    "id": 10170,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/9-R-I-P-2651251.html"
+  },
+  "Q112704945": {
+    "id": 10171,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/sports-story-switch/"
+  },
+  "Q30749509": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/metroid-prime-4-beyond-nintendo-switch-2-edition-switch-2/"
+  },
+  "Q64566657": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/whatsnew/animal-crossing-new-horizons-sails-ashore-with-a-nintendo-switch-2-edition-and-free-content-update-jan-15/%3Fsrsltid%3DAfmBOorQIM-Yl9uLeiTLJILf3zoG9ZaqskVsBr3iWceKlDPtg6GVWUil"
+  },
+  "Q129942217": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Fitness-Boxing-3-Your-Personal-Trainer-Nintendo-Switch-2-Edition-3106427.html"
   }
 }

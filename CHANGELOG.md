@@ -1,5 +1,13 @@
 # Changes in OneLeft
 
+## 2.1.0 · 2026-12-21
+
+- Added 14 MCP and REST tools for connection capabilities, public and family profiles, cover matching, inventory editing, lists, gifts, imports, statistics, history and recovery. Existing connections retain their scopes and additional permissions default to off.
+- Added owner previews, per-connection file assignments and receipts for retried requests. Protected publication against conflicting tabs. LinkUp accepts only public profile destinations and requires an owner decision.
+- Added opt-in IGDB search with release checks, private previews and reversible batches. Private artwork stays out of published profiles.
+- Extended the reviewed collection to 168 releases with 105 for Switch and 25 for Switch 2. Preserved previous goals and linked pre-existing records. Added a [separate review queue](docs/EXCLUSIVOS.md) across 95 systems, with 93 IGDB mappings.
+- Added English, Spanish, French and German workflows for phones and desktop, plus upgrade and rollback guidance.
+
 ## 2.0.0
 
 - Publish a reviewed, searchable profile or a time-limited family page alongside existing snapshots. Guests can look up editions by name, platform, format or an explicitly shared barcode. Share a public profile or one wish by QR code or through an optional LinkUp integration.

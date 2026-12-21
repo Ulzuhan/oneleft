@@ -54,3 +54,24 @@ func TestFileIsPrivateAndLoopbackOnly(t *testing.T) {
 		t.Error("public config")
 	}
 }
+func TestLocalIGDBOptIn(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "local.json")
+	if err := os.WriteFile(file, []byte(`{"Origin":"http://127.0.0.1:3000","IGDBClient":"ignored","IGDBSecret":"ignored"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	env := map[string]string{"ONELEFT_IGDB_CLIENT_ID": "id", "ONELEFT_IGDB_CLIENT_SECRET": "secret"}
+	get := func(k string) string { return env[k] }
+	cfg, _, err := configuration(file, get)
+	if err != nil || cfg.IGDBClient != "" || cfg.IGDBSecret != "" {
+		t.Fatal("local provider requires opt-in")
+	}
+	env["ONELEFT_LOCAL_IGDB"] = "1"
+	cfg, _, err = configuration(file, get)
+	if err != nil || cfg.IGDBClient != "id" || cfg.IGDBSecret != "secret" {
+		t.Fatal("opt-in failed")
+	}
+	delete(env, "ONELEFT_IGDB_CLIENT_ID")
+	if _, _, err = configuration(file, get); err == nil {
+		t.Fatal("incomplete opt-in")
+	}
+}

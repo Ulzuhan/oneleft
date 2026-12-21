@@ -23,7 +23,7 @@ var Systems = platform.Codes()
 var Statuses = []string{"playing", "pending", "completed", "paused", "mastered", "dropped"}
 var genres = []string{"adventure", "mystery", "racing", "explore", "rpg", "sim", "action", "puzzle", "platformer", "strategy", "sport", "unknown"}
 
-const Release = "2026.12-4"
+const Release = "2026.12-5"
 const ManualStart = 100000
 
 var ErrInvalid = errors.New("invalid")

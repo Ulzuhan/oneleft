@@ -8,17 +8,19 @@ Usa **`https://oneleft.kaicorplabs.com/mcp`** con el transporte Streamable HTTP.
 
 | Permiso | Qué permite |
 |---|---|
-| Lectura, `library.read` | Siete herramientas para consultar la colección, los retos, las plataformas y las preferencias de los deseos activos, incluidos los privados. Los datos que el asistente recibe quedan sujetos a las políticas de ese servicio. |
-| Lectura y propuestas, `library.read library.write` | Once herramientas en total. Se añaden las propuestas de inventario, su seguimiento, las selecciones privadas de ideas y el envío de hallazgos a revisión. |
+| Lectura, `library.read` | 16 herramientas de consulta. Incluyen colección, retos, permisos, perfiles, estadísticas, propuestas de carátula disponibles y preferencias de los deseos activos, incluidos los privados. Los datos que el asistente recibe quedan sujetos a las políticas de ese servicio. |
+| Lectura y propuestas, `library.read library.write` | 25 herramientas en total. Puede preparar cambios de biblioteca, perfiles, carátulas, regalos, importaciones y restauraciones para revisión, además de enviar hallazgos. |
 | **Guardar hallazgos en privado sin revisión previa** | Opción adicional que activas para una conexión concreta de escritura en OneLeft. Permite guardar directamente observaciones privadas. Los cambios sobre ofertas revisadas o compartidas siempre requieren otra revisión. |
 
-Publicar o cambiar la visibilidad requiere la web de OneLeft. Las herramientas no reservan regalos, compran, acortan enlaces ni escriben a vendedores. Los presupuestos, las reservas familiares, los enlaces de gestión, las fotos privadas y los precios pagados quedan fuera de las respuestas del asistente. Puedes revocar una conexión en cualquier momento.
+En OneLeft, abre los permisos de cada conexión. Las notas, los importes, los detalles de copia, los anuncios y la búsqueda en IGDB requieren permisos adicionales independientes. Empiezan desactivados. `capabilities` informa de los permisos efectivos. Cambiarlos invalida las propuestas avanzadas pendientes de esa conexión.
+
+Publicaciones, retiradas, restauraciones y solicitudes de LinkUp se confirman en la web. El asistente no puede comprar, reservar, escribir a vendedores ni ver las reservas. Los enlaces familiares, las claves de gestión y las fotos privadas quedan fuera de las respuestas. Puedes revocar cada conexión por separado.
 
 ## Configuración por cliente
 
 ### Dots y ChatGPT
 
-1. Si OneLeft ya estaba conectado, actualiza la lista de herramientas del conector. Comprueba que aparezca `gift_ideas`. Si tu cliente sigue mostrando únicamente las ocho herramientas anteriores, vuelve a sincronizar el conector antes de crear una autorización nueva.
+1. Si OneLeft ya estaba conectado, actualiza la lista de herramientas del conector. Comprueba que aparezcan `capabilities` y `profiles`. Si ves el catálogo anterior, vuelve a sincronizar antes de crear otra autorización.
 2. Para una conexión nueva, configura el servidor MCP remoto con la URL de arriba y OAuth. Entra en KaiCorp Account y confirma el acceso a tu biblioteca. Empieza por lectura. Elige propuestas si quieres importar desde fotos o enviar ofertas.
 3. Pide «Usa `library_summary` y dime solo cuántos juegos y copias tengo». Comprueba que coincide con tu inventario. La prueba integrada de OneLeft usa una conexión independiente.
 
@@ -100,9 +102,59 @@ Usa `seen` si has visto el artículo a la venta, `unknown` si exige acceso o fal
 
 Mantén el mismo `requestId` de 8 a 96 caracteres para reintentar la misma solicitud. La respuesta se conserva durante siete días por conexión. Cambiar el contenido con el mismo identificador produce un conflicto. Usa uno nuevo para volver a comprobar un anuncio. Consulta `pendingReview` y `savedPrivately` antes de describir el resultado. Los hallazgos se revisan por separado de las propuestas de inventario de 15 minutos.
 
+## Preparar una publicación
+
+> Revisa mi perfil público de regalos. Conserva su dirección, limita el inventario a copias físicas de Switch, incluye los deseos públicos y deja las ofertas fuera. Enséñame los cambios antes de publicar.
+
+1. Llama a `capabilities` y `profiles` con un objeto vacío. Confirma el perfil y consulta su `profileRef`. Usa `section:"selection"` para sus filtros. Recoge su `revision`. Las referencias familiares no sirven para visitar el enlace.
+2. Con `propose_profile`, prepara los campos solicitados. Sustituye los identificadores de ejemplo por los que devolvió el servidor. `update` mantiene los campos omitidos. Para actualizar el contenido sin cambiar opciones usa `refresh` sin `settings`.
+
+```json
+{
+  "requestId": "perfil-regalos-001",
+  "operation": "update",
+  "profileRef": "REFERENCIA_DEL_PERFIL",
+  "revision": "REVISION_DEL_PERFIL",
+  "settings": {
+    "collection": "all",
+    "system": "sw",
+    "kind": "physical",
+    "allWishes": true,
+    "offers": false
+  }
+}
+```
+
+3. Entrega `review_url` a la persona. Espera su decisión y consulta `proposal_status`. Si el contenido cambia, se necesita una nueva comprobación. Si la conexión se interrumpe, usa el mismo `requestId` con los mismos datos. Una solicitud distinta requiere otro identificador.
+4. Tras la aprobación, vuelve a consultar `profiles`. La página pública admite QR y la operación `linkup`. La clave de LinkUp solo se introduce en OneLeft. Si el estado indica incertidumbre, comprueba el resultado en LinkUp antes de reintentar.
+
+## Elegir portadas
+
+> Busca carátulas de mis juegos de Switch sin portada. Solo quiero que propongas las que correspondan a la misma edición. Deja intactas mis fotos.
+
+1. Comprueba `canSearchIGDB` y `canPropose` en `capabilities`. Si falta un permiso, dirige al titular a `ownerPages.access`. La búsqueda de carátulas se autoriza por conexión.
+2. Llama a `cover_status` con `{"system":"sw","limit":10}`. Elige un `gameId` y consulta `cover_search` con el sistema correcto. `strict:true` excluye coincidencias con diferencias o sin evidencia suficiente. La región no certifica el idioma de la imagen.
+3. Envía hasta doce propuestas juntas con `propose_covers`. Usa una referencia temporal de `cover_search`, una foto por `copyId` o `upload:true`. Este último abre el selector para el titular en OneLeft. Una URL externa o una foto pegada en el chat no son referencias válidas.
+
+```json
+{
+  "requestId": "portadas-001",
+  "items": [
+    {"gameId": 10001, "candidate": "CANDIDATA_TEMPORAL"},
+    {"gameId": 10002, "upload": true}
+  ]
+}
+```
+
+4. El titular comprueba las imágenes y puede omitir fichas. La sustitución requiere `replace:true`. Para deshacer una operación reciente usa su referencia de historial con `propose_library_edit`, `operation:"undo"` y `historyId`. La persona revisa de nuevo.
+
+## Continuar una importación
+
+Desde Steam o la vista previa de restauración, el titular asigna un archivo a una conexión. `batch_status` enumera las referencias disponibles. Con `fileRef` devuelve el resumen de restauración o los resultados paginados de Steam. Usa `propose_import` para proponer la acción y `proposal_status` para saber cuántas filas se aplicaron. Si queda un `remainingRef`, continúa con esa referencia. Para fotos, usa `batch_status` con `batch` y comprueba las posiciones pendientes antes de volver a proponer una copia.
+
 ## Si algo falla
 
-- Con siete herramientas tienes acceso de lectura. Para enviar propuestas, autoriza la escritura en OneLeft y actualiza la lista en el cliente. Un cliente que no admita escritura seguirá pudiendo consultar la colección.
+- Con 16 herramientas tienes acceso de lectura. Para enviar propuestas, autoriza la escritura en OneLeft y actualiza la lista en el cliente. Un cliente que no admita escritura seguirá pudiendo consultar la colección.
 - Si cambia una edición antes de aprobarla, vuelve a comprobar `check_copy` y revisa la última versión de la ficha. Para fotos, sigue el [ejemplo por estantería](API.md#revisar-varias-fotos).
 - Si expira el acceso, renueva la conexión. Al revocarla desaparece también su permiso adicional. Los hallazgos guardados quedan en tu biblioteca.
 - Si un proveedor bloquea el navegador o pide iniciar sesión, conserva la oferta como pendiente de comprobar. OneLeft no inicia sesiones en tiendas ni realiza compras.

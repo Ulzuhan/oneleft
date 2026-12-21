@@ -294,42 +294,7 @@ func (s *Server) changeGifts(w http.ResponseWriter, r *http.Request, u user) err
 	ctx := r.Context()
 	var out m
 	e := s.transaction(ctx, func(tx *sql.Tx) error {
-		h, e := readShelf(ctx, tx, u.owner)
-		if e != nil {
-			return e
-		}
-		var version int
-		if e = tx.QueryRow("SELECT version FROM owners WHERE owner=?", u.owner).Scan(&version); e != nil {
-			return e
-		}
-		if version != in.Version || h.Revision != in.Revision {
-			return conflict
-		}
-		switch in.Action {
-		case "wish", "removeWish":
-			if e = h.editWish(ctx, tx, u.owner, &in); e != nil {
-				return e
-			}
-		case "removeList":
-			n := len(h.Lists)
-			h.Lists = slices.DeleteFunc(h.Lists, func(l shortlist) bool { return l.ID == in.ID })
-			if n == len(h.Lists) {
-				return errNotFound
-			}
-		default:
-			if e = h.editOffer(tx, u.owner, &in); e != nil {
-				return e
-			}
-		}
-		if e = h.save(tx, u.owner); e != nil {
-			return e
-		}
-		n, e := h.narrow(ctx, tx, u.owner)
-		if e != nil {
-			return e
-		}
-		out = m{"revision": h.Revision, "id": in.ID, "withdrawn": n}
-		return nil
+		return commitGift(ctx, tx, u.owner, in, &out)
 	})
 	if e != nil {
 		return e
@@ -456,5 +421,44 @@ func withdrawLegacy(tx *sql.Tx, owner string, g *library.Game) error {
 			return e
 		}
 	}
+	return nil
+}
+
+func commitGift(ctx context.Context, tx *sql.Tx, owner string, in giftChange, out *m) error {
+	h, e := readShelf(ctx, tx, owner)
+	if e != nil {
+		return e
+	}
+	var version int
+	if e = tx.QueryRow("SELECT version FROM owners WHERE owner=?", owner).Scan(&version); e != nil {
+		return e
+	}
+	if version != in.Version || h.Revision != in.Revision {
+		return conflict
+	}
+	switch in.Action {
+	case "wish", "removeWish":
+		if e = h.editWish(ctx, tx, owner, &in); e != nil {
+			return e
+		}
+	case "removeList":
+		n := len(h.Lists)
+		h.Lists = slices.DeleteFunc(h.Lists, func(l shortlist) bool { return l.ID == in.ID })
+		if n == len(h.Lists) {
+			return errNotFound
+		}
+	default:
+		if e = h.editOffer(tx, owner, &in); e != nil {
+			return e
+		}
+	}
+	if e = h.save(tx, owner); e != nil {
+		return e
+	}
+	n, e := h.narrow(ctx, tx, owner)
+	if e != nil {
+		return e
+	}
+	*out = m{"revision": h.Revision, "id": in.ID, "withdrawn": n}
 	return nil
 }

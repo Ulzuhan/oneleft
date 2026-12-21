@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -34,7 +35,7 @@ func setup(t *testing.T) *lab {
 	if _, e = db.Exec(schema); e != nil {
 		t.Fatal(e)
 	}
-	s := &Server{cfg: Config{Origin: "http://127.0.0.1:4750", BuildVersion: "1.2.3-test"}, db: db, mux: http.NewServeMux(), limited: map[string]window{}}
+	s := &Server{igdbSlots: make(chan struct{}, 6), cfg: Config{Origin: "http://127.0.0.1:4750", BuildVersion: "1.2.3-test"}, db: db, mux: http.NewServeMux(), limited: map[string]window{}}
 	s.routes(fstest.MapFS{})
 	l := &lab{s: s, cookies: map[string]string{}}
 	for _, name := range []string{"a", "b"} {
@@ -239,10 +240,23 @@ func TestRealMCPClient(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if (write && len(tools.Tools) != 11) || (!write && len(tools.Tools) != 7) {
-			t.Fatalf("scope %d", len(tools.Tools))
+		readNames := strings.Fields("platform_search check_copy library_summary library_search library_get console_challenge gift_ideas capabilities profiles exclusive_catalog cover_status cover_search gift_details inventory_details library_stats batch_status")
+		writeNames := strings.Fields("propose_gifts save_findings propose_change proposal_status propose_profile propose_covers propose_gift_edit propose_library_edit propose_import")
+		expected := slices.Clone(readNames)
+		if write {
+			expected = append(expected, writeNames...)
 		}
-		for name, params := range map[string]m{"gift_ideas": {}, "library_summary": {}, "library_search": {"query": "Odyssey"}, "library_get": {"id": 10001}, "console_challenge": {"system": "sw"}, "platform_search": {"query": "NS2"}, "check_copy": {"gameId": 10001, "kind": "physical", "system": "sw"}} {
+		for _, tool := range tools.Tools {
+			pos := slices.Index(expected, tool.Name)
+			if pos < 0 || tool.Annotations == nil || tool.Annotations.ReadOnlyHint != slices.Contains(readNames, tool.Name) {
+				t.Fatalf("unexpected tool or permissions %s", tool.Name)
+			}
+			expected = slices.Delete(expected, pos, pos+1)
+		}
+		if len(expected) != 0 {
+			t.Fatalf("missing %v", expected)
+		}
+		for name, params := range map[string]m{"capabilities": {}, "profiles": {}, "exclusive_catalog": {"system": "sw"}, "cover_status": {}, "inventory_details": {"gameId": 10001}, "library_stats": {}, "gift_details": {}, "batch_status": {}, "gift_ideas": {}, "library_summary": {}, "library_search": {"query": "Odyssey"}, "library_get": {"id": 10001}, "console_challenge": {"system": "sw"}, "platform_search": {"query": "NS2"}, "check_copy": {"gameId": 10001, "kind": "physical", "system": "sw"}} {
 			out, err := session.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: params})
 			if err != nil {
 				t.Fatal(err)
@@ -265,6 +279,10 @@ func TestRealMCPClient(t *testing.T) {
 				args m
 				key  string
 			}{
+				{"propose_profile", m{"requestId": "sdk-board", "operation": "create", "settings": m{"audience": "public", "label": "My games", "collection": "all", "directory": false, "system": "sw", "kind": "physical"}}, "review_url"},
+				{"propose_covers", m{"requestId": "sdk-covers", "items": []m{{"gameId": 10001, "upload": true}}}, "review_url"},
+				{"propose_library_edit", m{"requestId": "sdk-edit", "operation": "edit", "games": []m{{"gameId": 10001, "favorite": true}}}, "review_url"},
+				{"propose_gift_edit", m{"requestId": "sdk-new-wish", "operation": "wish", "wish": m{"title": "Dream game", "priority": true}}, "review_url"},
 				{"save_findings", m{"requestId": "sdk-draft", "findings": []m{f}}, "pendingReview"},
 				{"propose_gifts", m{"requestId": "sdk-gifts", "wishIds": []string{wishID}}, "private_selection"},
 			} {

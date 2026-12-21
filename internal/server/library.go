@@ -166,6 +166,7 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 		}
 		prev := rec.Lists
 		single := reversibleCorrection(&rec.Library, input)
+		changedCovers := coverChanges(&rec.Library, input)
 		if input.Remember {
 			if input.Lists != nil || input.Pins != nil || input.Focus != nil || input.Bio != nil || input.Visible != nil || input.Alias != nil || input.Wish != nil || len(photos) > 0 {
 				return invalid
@@ -175,6 +176,11 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 			}
 		} else if e = rec.Apply(input); e != nil {
 			return e
+		}
+		if len(changedCovers) > 0 {
+			if _, e = rememberCovers(ctx, tx, u.owner, &rec, changedCovers); e != nil {
+				return e
+			}
 		}
 		if single != 0 {
 			if _, e := rememberChanges(ctx, tx, u.owner, "copy", &rec, map[int][]string{single: nil}); e != nil {
@@ -315,25 +321,30 @@ func (s *Server) moveCopy(w http.ResponseWriter, r *http.Request, u user) error 
 	ctx := r.Context()
 	var id int
 	e := s.transaction(ctx, func(tx *sql.Tx) error {
-		rec, e := load(ctx, tx, u.owner)
-		if e != nil {
-			return e
-		}
-		if rec.Version != in.Version {
-			return conflict
-		}
-		id, e = rec.Reassign(in.From, in.CopyID, in.To, in.Title)
-		if e != nil {
-			return e
-		}
-		if _, e = rememberChanges(ctx, tx, u.owner, "move", &rec, map[int][]string{in.From: nil, id: nil}); e != nil {
-			return e
-		}
-		return rec.persist(tx, u.owner)
+		return moveGame(ctx, tx, u.owner, in.Version, in.From, in.CopyID, in.To, in.Title, &id)
 	})
 	if e != nil {
 		return e
 	}
 	respond(w, 200, m{"id": id})
 	return nil
+}
+
+func moveGame(ctx context.Context, tx *sql.Tx, owner string, version, from int, copyID string, to int, title string, result *int) error {
+	rec, e := load(ctx, tx, owner)
+	if e != nil {
+		return e
+	}
+	if rec.Version != version {
+		return conflict
+	}
+	id, e := rec.Reassign(from, copyID, to, title)
+	if e != nil {
+		return e
+	}
+	if _, e = rememberChanges(ctx, tx, owner, "move", &rec, map[int][]string{from: nil, id: nil}); e != nil {
+		return e
+	}
+	*result = id
+	return rec.persist(tx, owner)
 }

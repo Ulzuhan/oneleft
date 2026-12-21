@@ -9,6 +9,7 @@ import (
 // Source IDs connect a player-owned record to a release without replacing its
 // local ID. Lists, pins, Steam links and outstanding proposals keep that ID.
 type Reference struct {
+	Update   string `json:"update,omitempty"`
 	ID       int    `json:"id"`
 	Native   string `json:"native"`
 	Format   string `json:"format"`
@@ -79,12 +80,19 @@ func (l *Library) PreviousGoals() {
 // a milestone, for example on a read-only upgrade. Run before Catalog adds new
 // releases. Never reconstruct a previous achievement for a smaller sample.
 func (l *Library) PreserveSwitchGoals() {
+	l.preserveSelection(10073, "2026.12-3", map[string]int{"sw-all": 22, "sw-disc": 21})
+}
+
+func (l *Library) PreserveV2Goals() {
+	l.preserveSelection(10114, "2026.12-4", map[string]int{"sw-all": 63, "sw-disc": 60, "sw2-all": 10, "sw2-disc": 8})
+}
+
+func (l *Library) preserveSelection(lastID int, release string, targets map[string]int) {
 	prior := *l
 	prior.Games = slices.DeleteFunc(slices.Clone(l.Games), func(g Game) bool {
 		ref, ok := g.Reference()
-		return ok && ref.ID > 10073
+		return ok && ref.ID > lastID
 	})
-	targets := map[string]int{"sw-all": 22, "sw-disc": 21}
 	for _, b := range prior.Goals() {
 		if !b.Earned() || targets[b.Key] != b.Max {
 			continue
@@ -93,7 +101,7 @@ func (l *Library) PreserveSwitchGoals() {
 			l.Milestones = map[string]Milestone{}
 		}
 		if _, seen := l.Milestones[b.Key]; !seen {
-			l.Milestones[b.Key] = Milestone{Previous: true, Selection: "2026.12-3", Target: b.Max}
+			l.Milestones[b.Key] = Milestone{Previous: true, Selection: release, Target: b.Max}
 		}
 	}
 }

@@ -79,14 +79,25 @@ func rememberChanges(ctx context.Context, tx *sql.Tx, owner, kind string, rec *r
 	for _, row := range delta.Rows {
 		decisions += len(row.Proposals)
 	}
-	if _, e = tx.Exec("INSERT INTO shelf_history(id, owner, kind, payload, stamp, expires, titles, decisions) VALUES(?,?,?,?,?,?,?,?)", id, owner, kind, data, now(), now()+7*86400, len(delta.Rows), decisions); e != nil {
+	target := "shelf_history"
+	if among(kind, "covers", "metadata") {
+		target = "assistant_history"
+	}
+	// Use an ordering shared by both tables even when several changes
+	// complete in the same second. Never interpolate client-provided names.
+	if _, e = tx.Exec(`INSERT INTO `+target+`(rowid,id,owner,kind,payload,stamp,expires,titles,decisions)
+    VALUES(max(coalesce((SELECT max(rowid) FROM shelf_history),0),coalesce((SELECT max(rowid) FROM assistant_history),0))+1,?,?,?,?,?,?,?,?)`, id, owner, kind, data, now(), now()+7*86400, len(delta.Rows), decisions); e != nil {
 		return "", e
 	}
-	_, e = tx.Exec("DELETE FROM shelf_history WHERE owner=? AND rowid NOT IN (SELECT rowid FROM shelf_history WHERE owner=? ORDER BY rowid DESC LIMIT 20)", owner, owner)
-	return id, e
+	for _, table := range []string{"shelf_history", "assistant_history"} {
+		if _, e = tx.Exec("DELETE FROM "+table+" WHERE owner=? AND id IN (SELECT id FROM review_history WHERE owner=? ORDER BY stamp DESC,seq DESC LIMIT -1 OFFSET 20)", owner, owner); e != nil {
+			return "", e
+		}
+	}
+	return id, nil
 }
 func readHistory(ctx context.Context, db shareReader, owner string) ([]m, error) {
-	rows, e := db.QueryContext(ctx, "SELECT id,kind,stamp,titles,decisions FROM shelf_history WHERE owner=? AND expires>? ORDER BY rowid DESC LIMIT 20", owner, now())
+	rows, e := db.QueryContext(ctx, "SELECT id,kind,stamp,titles,decisions FROM review_history WHERE owner=? AND expires>? ORDER BY stamp DESC,seq DESC LIMIT 20", owner, now())
 	if e != nil {
 		return nil, e
 	}
@@ -103,9 +114,15 @@ func readHistory(ctx context.Context, db shareReader, owner string) ([]m, error)
 	}
 	return out, rows.Err()
 }
+func classicHistory(items []m) []m {
+	return slices.DeleteFunc(items, func(v m) bool { return v["kind"] == "covers" || v["kind"] == "metadata" })
+}
 func (s *Server) history(w http.ResponseWriter, r *http.Request, u user) error {
 	out, e := readHistory(r.Context(), s.db, u.owner)
 	if e == nil {
+		if r.URL.Query().Get("review") != "4" {
+			out = classicHistory(out)
+		}
 		respond(w, 200, m{"history": out})
 	}
 	return e
@@ -122,98 +139,7 @@ func (s *Server) undo(w http.ResponseWriter, r *http.Request, u user) error {
 	names := []string{}
 	skipped := []string{}
 	e := s.transaction(ctx, func(tx *sql.Tx) error {
-		var kind string
-		var data []byte
-		id := r.PathValue("id")
-		if e := tx.QueryRow("SELECT kind,payload FROM shelf_history WHERE id=? AND owner=? AND expires>?", id, u.owner, now()).Scan(&kind, &data); e != nil {
-			return e
-		}
-		var delta undoEntry
-		if json.Unmarshal(data, &delta) != nil {
-			return invalid
-		}
-		rec, e := load(ctx, tx, u.owner)
-		if e != nil {
-			return e
-		}
-		if rec.Version != in.Version {
-			return conflict
-		}
-		list := map[string]*[]int{"pins": &rec.Pins, "wish": &rec.Wish}
-		for i := range rec.Lists {
-			l := &rec.Lists[i]
-			list["list/"+l.ID] = &l.Games
-		}
-		restore := []undoRow{}
-		for _, row := range delta.Rows {
-			current := rec.Find(row.ID)
-			ok := (current != nil || kind == "merge" && row.Before != nil) && undoSignature(&rec.Library, current) == row.After
-			for key := range row.Member {
-				if list[key] == nil {
-					ok = false
-				}
-			}
-			name := "—"
-			if row.Before != nil {
-				name = row.Before.Name
-			}
-			if current != nil {
-				name = current.Name
-			}
-			if !ok {
-				skipped = append(skipped, name)
-			} else {
-				names = append(names, name)
-				restore = append(restore, row)
-			}
-		}
-		// A moved copy must be restored on both sides or neither.
-		if (kind == "move" || kind == "merge") && len(skipped) > 0 {
-			return conflict
-		}
-		if in.Preview {
-			return nil
-		}
-		if len(restore) == 0 {
-			return conflict
-		}
-		for _, row := range restore {
-			if row.Before == nil {
-				rec.Games = slices.DeleteFunc(rec.Games, func(g library.Game) bool { return g.ID == row.ID })
-			} else {
-				if original := rec.Find(row.ID); original == nil {
-					rec.Games = append(rec.Games, *row.Before)
-				} else {
-					*original = *row.Before
-				}
-			}
-			for _, pid := range row.Proposals {
-				if _, e = tx.Exec("UPDATE proposals SET status='undone' WHERE id=? AND owner=? AND status='approved'", pid, u.owner); e != nil {
-					return e
-				}
-			}
-		}
-		for key, ids := range list {
-			old := map[int]bool{}
-			for _, row := range restore {
-				old[row.ID] = true
-			}
-			*ids = slices.DeleteFunc(*ids, func(id int) bool { return old[id] })
-			slices.SortStableFunc(restore, func(a, b undoRow) int { return a.Member[key] - b.Member[key] })
-			for _, row := range restore {
-				if pos, found := row.Member[key]; found {
-					*ids = slices.Insert(*ids, min(pos, len(*ids)), row.ID)
-				}
-			}
-		}
-		if e = updatePhotos(tx, u.owner, &rec.Library, nil); e != nil {
-			return e
-		}
-		if e = rec.persist(tx, u.owner); e != nil {
-			return e
-		}
-		_, e = tx.Exec("DELETE FROM shelf_history WHERE owner=? AND id=?", u.owner, id)
-		return e
+		return undoHistory(ctx, tx, u.owner, r.PathValue("id"), in.Version, in.Preview, &names, &skipped)
 	})
 	if e == nil {
 		respond(w, 200, m{"affected": names, "skipped": skipped})
@@ -337,4 +263,108 @@ func reversibleCorrection(l *library.Library, in library.Change) int {
 		return 0
 	}
 	return g.ID
+}
+
+func undoHistory(ctx context.Context, tx *sql.Tx, owner, id string, version int, preview bool, affected, omitted *[]string) error {
+	var kind string
+	var data []byte
+
+	if e := tx.QueryRow("SELECT kind,payload FROM review_history WHERE id=? AND owner=? AND expires>?", id, owner, now()).Scan(&kind, &data); e != nil {
+		return e
+	}
+	var delta undoEntry
+	if json.Unmarshal(data, &delta) != nil {
+		return invalid
+	}
+	rec, e := load(ctx, tx, owner)
+	if e != nil {
+		return e
+	}
+	if rec.Version != version {
+		return conflict
+	}
+	list := map[string]*[]int{"pins": &rec.Pins, "wish": &rec.Wish}
+	for i := range rec.Lists {
+		l := &rec.Lists[i]
+		list["list/"+l.ID] = &l.Games
+	}
+	restore := []undoRow{}
+	for _, row := range delta.Rows {
+		current := rec.Find(row.ID)
+		ok := (current != nil || kind == "merge" && row.Before != nil) && undoSignature(&rec.Library, current) == row.After
+		for key := range row.Member {
+			if list[key] == nil {
+				ok = false
+			}
+		}
+		name := "—"
+		if row.Before != nil {
+			name = row.Before.Name
+		}
+		if current != nil {
+			name = current.Name
+		}
+		if !ok {
+			*omitted = append(*omitted, name)
+		} else {
+			*affected = append(*affected, name)
+			restore = append(restore, row)
+		}
+	}
+	// A moved copy must be restored on both sides or neither.
+	if (kind == "move" || kind == "merge") && len(*omitted) > 0 {
+		return conflict
+	}
+	if preview {
+		return nil
+	}
+	if len(restore) == 0 {
+		return conflict
+	}
+	for _, row := range restore {
+		if row.Before == nil {
+			rec.Games = slices.DeleteFunc(rec.Games, func(g library.Game) bool { return g.ID == row.ID })
+		} else {
+			if original := rec.Find(row.ID); original == nil {
+				rec.Games = append(rec.Games, *row.Before)
+			} else {
+				*original = *row.Before
+			}
+		}
+		for _, pid := range row.Proposals {
+			if _, e = tx.Exec("UPDATE proposals SET status='undone' WHERE id=? AND owner=? AND status='approved'", pid, owner); e != nil {
+				return e
+			}
+		}
+	}
+	for key, ids := range list {
+		old := map[int]bool{}
+		for _, row := range restore {
+			old[row.ID] = true
+		}
+		*ids = slices.DeleteFunc(*ids, func(id int) bool { return old[id] })
+		slices.SortStableFunc(restore, func(a, b undoRow) int { return a.Member[key] - b.Member[key] })
+		for _, row := range restore {
+			if pos, found := row.Member[key]; found {
+				*ids = slices.Insert(*ids, min(pos, len(*ids)), row.ID)
+			}
+		}
+	}
+	if kind == "covers" {
+		if _, e = tx.Exec("INSERT OR IGNORE INTO photos(owner,id,jpeg) SELECT ?,photo,jpeg FROM cover_history WHERE history=?", owner, id); e != nil {
+			return e
+		}
+	}
+	if e = updatePhotos(tx, owner, &rec.Library, nil); e != nil {
+		return e
+	}
+	if e = rec.persist(tx, owner); e != nil {
+		return e
+	}
+	target := "shelf_history"
+	if among(kind, "covers", "metadata") {
+		target = "assistant_history"
+	}
+	_, e = tx.Exec("DELETE FROM "+target+" WHERE owner=? AND id=?", owner, id)
+	return e
 }

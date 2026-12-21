@@ -1,6 +1,10 @@
+import { assistWords } from './assistWords.ts'
+import { editionWords } from './editionWords.ts'
 import { giftWords } from './giftWords.ts'
 export const translations: Record<string, [string, string, string, string]> = {
   ...giftWords,
+  ...assistWords,
+  ...editionWords,
   archiveAdditions: [
     'Nuevos en tu colección',
     'New to your collection',
@@ -2515,10 +2519,10 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Prüfe Ziel und Rechte. Den Zugriff kannst du unter Verbindungen und API widerrufen.',
   ],
   readPrivacy: [
-    'Las herramientas excluyen notas privadas, fotos y precios. Solo tú puedes confirmar cambios en la web.',
-    'Tools exclude private notes, photos and prices. Only you can confirm changes on the website.',
-    'Les outils excluent les notes privées, photos et prix. Toi seul peux confirmer les changements sur le site.',
-    'Private Notizen, Fotos und Preise sind ausgeschlossen. Nur du kannst Änderungen auf der Website bestätigen.',
+    'Las notas y los importes requieren permiso adicional. Las fotos privadas y las reservas quedan fuera. Solo tú puedes aprobar propuestas.',
+    'Notes and amounts need extra permission. Private photos and reservations stay hidden. Only you can approve proposals.',
+    'Les notes et les montants nécessitent une autorisation supplémentaire. Les photos privées et les réservations restent masquées. Seul le titulaire peut approuver les propositions.',
+    'Für Notizen und Beträge ist eine eigene Erlaubnis nötig. Private Fotos und Reservierungen bleiben verborgen. Nur du kannst Vorschläge bestätigen.',
   ],
   callback: ['Volverás a', 'Return address', 'Adresse de retour', 'Rücksprungadresse'],
   authorize: ['Autorizar', 'Authorise', 'Autoriser', 'Erlauben'],

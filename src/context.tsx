@@ -181,7 +181,9 @@ export function Modal({
             <X />
           </button>
         </div>
-        <div className="dialog-content">{children}</div>
+        <div className="dialog-content" tabIndex={0} role="region" aria-labelledby="dialog-title">
+          {children}
+        </div>
         {footer && <div className="dialog-foot">{footer}</div>}
         {feedback && (
           <div className="toast" role="status">

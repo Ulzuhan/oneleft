@@ -3,6 +3,7 @@ package server
 import (
 	"archive/tar"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
@@ -431,49 +432,7 @@ func (s *Server) archiveApply(w http.ResponseWriter, r *http.Request, u user) er
 	ctx := r.Context()
 	id := r.PathValue("id")
 	e := s.transaction(ctx, func(tx *sql.Tx) error {
-		var b []byte
-		var version, pending int
-		if e := tx.QueryRow("SELECT version,collection,(SELECT count(*) FROM restore_files WHERE plan=? AND jpeg IS NULL) FROM restore_plans WHERE owner=? AND id=? AND expires>?", id, u.owner, id, now()).Scan(&version, &b, &pending); e != nil {
-			return e
-		}
-		if pending > 0 || version != in.Version {
-			return conflict
-		}
-		rec, e := load(ctx, tx, u.owner)
-		if e != nil {
-			return e
-		}
-		if rec.Version != version {
-			return conflict
-		}
-		rec.Library = library.Library{}
-		if json.Unmarshal(b, &rec.Library) != nil {
-			return invalid
-		}
-		if e = validArchive(&rec.Library); e != nil {
-			return e
-		}
-		var incoming int64
-		if e = tx.QueryRow("SELECT coalesce(sum(length(jpeg)),0) FROM restore_files WHERE plan=?", id).Scan(&incoming); e != nil {
-			return e
-		}
-		if e = fitUpload(tx, incoming+int64(len(b)), uploadHighWater); e != nil {
-			return e
-		}
-		if _, e = tx.Exec("INSERT OR IGNORE INTO photos(owner,id,jpeg) SELECT ?,id,jpeg FROM restore_files WHERE plan=?", u.owner, id); e != nil {
-			return e
-		}
-		if e = updatePhotos(tx, u.owner, &rec.Library, nil); e != nil {
-			return e
-		}
-		if e = applyGifts(ctx, tx, u.owner, id); e != nil {
-			return e
-		}
-		if e = rec.persist(tx, u.owner); e != nil {
-			return e
-		}
-		_, e = tx.Exec("DELETE FROM restore_plans WHERE owner=? AND id=?", u.owner, id)
-		return e
+		return applyArchive(ctx, tx, u.owner, id, in.Version)
 	})
 	if errors.Is(e, sql.ErrNoRows) {
 		return errNotFound
@@ -488,5 +447,51 @@ func (s *Server) discardArchive(w http.ResponseWriter, r *http.Request, u user) 
 	if e == nil {
 		w.WriteHeader(204)
 	}
+	return e
+}
+
+func applyArchive(ctx context.Context, tx *sql.Tx, owner, id string, expected int) error {
+	var b []byte
+	var version, pending int
+	if e := tx.QueryRow("SELECT version,collection,(SELECT count(*) FROM restore_files WHERE plan=? AND jpeg IS NULL) FROM restore_plans WHERE owner=? AND id=? AND expires>?", id, owner, id, now()).Scan(&version, &b, &pending); e != nil {
+		return e
+	}
+	if pending > 0 || version != expected {
+		return conflict
+	}
+	rec, e := load(ctx, tx, owner)
+	if e != nil {
+		return e
+	}
+	if rec.Version != version {
+		return conflict
+	}
+	rec.Library = library.Library{}
+	if json.Unmarshal(b, &rec.Library) != nil {
+		return invalid
+	}
+	if e = validArchive(&rec.Library); e != nil {
+		return e
+	}
+	var incoming int64
+	if e = tx.QueryRow("SELECT coalesce(sum(length(jpeg)),0) FROM restore_files WHERE plan=?", id).Scan(&incoming); e != nil {
+		return e
+	}
+	if e = fitUpload(tx, incoming+int64(len(b)), uploadHighWater); e != nil {
+		return e
+	}
+	if _, e = tx.Exec("INSERT OR IGNORE INTO photos(owner,id,jpeg) SELECT ?,id,jpeg FROM restore_files WHERE plan=?", owner, id); e != nil {
+		return e
+	}
+	if e = updatePhotos(tx, owner, &rec.Library, nil); e != nil {
+		return e
+	}
+	if e = applyGifts(ctx, tx, owner, id); e != nil {
+		return e
+	}
+	if e = rec.persist(tx, owner); e != nil {
+		return e
+	}
+	_, e = tx.Exec("DELETE FROM restore_plans WHERE owner=? AND id=?", owner, id)
 	return e
 }

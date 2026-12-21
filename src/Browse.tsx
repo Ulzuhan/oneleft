@@ -696,6 +696,7 @@ function LastTitle({ sys, physical, game }: { sys: System; physical: boolean; ga
     </article>
   )
 }
+import { CatalogReview } from './CatalogReview'
 export function Console() {
   const { acc, t, navigate, route, num, open, mutate } = useApp()
   const [query, setQ] = useState('')
@@ -780,6 +781,7 @@ export function Console() {
         </div>
         <Hardware sys={sys} />
       </section>
+      <CatalogReview key={sys} sys={sys} />
       <div className="navline switch-filters">
         <Choice
           label={t('collection')}

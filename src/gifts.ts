@@ -46,6 +46,9 @@ export type Offer = OfferInput & {
   batch?: string
 }
 export type GiftPlan = {
+  system?: System | ''
+  kind?: 'physical' | 'digital' | ''
+  unlisted?: boolean
   id?: string
   audience: 'public' | 'family'
   label: string
@@ -61,6 +64,7 @@ export type GiftPlan = {
   codes?: boolean
 }
 export type Board = GiftPlan & {
+  base?: string
   id: string
   version: number
   revision: number

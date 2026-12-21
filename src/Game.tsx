@@ -165,6 +165,15 @@ function Detail({ g }: { g: Game }) {
                 <a href={ref.source} target="_blank" rel="noreferrer">
                   {t('checkedOn', ref.reviewed)} ↗
                 </a>
+                {'update' in ref && typeof ref.update === 'string' && (
+                  <>
+                    {' '}
+                    ·{' '}
+                    <a href={ref.update} target="_blank" rel="noreferrer">
+                      {t('axFreeUpdate')} ↗
+                    </a>
+                  </>
+                )}
               </p>
               {only(g) && <p>{t('setsOwnership')}</p>}
             </details>

@@ -145,4 +145,52 @@ CREATE TABLE IF NOT EXISTS gift_receipts (
 CREATE TABLE IF NOT EXISTS restore_gifts (
     plan TEXT PRIMARY KEY REFERENCES restore_plans(id) ON DELETE CASCADE, shelf BLOB NOT NULL
 );
+-- 2.1 is additive. Existing tokens keep their original scopes and no extras.
+CREATE TABLE IF NOT EXISTS assistant_access (
+    connection TEXT PRIMARY KEY REFERENCES connections(id) ON DELETE CASCADE,
+    notes INTEGER NOT NULL, money INTEGER NOT NULL, listings INTEGER NOT NULL,
+    copies INTEGER NOT NULL, igdb INTEGER NOT NULL
+);
+-- Pending input is removed on decision or expiry. Keep only a retry receipt.
+CREATE TABLE IF NOT EXISTS assistant_tasks (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    connection TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+    key TEXT NOT NULL, fingerprint TEXT NOT NULL, kind TEXT NOT NULL,
+    payload BLOB, expires INTEGER NOT NULL, status TEXT NOT NULL,
+    result BLOB, UNIQUE(connection, key)
+);
+CREATE INDEX IF NOT EXISTS assistant_pending ON assistant_tasks(owner,status,expires);
+CREATE TABLE IF NOT EXISTS assistant_images (
+    id TEXT PRIMARY KEY, connection TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+    game INTEGER NOT NULL, details BLOB NOT NULL, expires INTEGER NOT NULL,
+    jpeg BLOB, task TEXT REFERENCES assistant_tasks(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS assistant_pictures ON assistant_images(connection,expires);
+-- v2.0 clients require known translation keys. Keep new operations
+-- separate so reopening the database with the previous release stays safe.
+CREATE TABLE IF NOT EXISTS assistant_activity (
+    owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE, label TEXT NOT NULL,
+    event TEXT NOT NULL, stamp INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS assistant_activity_owner ON assistant_activity(owner,stamp);
+CREATE TABLE IF NOT EXISTS assistant_history (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    kind TEXT NOT NULL, payload BLOB NOT NULL, stamp INTEGER NOT NULL, expires INTEGER NOT NULL,
+    titles INTEGER NOT NULL DEFAULT 0, decisions INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS assistant_history_owner ON assistant_history(owner,stamp);
+CREATE VIEW IF NOT EXISTS review_history AS
+    SELECT rowid AS seq, id, owner, kind, payload, stamp, expires, titles, decisions FROM shelf_history
+    UNION ALL
+    SELECT rowid, id, owner, kind, payload, stamp, expires, titles, decisions FROM assistant_history;
+CREATE TABLE IF NOT EXISTS cover_history (
+    history TEXT NOT NULL REFERENCES assistant_history(id) ON DELETE CASCADE,
+    photo TEXT NOT NULL, jpeg BLOB NOT NULL, PRIMARY KEY(history,photo)
+);
+CREATE TABLE IF NOT EXISTS assistant_files (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    connection TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL, source TEXT NOT NULL, expires INTEGER NOT NULL,
+    UNIQUE(connection,kind,source)
+);
 PRAGMA user_version = 2;

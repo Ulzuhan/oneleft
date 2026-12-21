@@ -332,6 +332,9 @@ func (s *Server) proposal(ctx context.Context, c grant, p proposalStatus) (m, er
 	var state string
 	err := s.db.QueryRowContext(ctx, `SELECT CASE WHEN status='pending' AND p.version!=o.version THEN 'stale' ELSE status END
  FROM proposals p JOIN owners o USING(owner) WHERE p.owner=? AND connection=? AND id=? AND expires>?`, c.owner, c.id, p.ID, now()).Scan(&state)
+	if err == sql.ErrNoRows {
+		return s.taskStatus(ctx, c, p.ID)
+	}
 	if err != nil {
 		return nil, err
 	}

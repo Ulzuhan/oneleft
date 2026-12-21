@@ -38,6 +38,18 @@ En el enlace familiar, pulsa **Me encargo**. Se reserva ese deseo durante un má
 
 El navegador guarda una clave local para gestionar la reserva. Conserva el enlace de gestión en privado si vas a cambiar de dispositivo o borrar los datos del navegador. Cualquiera que reciba esa clave puede gestionar la reserva. El propietario no ve reservas en su panel, su perfil público ni en el asistente. Podría consultar la disponibilidad como visitante anónimo si tiene el enlace familiar. Para conservar la sorpresa tenlo en cuenta.
 
+## Carátulas con IGDB
+
+En la ficha del juego, entra en **Editar datos del juego → Elegir portada**. Puedes subir tu imagen, reutilizar la foto de tu copia o, cuando esté habilitado, consultar [IGDB](https://www.igdb.com/). La búsqueda envía el título al proveedor. Plataforma, región, edición y año ayudan a distinguir versiones. Una coincidencia de región no garantiza el idioma de la caja. Revisa la imagen antes de guardarla.
+
+En **Dots**, abre los permisos de la conexión y activa la búsqueda en IGDB solo si quieres que la use ese asistente. Pide «Busca carátulas para diez juegos de Switch que aún no tengan una. Marca las coincidencias dudosas para que las revise». Abre el enlace de revisión, carga las imágenes que quieras comprobar y conserva las anteriores donde tengas dudas. La conexión recibe las referencias, nunca los archivos privados. Las imágenes guardadas se quedan en tu biblioteca y un cambio reciente se puede deshacer desde el historial.
+
+## Preparar un perfil desde el asistente
+
+Pide «Muéstrame mis perfiles publicados. Prepara una actualización del perfil de regalos con mis juegos físicos de Switch y conserva su dirección». En el enlace de revisión comprueba los títulos añadidos y retirados, los filtros, las ofertas y el público. Solo el titular puede confirmar la publicación. Si los datos han cambiado, vuelve a revisar la selección. La retirada de un perfil familiar no afecta a los demás.
+
+En **Dots** también puedes autorizar por separado notas, importes, datos de copias, anuncios y búsquedas en IGDB. Cada opción afecta solo a esa conexión. Al cambiar los permisos se cancelan sus propuestas avanzadas pendientes. Las claves, las reservas de los invitados y las direcciones familiares permanecen fuera de las respuestas.
+
 ## Añadir una estantería con Dots
 
 1. Abre **Dots** y comprueba que la conexión admite propuestas. Puedes copiar las instrucciones para Dots desde la web. Las opciones de acceso están en **Conexiones y API**.

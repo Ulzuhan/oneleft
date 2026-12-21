@@ -22,7 +22,7 @@ export function HistoryPanel({
   useEffect(() => {
     if (dots) return
     let live = true
-    api<{ history: HistoryItem[] }>('/api/v1/history')
+    api<{ history: HistoryItem[] }>('/api/v1/history?review=4')
       .then((res) => {
         if (live) setInfo(res.history)
       })
@@ -33,7 +33,14 @@ export function HistoryPanel({
       live = false
     }
   }, [acc.version, dots])
-  const list = (rows || info).filter((row) => !dots || row.kind === 'batch' || row.kind === 'revision')
+  const list = (rows || info).filter(
+    (row) =>
+      !dots ||
+      row.kind === 'batch' ||
+      row.kind === 'revision' ||
+      row.kind === 'covers' ||
+      row.kind === 'metadata',
+  )
   if (!list.length) return error ? <p className="notice">{t('connectionIssue')}</p> : null
   async function review(id: string, confirm = false) {
     if (busy || (confirm && (!preview || preview.id !== id))) return

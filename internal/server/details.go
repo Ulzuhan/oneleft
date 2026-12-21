@@ -44,8 +44,11 @@ func (rec *record) restoreDetails(raw []byte) error {
 			}
 		}
 	}
-	if saved.Selection == "" {
+	switch saved.Selection {
+	case "":
 		rec.PreserveSwitchGoals()
+	case "2026.12-4":
+		rec.PreserveV2Goals()
 	}
 	return nil
 }
