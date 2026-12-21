@@ -2098,6 +2098,13 @@ svg.oneleft,
   place-items: center;
   flex: none;
 }
+.service.oneleft {
+  background: color-mix(in srgb, var(--brand) 15%, transparent);
+}
+.service svg.oneleft {
+  width: 21px;
+  height: 21px;
+}
 .service.trippanel {
   color: #172136;
   background: #ffd135;

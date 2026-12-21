@@ -261,6 +261,20 @@ try {
       assert.match(await shortcut.innerText(), /61/)
       assert.match(await shortcut.getAttribute('href'), /show=@player/)
       await fits('owner')
+      if (await p.locator('.grid-launch').isVisible()) {
+        await p.locator('.grid-launch').click()
+      } else {
+        await p.locator('.avatar-menu > button').click()
+        await p.locator('.mini-apps').click()
+      }
+      const currentApp = p.locator('.apps-list [aria-current=true]')
+      await currentApp.waitFor()
+      assert.equal(await currentApp.locator('b').innerText(), 'OneLeft')
+      assert.equal(await currentApp.getAttribute('href'), '/?page=library&lang=' + lang)
+      assert.equal(await p.locator('.apps-list .entry').count(), 9)
+      await p.waitForFunction(() => document.querySelector('.apps-list svg.oneleft').getBBox().width > 0)
+      await fits('app menu')
+      await p.keyboard.press('Escape')
       await p.goto(origin + '/?page=gifts&lang=' + lang + '&theme=' + theme)
       await p.locator('.gx-cover-link img').evaluate((i) => i.decode())
       await fits('wishlist')

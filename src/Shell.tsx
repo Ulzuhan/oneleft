@@ -307,12 +307,19 @@ export function Apps() {
           <a
             key={s.slug}
             className="entry"
-            href={s.url + (s.app_path || '')}
-            target="_blank"
+            href={
+              s.slug === 'oneleft'
+                ? '/?page=library&lang=' + lang
+                : s.url + (s.app_path || '/') + '?lang=' + lang
+            }
+            aria-current={s.slug === 'oneleft' ? 'true' : undefined}
+            target={s.slug === 'oneleft' ? undefined : '_blank'}
             rel="noopener noreferrer"
           >
             <span className={'service ' + s.slug}>
-              {s.slug === 'trippanel' ? (
+              {s.slug === 'oneleft' ? (
+                <OneLeftMark />
+              ) : s.slug === 'trippanel' ? (
                 'tp'
               ) : (
                 <svg width="19" height="19">

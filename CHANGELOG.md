@@ -1,5 +1,9 @@
 # Changes in OneLeft
 
+## 2.1.3 · 2026-12-21
+
+- Add OneLeft to the app switcher in all four languages.
+
 ## 2.1.2 · 2026-12-21
 
 - Link wishes and offers to the same game cover. Only verified IGDB artwork is eligible for public wishes. Show unpublished wishes and offer a shortcut to review each profile.
