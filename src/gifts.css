@@ -1042,3 +1042,25 @@
   white-space: normal;
   text-align: left;
 }
+.gx-cover-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  flex: none;
+  align-self: start;
+}
+.gx-cover-link:hover {
+  outline: 2px solid var(--accent);
+}
+.gx-not-published > div {
+  flex: 1 1 24rem;
+}
+.gx-board .actions {
+  flex-wrap: wrap;
+}
+.gx-board .gx-include-public {
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+}

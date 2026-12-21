@@ -76,6 +76,7 @@ export type Board = GiftPlan & {
   artworkTitles?: number
 }
 export type GiftData = {
+  gameIds?: Record<string, number>
   version: number
   shelf: {
     revision: number

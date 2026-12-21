@@ -53,6 +53,11 @@ func (s *Server) giftDetails(ctx context.Context, c grant, q giftQuery) (m, erro
 			if e != nil {
 				return e
 			}
+			idx := indexGiftGames(&rec)
+			art, e := artworkFor(tx, c.owner, "public")
+			if e != nil {
+				return e
+			}
 			for _, w := range h.withLegacy(&rec, c.owner) {
 				if !fits(w.ID, w.Title) {
 					continue
@@ -66,7 +71,10 @@ func (s *Server) giftDetails(ctx context.Context, c grant, q giftQuery) (m, erro
 				if !rights.Copies {
 					w.Barcode = ""
 				}
-				entries = append(entries, w)
+				entries = append(entries, struct {
+					wish
+					wishArtwork
+				}{w, idx.status(w, art)})
 			}
 		case "shortlists":
 			for _, list := range h.Lists {

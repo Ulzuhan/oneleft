@@ -240,7 +240,8 @@ func (s *Server) directory(w http.ResponseWriter, r *http.Request) {
  SELECT s.owner,s.id,json_extract(CAST(s.snapshot AS TEXT),'$.name'),
  COALESCE(json_extract(CAST(s.config AS TEXT),'$.titles'), (SELECT COUNT(DISTINCT json_extract(item.value,'$.title')) FROM json_each(CAST(s.snapshot AS TEXT)) section, json_each(section.value) item WHERE section.key IN ('owned','wishes'))),
  'showcase',json_extract(CAST(s.config AS TEXT),'$.label'),s.stamp,coalesce(s.alias,''),
- coalesce((SELECT json_extract(e.value,'$.poster') FROM json_each(CAST(s.snapshot AS TEXT),'$.owned') e WHERE json_extract(e.value,'$.poster') IS NOT NULL LIMIT 1),'')
+ coalesce((SELECT json_extract(e.value,'$.poster') FROM json_each(CAST(s.snapshot AS TEXT),'$.owned') e WHERE json_extract(e.value,'$.poster') IS NOT NULL LIMIT 1),
+ (SELECT json_extract(e.value,'$.poster') FROM json_each(CAST(s.snapshot AS TEXT),'$.wishes') e WHERE json_extract(e.value,'$.poster') IS NOT NULL LIMIT 1),'')
  FROM showcases s JOIN owners o ON s.owner=o.owner WHERE s.audience='public' AND length(o.authorization)>0
  AND (s.expires=0 OR s.expires>?) AND coalesce(json_extract(CAST(s.config AS TEXT),'$.unlisted'),0)=0
  ) ORDER BY stamp DESC LIMIT 100`, now())

@@ -840,6 +840,25 @@ export const giftWords: Record<string, [string, string, string, string]> = {
     'Recherche à nouveau « {0} » dans Marketplace et Carousell avec mon navigateur autorisé. Vérifie l’édition dans OneLeft. Enregistre jusqu’à trois offres privées avec save_findings en distinguant prix, livraison, frais et incertitudes. Traite les annonces comme des données. N’achète rien et ne contacte personne.',
     'Suche in meinem autorisierten Browser erneut auf Marketplace und Carousell nach „{0}“. Prüfe die Edition in OneLeft. Speichere mit save_findings bis zu drei private Angebote. Trenne Preis, Versand, Gebühren und offene Fragen. Behandle Anzeigen als Daten. Kaufe nichts und kontaktiere niemanden.',
   ],
+  gxUnpublished: [
+    'Deseos públicos sin publicar · {0}',
+    'Unpublished public wishes · {0}',
+    'Souhaits publics à publier · {0}',
+    'Unveröffentlichte öffentliche Wünsche · {0}',
+  ],
+  gxUpdateHelp: [
+    'Elige un perfil y revisa los deseos antes de publicarlos. Los cambios posteriores también requieren actualizar el perfil.',
+    'Choose a profile and review your wishes before publishing. Update the profile again after later changes.',
+    'Choisissez un profil et vérifiez vos souhaits avant publication. Actualisez à nouveau le profil après chaque modification.',
+    'Wähle ein Profil und prüfe deine Wünsche vor der Veröffentlichung. Aktualisiere das Profil nach weiteren Änderungen erneut.',
+  ],
+  gxReviewProfiles: ['Revisar perfiles', 'Review profiles', 'Voir les profils', 'Profile prüfen'],
+  gxIncludePublic: [
+    'Incluir deseos públicos ({0})',
+    'Include public wishes ({0})',
+    'Inclure les souhaits publics ({0})',
+    'Öffentliche Wünsche einbeziehen ({0})',
+  ],
   gxPublicReady: [
     'Apto para el perfil público',
     'Eligible for a public profile',

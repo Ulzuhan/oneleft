@@ -62,6 +62,8 @@ func (s *Server) VerifyPublicArt(ctx context.Context, alias string, apply bool) 
 	var view showcase
 	var art artwork
 	var pending map[visibleEdition]string
+	var shelfVersion int
+	linked := map[int]string{}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
 		var data []byte
 		if e := tx.QueryRow(`SELECT revision,snapshot FROM showcases WHERE id=? AND owner=? AND alias=? AND audience='public' AND (expires=0 OR expires>?) AND coalesce(json_extract(CAST(config AS TEXT),'$.unlisted'),0)=0`, id, owner, alias[1:], now()).Scan(&revision, &data); e != nil {
@@ -77,7 +79,37 @@ func (s *Server) VerifyPublicArt(ctx context.Context, alias string, apply bool) 
 		version = rec.Version
 		pending = missingArtwork(&rec, view)
 		art, e = artworkFor(tx, owner, "public")
-		return e
+		if e != nil || len(view.Wishes) == 0 {
+			return e
+		}
+		// For wishes use only existing verified catalogue art. Never send a
+		// wish to an external provider or widen the published selection.
+		h, e := readShelf(ctx, tx, owner)
+		if e != nil {
+			return e
+		}
+		shelfVersion = h.Revision
+		idx := indexGiftGames(&rec)
+		live := map[string]wish{}
+		for _, w := range h.Wishes {
+			if !w.Complete && w.Audience == "public" {
+				live[w.ID] = w
+			}
+		}
+		for i, row := range view.Wishes {
+			w, ok := live[row.ID]
+			if !ok || row.Poster != "" || row.Title != w.Title || row.Sys != w.Sys {
+				continue
+			}
+			if g := idx.match(w.edition); g != nil {
+				if token := art.forGame(g); token != "" {
+					linked[i] = token
+					report.Eligible++
+					report.Matched++
+				}
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return report, err
@@ -164,6 +196,19 @@ func (s *Server) VerifyPublicArt(ctx context.Context, alias string, apply bool) 
 		}
 		if current != version {
 			return conflict
+		}
+		if len(linked) > 0 {
+			h, e := readShelf(ctx, tx, owner)
+			if e != nil {
+				return e
+			}
+			if h.Revision != shelfVersion {
+				return conflict
+			}
+			for i, token := range linked {
+				view.Wishes[i].Poster = token
+				updated++
+			}
 		}
 		if e := storeArt(tx, owner, found); e != nil {
 			return e

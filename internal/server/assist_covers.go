@@ -204,6 +204,52 @@ func (a *task) candidate(p coverPick) (option, error) {
 }
 func imageRef(id string, game int) string { return hash("image/" + id + "/" + strconv.Itoa(game)) }
 
+// Retrieve only server-issued IGDB candidates outside the database transaction.
+// The effect transaction checks access, receipt, candidate and target again.
+func (s *Server) directCoverImages(ctx context.Context, c grant, q coverBatch) (map[string][]byte, error) {
+	if len(q.Items) == 0 || len(q.Items) > 12 {
+		return nil, invalid
+	}
+	if !slices.ContainsFunc(q.Items, func(p coverPick) bool { return p.Candidate != "" }) || slices.ContainsFunc(q.Items, func(p coverPick) bool { return p.Upload }) {
+		return nil, nil
+	}
+	ids := map[string]bool{}
+	err := s.transaction(ctx, func(tx *sql.Tx) error {
+		rights, e := access(ctx, tx, c)
+		if e != nil || !rights.Direct {
+			return e
+		}
+		var exists bool
+		if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM assistant_tasks WHERE connection=? AND key=?)", c.id, q.Key).Scan(&exists); e != nil || exists {
+			return e
+		}
+		a := task{tx: tx, server: s, client: c, rights: rights}
+		for _, pick := range q.Items {
+			if pick.Candidate == "" {
+				continue
+			}
+			candidate, e := a.candidate(pick)
+			if e != nil {
+				return e
+			}
+			ids[candidate.Cover.Image] = true
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	imgs := map[string][]byte{}
+	for id := range ids {
+		v, e := s.fetchArt(ctx, c.owner, id)
+		if e != nil {
+			return nil, e
+		}
+		imgs[id] = v.jpeg
+	}
+	return imgs, nil
+}
+
 func (a *task) covers() error {
 	var q coverBatch
 	if json.Unmarshal(a.data, &q) != nil || len(q.Items) == 0 || len(q.Items) > 12 {
@@ -277,10 +323,12 @@ func (a *task) covers() error {
 				candidate.Cover.Image = ""
 				row["source"], row["candidate"] = "igdb", candidate.Cover
 			}
-			var image []byte
-			e := a.tx.QueryRow(`SELECT jpeg FROM assistant_images WHERE connection=? AND task=? AND game=? AND id=? AND expires>?`, a.client.id, a.id, g.ID, imageRef(a.id, g.ID), now()).Scan(&image)
-			if e != nil && e != sql.ErrNoRows {
-				return e
+			image := a.images[providerID]
+			if image == nil {
+				e := a.tx.QueryRow(`SELECT jpeg FROM assistant_images WHERE connection=? AND task=? AND game=? AND id=? AND expires>?`, a.client.id, a.id, g.ID, imageRef(a.id, g.ID), now()).Scan(&image)
+				if e != nil && e != sql.ErrNoRows {
+					return e
+				}
 			}
 			if len(image) > 0 {
 				id := photoID(image)

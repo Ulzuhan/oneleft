@@ -244,13 +244,11 @@ func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
 	var id string
 	state := "pending"
 	err := s.transaction(ctx, func(tx *sql.Tx) error {
-		var count int
-		if e := tx.QueryRow("SELECT count(*) FROM connections WHERE id=? AND owner=? AND scope=? AND digest=? AND expires>?", c.id, c.owner, writeScope, c.digest, now()).Scan(&count); e != nil {
-			return e
-		}
-		if count != 1 {
+		rights, err := access(ctx, tx, c)
+		if err != nil {
 			return errForbidden
 		}
+		var count int
 		if key != "" {
 			var saved string
 			e := tx.QueryRow(`SELECT p.id,r.fingerprint,
@@ -306,6 +304,26 @@ func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
 		if e = tx.QueryRow("SELECT count(*) FROM proposals WHERE owner=? AND expires>? AND status='pending'", c.owner, now()).Scan(&count); e != nil {
 			return e
 		}
+		if rights.Direct && key != "" && !a.Unsure && !a.AllowDuplicate {
+			// Validation above used a disposable library. Commit against the same
+			// version and keep the receipt and mutation in this transaction.
+			current, err := load(ctx, tx, c.owner)
+			if err != nil {
+				return err
+			}
+			id = randID()
+			if err = commitAction(ctx, tx, c.owner, id, &current, a); err != nil {
+				return err
+			}
+			state = "approved"
+			if _, err = tx.Exec("INSERT INTO proposals VALUES(?,?,?,?,X'',?,?,'approved')", id, c.owner, c.id, rec.Version, now()+86400, now()); err != nil {
+				return err
+			}
+			if err = remember(); err != nil {
+				return err
+			}
+			return logEvent(tx, c.owner, c.label, "direct_change")
+		}
 		if count >= 30 {
 			return errLimit
 		}
@@ -326,7 +344,11 @@ func (s *Server) propose(ctx context.Context, c grant, a action) (m, error) {
 	if err != nil {
 		return nil, err
 	}
-	return m{"id": id, "status": state, "requires_user_confirmation": state == "pending", "review_url": s.cfg.Origin + "/?page=dots"}, nil
+	out := m{"id": id, "status": state, "requires_user_confirmation": state == "pending"}
+	if state == "pending" {
+		out["review_url"] = s.cfg.Origin + "/?page=dots"
+	}
+	return out, nil
 }
 func (s *Server) proposal(ctx context.Context, c grant, p proposalStatus) (m, error) {
 	var state string
@@ -341,7 +363,7 @@ func (s *Server) proposal(ctx context.Context, c grant, p proposalStatus) (m, er
 	return m{"status": state}, nil
 }
 
-// Only an authenticated browser with its own CSRF proof can commit a proposal.
+// Only an authenticated owner can decide a previously queued proposal.
 func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 	var in struct {
 		Approve          *bool  `json:"approve"`
@@ -383,38 +405,7 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request, u user) error {
 			if act.AllowDuplicate != in.ConfirmDuplicate {
 				return conflict
 			}
-			before := len(rec.Games)
-			if e = reviewAction(ctx, tx, u.owner, &rec.Library, act, true); e != nil {
-				return e
-			}
-			if e = updatePhotos(tx, u.owner, &rec.Library, nil); e != nil {
-				return e
-			}
-			if act.Op == "add_copy" || act.Op == "edit_copy" {
-				target := act.GameID
-				if target == 0 && len(rec.Games) > before {
-					target = rec.Games[len(rec.Games)-1].ID
-				}
-				if target == 0 && act.Source != "" {
-					if g := rec.FindSource(act.Source); g != nil {
-						target = g.ID
-					}
-				}
-				kind := "batch"
-				if act.Op == "edit_copy" {
-					kind = "revision"
-				}
-				if target == 0 {
-					return conflict
-				}
-				if _, e = rememberChanges(ctx, tx, u.owner, kind, &rec, map[int][]string{target: {r.PathValue("id")}}); e != nil {
-					return e
-				}
-			}
-			if e = rec.persist(tx, u.owner); e != nil {
-				return e
-			}
-			if e = advanceQueue(tx, u.owner, r.PathValue("id"), &rec, act, before); e != nil {
+			if e = commitAction(ctx, tx, u.owner, r.PathValue("id"), &rec, act); e != nil {
 				return e
 			}
 			state = "approved"
@@ -445,5 +436,46 @@ func (s *Server) decision(w http.ResponseWriter, r *http.Request, u user) error 
 		return err
 	}
 	respond(w, 200, m{"status": state})
+	return nil
+}
+
+// Shared by the owner decision and explicitly delegated writes.
+func commitAction(ctx context.Context, tx *sql.Tx, owner, id string, rec *record, act action) error {
+	var e error
+	before := len(rec.Games)
+	if e = reviewAction(ctx, tx, owner, &rec.Library, act, true); e != nil {
+		return e
+	}
+	if e = updatePhotos(tx, owner, &rec.Library, nil); e != nil {
+		return e
+	}
+	if act.Op == "add_copy" || act.Op == "edit_copy" {
+		target := act.GameID
+		if target == 0 && len(rec.Games) > before {
+			target = rec.Games[len(rec.Games)-1].ID
+		}
+		if target == 0 && act.Source != "" {
+			if g := rec.FindSource(act.Source); g != nil {
+				target = g.ID
+			}
+		}
+		kind := "batch"
+		if act.Op == "edit_copy" {
+			kind = "revision"
+		}
+		if target == 0 {
+			return conflict
+		}
+		if _, e = rememberChanges(ctx, tx, owner, kind, rec, map[int][]string{target: {id}}); e != nil {
+			return e
+		}
+	}
+	if e = rec.persist(tx, owner); e != nil {
+		return e
+	}
+	if e = advanceQueue(tx, owner, id, rec, act, before); e != nil {
+		return e
+	}
+
 	return nil
 }

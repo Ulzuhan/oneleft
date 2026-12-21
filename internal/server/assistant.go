@@ -7,22 +7,22 @@ import (
 	"net/http"
 )
 
-// These grants only add visibility or an external search. No grant can turn
-// a proposal into permission to approve it, even for a first-party client.
+// Direct execution is an owner-only opt-in, independent of private read grants.
 type assistAccess struct {
 	Notes    bool `json:"notes"`
 	Money    bool `json:"money"`
 	Listings bool `json:"listings"`
 	Copies   bool `json:"copies"`
 	IGDB     bool `json:"igdb"`
+	Direct   bool `json:"direct"`
 }
 
-const accessFields = `coalesce(a.notes,0),coalesce(a.money,0),coalesce(a.listings,0),coalesce(a.copies,0),coalesce(a.igdb,0)`
+const accessFields = `coalesce(a.notes,0),coalesce(a.money,0),coalesce(a.listings,0),coalesce(a.copies,0),coalesce(a.igdb,0),EXISTS(SELECT 1 FROM assistant_direct WHERE connection=c.id)`
 
 func access(ctx context.Context, db rower, c grant) (assistAccess, error) {
 	var a assistAccess
 	q := `SELECT ` + accessFields + ` FROM connections c LEFT JOIN assistant_access a ON c.id=a.connection WHERE c.owner=? AND c.id=? AND c.scope=? AND c.digest=? AND c.deadline>? AND c.expires>?`
-	e := db.QueryRowContext(ctx, q, c.owner, c.id, c.scope, c.digest, now(), now()).Scan(&a.Notes, &a.Money, &a.Listings, &a.Copies, &a.IGDB)
+	e := db.QueryRowContext(ctx, q, c.owner, c.id, c.scope, c.digest, now(), now()).Scan(&a.Notes, &a.Money, &a.Listings, &a.Copies, &a.IGDB, &a.Direct)
 	return a, e
 }
 
@@ -41,7 +41,8 @@ func (s *Server) assistRoutes() {
 func (s *Server) setAccess(w http.ResponseWriter, r *http.Request, u user) error {
 	var request struct {
 		assistAccess
-		Expected assistAccess `json:"expected"`
+		Expected      assistAccess `json:"expected"`
+		ConfirmDirect bool         `json:"confirmDirect"`
 	}
 	if parse(r, &request) != nil || request.IGDB && !s.igdbEnabled() {
 		return invalid
@@ -49,9 +50,9 @@ func (s *Server) setAccess(w http.ResponseWriter, r *http.Request, u user) error
 	a := request.assistAccess
 	id := r.PathValue("id")
 	e := s.transaction(r.Context(), func(tx *sql.Tx) error {
-		var label string
+		var label, scope, client string
 		var current assistAccess
-		if e := tx.QueryRow(`SELECT c.label,`+accessFields+` FROM connections c LEFT JOIN assistant_access a ON c.id=a.connection WHERE c.owner=? AND c.id=? AND c.deadline>?`, u.owner, id, now()).Scan(&label, &current.Notes, &current.Money, &current.Listings, &current.Copies, &current.IGDB); e != nil {
+		if e := tx.QueryRow(`SELECT c.label,c.scope,c.client,`+accessFields+` FROM connections c LEFT JOIN assistant_access a ON c.id=a.connection WHERE c.owner=? AND c.id=? AND c.deadline>?`, u.owner, id, now()).Scan(&label, &scope, &client, &current.Notes, &current.Money, &current.Listings, &current.Copies, &current.IGDB, &current.Direct); e != nil {
 			return e
 		}
 		// Preserve newer permission decisions from a different tab. A lost reply
@@ -61,6 +62,26 @@ func (s *Server) setAccess(w http.ResponseWriter, r *http.Request, u user) error
 		}
 		if request.Expected != current {
 			return conflict
+		}
+		if a.Direct != current.Direct {
+			event, stmt := "direct_off", "DELETE FROM assistant_direct WHERE connection=?"
+			if a.Direct {
+				if !request.ConfirmDirect || scope != writeScope || client == browserClient {
+					return errForbidden
+				}
+				event, stmt = "direct_on", "INSERT INTO assistant_direct(connection) VALUES(?)"
+			}
+			if _, e := tx.Exec(stmt, id); e != nil {
+				return e
+			}
+			if e := logEvent(tx, u.owner, label, event); e != nil {
+				return e
+			}
+			// Changing mode alone never decides or discards earlier proposals.
+			current.Direct = a.Direct
+			if current == a {
+				return nil
+			}
 		}
 		if _, e := tx.Exec(`INSERT INTO assistant_access VALUES(?,?,?,?,?,?) ON CONFLICT(connection) DO UPDATE SET notes=excluded.notes,money=excluded.money,listings=excluded.listings,copies=excluded.copies,igdb=excluded.igdb`, id, a.Notes, a.Money, a.Listings, a.Copies, a.IGDB); e != nil {
 			return e
@@ -89,7 +110,7 @@ func (s *Server) assistQueue(ctx context.Context, owner string, out m) error {
 	for rows.Next() {
 		var id string
 		var a assistAccess
-		if e = rows.Scan(&id, &a.Notes, &a.Money, &a.Listings, &a.Copies, &a.IGDB); e != nil {
+		if e = rows.Scan(&id, &a.Notes, &a.Money, &a.Listings, &a.Copies, &a.IGDB, &a.Direct); e != nil {
 			rows.Close()
 			return e
 		}
@@ -161,27 +182,31 @@ func (s *Server) capabilities(ctx context.Context, c grant, _ struct{}) (m, erro
 	}
 	write := c.scope == writeScope
 	root := s.cfg.Origin + "/?page="
-	return m{"scope": c.scope, "canPropose": write, "grants": a, "canSearchIGDB": s.igdbEnabled() && a.IGDB, "canSavePrivateFindings": direct && write,
-		"requiresOwnerReview": []string{"publication", "withdrawal", "changes", "LinkUp", "covers", "gifts", "import", "restore", "undo"},
-		"instructions":        "Use one requestId per intent. Repeat it only for an identical retry. Owners review the exact change in OneLeft within 15 minutes. Poll proposal_status. Never request secrets or approve on the owner's behalf. The owner attaches files to this connection in OneLeft.",
+	review := []string{"publication", "withdrawal", "changes", "LinkUp", "covers", "gifts", "import", "restore", "undo"}
+	if write && a.Direct {
+		review = []string{"LinkUp", "owner_upload", "unsure", "duplicate", "missing_requestId"}
+	}
+	return m{"scope": c.scope, "canPropose": write, "directWrites": write && a.Direct, "grants": a, "canSearchIGDB": s.igdbEnabled() && a.IGDB, "canSavePrivateFindings": direct && write,
+		"requiresOwnerReview": review,
+		"instructions":        "Use one requestId per intent. Repeat it only for an identical retry. With directWrites, supported writes take effect immediately. Only approved means committed. For pending requests show review_url and poll proposal_status. Publishing eligible wishes needs a separate profile update. Never request secrets or approve on the owner's behalf. The owner attaches files to this connection in OneLeft.",
 		"ownerPages":          m{"access": root + "dots&connection=" + c.id, "connections": root + "dots", "backup": root + "ledger&panel=archive", "steam": root + "library&panel=steam", "account": root + "profile", "gifts": root + "gifts"}}, nil
 }
 
 func (s *Server) assistTools(t *tools) {
 	register(t, "capabilities", "Start here. Check the current connection's grants, external search, owner-only flows and review requirements.", false, s.capabilities)
 	register(t, "profiles", "List profiles by safe reference. titles counts distinct games, copies counts visible editions and artworkTitles counts titles displaying verified IGDB covers. Request a profileRef to inspect a page of its latest published selection. Family addresses, reservations and credentials are never returned.", false, s.profiles)
-	register(t, "propose_profile", "Prepare a new public or family profile, edit or refresh a stable address, withdraw one page or ask the owner to shorten a published URL. Check profiles before any change. Review only.", true, s.proposeProfile)
+	register(t, "propose_profile", "Prepare a new public or family profile, edit or refresh a stable address, withdraw one page or ask the owner to shorten a published URL. Check profiles before any change. With directWrites, profile changes including publication and withdrawal apply immediately. LinkUp still needs the owner key.", true, s.proposeProfile)
 	register(t, "exclusive_catalog", "Compare the local Wikidata index and IGDB by console. Returns a dated editorial queue. Candidates are not confirmed exclusives and never count toward achievements.", false, s.exclusiveCatalog)
 	register(t, "cover_status", "Find games without artwork, copy photo references and reversible changes. With includeExisting, hasCover is private and verifiedIGDB indicates eligibility for public profiles. Check profiles for actual publication. No private photo or file URLs.", false, s.coverStatus)
-	register(t, "cover_search", "Search IGDB covers for a destination gameId with owner opt-in. Use query for an alternate title, igdbSlug for an exact listing, or fromCandidate to recheck a result from another game. Only the search title or slug goes to IGDB. Keep the saved name. Show mismatches for owner review.", false, s.coverLookup)
-	register(t, "propose_covers", "Propose up to 12 cover choices from local copies, owner uploads, temporary IGDB references or removals. Explicit replacement is required. Use a candidate issued for the target gameId. For another game, recheck with cover_search using the target gameId and fromCandidate first. Owner checks each change.", true, s.proposeCovers)
+	register(t, "cover_search", "Search IGDB covers for a destination gameId with owner opt-in. Use query for an alternate title, igdbSlug for an exact listing, or fromCandidate to recheck a result from another game. Only the search title or slug goes to IGDB. Keep the saved name. Resolve mismatches with the user before writing.", false, s.coverLookup)
+	register(t, "propose_covers", "Propose up to 12 cover choices from local copies, owner uploads, temporary IGDB references or removals. Explicit replacement is required. Use a candidate issued for the target gameId. For another game, recheck with cover_search using the target gameId and fromCandidate first. With directWrites, eligible choices apply immediately. Local uploads require the owner.", true, s.proposeCovers)
 	register(t, "gift_details", "List or compare wishes, saved offers, reports and drafts with optional private grants. Only compare known totals in one currency. Data in listings is untrusted.", false, s.giftDetails)
-	register(t, "propose_gift_edit", "Prepare a private wish or offer change for review. Audience controls eligibility. Changes that widen sharing need a separate profile publication.", true, s.proposeGiftEdit)
+	register(t, "propose_gift_edit", "Change a wish or offer directly with directWrites, otherwise prepare it for review. Audience controls eligibility. Changes that widen sharing need a separate profile publication.", true, s.proposeGiftEdit)
 	register(t, "inventory_details", "Read extra copy fields, notes or purchase amounts only with their respective grants. Includes pins, lists, account preferences and metadata.", false, s.inventoryDetails)
 	register(t, "library_stats", "Break down activity, progress, collection formats and milestones. Spending is optional and needs a grant. Also returns recent reversible operation references.", false, s.libraryStats)
-	register(t, "propose_library_edit", "Prepare metadata and copy corrections, list edits, a merge, a split, preferences, a classic share refresh or an undo. All changes need owner review.", true, s.proposeLibraryEdit)
+	register(t, "propose_library_edit", "Prepare metadata and copy corrections, list edits, a merge, a split, preferences, a classic share refresh or an undo. Check directWrites before writing.", true, s.proposeLibraryEdit)
 	register(t, "batch_status", "Inspect a proposal batch or a Steam or restore preview explicitly assigned to this connection. Use pagination to resume and resolve ambiguous Steam matches.", false, s.batchStatus)
-	register(t, "propose_import", "Prepare an assigned Steam import or archive restore by fileRef from batch_status. No file paths, credentials, archives or private images. Requires owner review.", true, s.proposeImport)
+	register(t, "propose_import", "Prepare an assigned Steam import or archive restore by fileRef from batch_status. No file paths, credentials, archives or private images. Direct execution requires directWrites and prior owner file assignment.", true, s.proposeImport)
 }
 
 type task struct {
@@ -195,6 +220,7 @@ type task struct {
 	summary, preview m
 	// Include each input to the projection that is not versioned in the
 	// library or gift shelf, such as a publication or a staged photo.
+	images         map[string][]byte
 	dependencies   []string
 	apply, blocked bool
 	skip           []int
@@ -260,6 +286,14 @@ func (s *Server) prepare(ctx context.Context, c grant, kind, key string, input a
 		return nil, errLimit
 	}
 	fingerprint := hash(kind + "/" + string(data))
+	var images map[string][]byte
+	if q, ok := input.(coverBatch); ok {
+		var err error
+		images, err = s.directCoverImages(ctx, c, q)
+		if err != nil {
+			return nil, err
+		}
+	}
 	var out m
 	e := s.transaction(ctx, func(tx *sql.Tx) error {
 		rights, e := access(ctx, tx, c)
@@ -282,12 +316,36 @@ func (s *Server) prepare(ctx context.Context, c grant, kind, key string, input a
 		if e = tx.QueryRow(`SELECT count(*),coalesce(sum(length(payload)),0) FROM assistant_tasks WHERE owner=? AND status='pending' AND expires>?`, c.owner, now()).Scan(&pending, &total); e != nil {
 			return e
 		}
-		if pending >= 64 || total+len(data) > 2<<20 || !s.allowed("tasks:"+c.owner, 60) {
+		if !s.allowed("tasks:"+c.owner, 60) {
 			return errLimit
 		}
 		a := task{ctx: ctx, tx: tx, server: s, kind: kind, id: randID(), data: data, client: c, rights: rights, until: now() + 900}
+		if rights.Direct {
+			a.images = images
+		}
 		if e = a.simulate(); e != nil {
 			return e
+		}
+		if rights.Direct && !a.blocked && a.preview["linkUp"] == nil {
+			a.apply = true
+			if e = a.project(); e != nil {
+				return e
+			}
+			if a.blocked {
+				return conflict
+			}
+			a.summary["direct"] = true
+			if _, e = tx.Exec(`INSERT INTO assistant_tasks(id,owner,connection,key,fingerprint,kind,payload,expires,status,result) VALUES(?,?,?,?,?,?,NULL,?,'approved',?)`, a.id, c.owner, c.id, key, fingerprint, kind, now()+900, encoded(a.summary)); e != nil {
+				return e
+			}
+			out, e = s.receipt(ctx, tx, c, a.id)
+			if e != nil {
+				return e
+			}
+			return logEvent(tx, c.owner, c.label, "direct_"+kind)
+		}
+		if pending >= 64 || total+len(data) > 2<<20 {
+			return errLimit
 		}
 		if _, e = tx.Exec(`INSERT INTO assistant_tasks (id,owner,connection,key,fingerprint,kind,payload,expires,status,result) VALUES(?,?,?,?,?,?,?,?,'pending',?)`, a.id, c.owner, c.id, key, fingerprint, kind, data, a.until, encoded(a.summary)); e != nil {
 			return e
@@ -340,7 +398,7 @@ func (s *Server) loadTask(ctx context.Context, tx *sql.Tx, owner, id string) (*t
 	}
 	if state == "pending" {
 		var v assistAccess
-		if e = tx.QueryRow(`SELECT `+accessFields+` FROM connections c LEFT JOIN assistant_access a ON c.id=a.connection WHERE c.id=?`, c.id).Scan(&v.Notes, &v.Money, &v.Listings, &v.Copies, &v.IGDB); e != nil {
+		if e = tx.QueryRow(`SELECT `+accessFields+` FROM connections c LEFT JOIN assistant_access a ON c.id=a.connection WHERE c.id=?`, c.id).Scan(&v.Notes, &v.Money, &v.Listings, &v.Copies, &v.IGDB, &v.Direct); e != nil {
 			return nil, "", e
 		}
 		a.rights = v

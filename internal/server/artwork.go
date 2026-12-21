@@ -137,7 +137,7 @@ func artworkTotals(view showcase) (int, int) {
 		add(g.Title, g.Poster != "")
 	}
 	for _, w := range view.Wishes {
-		add(w.Title, false)
+		add(w.Title, w.Poster != "")
 	}
 	return len(titles), len(covers)
 }

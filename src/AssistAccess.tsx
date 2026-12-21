@@ -43,13 +43,16 @@ export function ExtraGrants({
   }, [client.id])
   const keys = ['copies', 'notes', 'money', 'listings', 'igdb'] as const
   const count = keys.filter((k) => initial[k]).length
-  const dirty = keys.some((k) => initial[k] !== grants[k])
+  const permissionsChanged = keys.some((k) => initial[k] !== grants[k])
+  const dirty = permissionsChanged || !!grants.direct !== !!initial.direct
+  const enabling = grants.direct && !initial.direct
   async function save() {
     wait(true)
     try {
       await api('/api/v1/connections/' + encodeURIComponent(client.id) + '/access', {
         ...grants,
         expected: initial,
+        confirmDirect: !!enabling,
       })
       refresh()
       toast(t('saved'))
@@ -67,7 +70,7 @@ export function ExtraGrants({
       <summary>
         <ShieldCheck />
         {t('axAccess')}
-        <small>{count} / 5</small>
+        <small>{initial.direct ? t('axDirectOn') : count + ' / 5'}</small>
         <ChevronDown />
       </summary>
       <p>{t('axAccessHelp')}</p>
@@ -85,10 +88,29 @@ export function ExtraGrants({
           </span>
         </label>
       ))}
-      {dirty && pending > 0 && <p className="notice">{t('axGrantPending')}</p>}
+      {client.scope.includes('library.write') && !client.local && (
+        <label className="ax-grant ax-direct">
+          <input
+            type="checkbox"
+            checked={!!grants.direct}
+            disabled={busy}
+            onChange={(e) => set({ ...grants, direct: e.target.checked })}
+          />
+          <span>
+            <b>{t('axDirect')}</b>
+            <small>{t('axDirectHelp', client.name)}</small>
+          </span>
+        </label>
+      )}
+      {enabling && (
+        <p className="notice" role="status">
+          {t('axDirectRisk')}
+        </p>
+      )}
+      {permissionsChanged && pending > 0 && <p className="notice">{t('axGrantPending')}</p>}
       <div className="actions">
         <button className="btn primary slim" disabled={!dirty || busy} onClick={save}>
-          {t('save')}
+          {t(enabling ? 'axDirectEnable' : 'save')}
         </button>
         {dirty && (
           <button className="quiet" disabled={busy} onClick={() => set(initial)}>

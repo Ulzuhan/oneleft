@@ -278,7 +278,7 @@ func (s *Server) gifts(w http.ResponseWriter, r *http.Request, u user) error {
 			reports[k] = t
 		}
 		h.Wishes = h.withLegacy(&rec, u.owner)
-		out = m{"version": rec.Version, "shelf": h, "boards": boards, "reports": reports}
+		out = m{"version": rec.Version, "shelf": h, "gameIds": indexGiftGames(&rec).links(h), "boards": boards, "reports": reports}
 		return rows.Err()
 	})
 	if e != nil {

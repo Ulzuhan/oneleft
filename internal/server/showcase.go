@@ -223,12 +223,19 @@ func (h *giftShelf) project(rec *record, p showcasePlan, art ...artwork) (showca
 			}
 		}
 	}
+	var links giftGames
+	if p.Audience == "public" && len(art) > 0 && len(art[0]) > 0 && (p.AllWishes || len(ids) > 0) {
+		links = indexGiftGames(rec)
+	}
 	for _, w := range h.Wishes {
 		if (!p.AllWishes && !ids[w.ID]) || !includes(w.Audience, p.Audience) || w.Complete {
 			continue
 		}
 		delete(ids, w.ID)
 		v := giftIdea(w, p.Codes)
+		if g := links.match(w.edition); g != nil {
+			v.Poster = art[0].forGame(g)
+		}
 		for _, f := range offers[w.ID] {
 			if matchesWish(&w, &f) {
 				v.Offers = append(v.Offers, listedOffer(f))

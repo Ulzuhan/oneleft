@@ -352,6 +352,7 @@ export function GiftSharing({ data, refresh, initial, done }: SharingProps) {
       {t(error)}
     </p>
   )
+  const publicWishes = data.shelf.wishes.filter((w) => w.audience === 'public' && !w.complete)
   if (plan && preview)
     return (
       <section className="gx-stack">
@@ -760,6 +761,14 @@ export function GiftSharing({ data, refresh, initial, done }: SharingProps) {
               <Link2 />
               {t('share')}
             </button>
+            {b.audience === 'public' && publicWishes.length > b.items.length && (
+              <button
+                className="btn slim primary gx-include-public"
+                onClick={() => begin({ ...asPlan(b), allWishes: true, wishes: [] })}
+              >
+                {t('gxIncludePublic', num(publicWishes.length))}
+              </button>
+            )}
             <button className="btn slim" onClick={() => begin(asPlan(b))}>
               {b.version !== data.version || b.revision !== data.shelf.revision ? (
                 <RefreshCw />
