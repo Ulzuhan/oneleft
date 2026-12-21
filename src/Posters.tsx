@@ -68,15 +68,7 @@ type Entry = {
   flags: string[]
   regions?: string[]
 }
-export function CoverOptions({
-  game,
-  change,
-  useFile,
-}: {
-  game: Game
-  change: (g: Game) => void
-  useFile: (f?: File) => Promise<void>
-}) {
+export function CoverOptions({ game, change }: { game: Game; change: (g: Game) => void }) {
   const { t, session } = useApp()
   const [results, show] = useState<Entry[]>()
   const [selected, pick] = useState(game.copies[0]?.id || '')
@@ -111,9 +103,7 @@ export function CoverOptions({
         })
         show(r.results)
       } else {
-        const response = await fetch(url(item.image), { signal: AbortSignal.timeout(15000) })
-        if (!response.ok) throw Error()
-        await useFile(new File([await response.blob()], 'cover.jpg', { type: 'image/jpeg' }))
+        change({ ...game, cover: url(item.image), artChosen: false })
       }
     } catch {
       warn(true)

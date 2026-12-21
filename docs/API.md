@@ -4,6 +4,12 @@ La aplicación comparte las reglas de inventario, fichas, retos y propuestas ent
 
 El cliente de KaiCorp Account y el recurso OAuth se presentan como **OneLeft**. Al iniciar una conexión MCP, `serverInfo.title` contiene `OneLeft` y `serverInfo.name` conserva el identificador técnico `game-library`. Las rutas, los ámbitos y los nombres de herramienta se mantienen.
 
+## Directorio y portadas
+
+`GET /api/v1/directory` devuelve hasta 100 publicaciones recientes visibles sin sesión. En `kind: "showcase"`, `n` cuenta títulos de la colección y los deseos, agrupando copias. `GET /api/v1/showcases` requiere sesión y devuelve las páginas públicas activas del titular, incluidas las que ha ocultado del directorio. `GET /api/v1/showcases/@alias` permite leer la publicación correspondiente.
+
+El campo opcional `poster` identifica una portada verificada por el servidor. `GET /api/v1/artwork/{token}` devuelve su JPEG mientras siga publicado o si lo previsualiza su titular. Nunca se exponen rutas de fotos privadas. Si falta la imagen, muestra las iniciales.
+
 ## Acceso
 
 | Cliente | Autorización |

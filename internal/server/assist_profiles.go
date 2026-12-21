@@ -60,7 +60,7 @@ func (s *Server) profileInfo(b boardInfo, rev string) m {
 	v := m{"profileRef": boardRef(b.ID), "audience": b.Audience, "alias": b.Alias, "label": b.Label, "published": b.Published, "expires": b.Expires,
 		"version": b.Version, "shelfRevision": b.Revision, "revision": rev, "directory": b.Audience == "public" && !b.Unlisted,
 		"collection": b.Collection, "system": b.System, "kind": b.Kind, "allWishes": b.AllWishes, "offers": b.Offers, "details": b.Details, "codes": b.Codes, "steam": b.Steam,
-		"copies": b.Owned, "wishes": len(b.Items), "listings": len(b.Links)}
+		"titles": b.Titles, "artworkTitles": b.Covers, "copies": b.Owned, "wishes": len(b.Items), "listings": len(b.Links)}
 	if b.Audience == "public" {
 		v["public"] = s.profileURLs(b.ID, "")
 	}
@@ -362,7 +362,11 @@ func (a *task) profile() error {
 		if _, e = checkPlan(a.tx, owner, p); e != nil {
 			return e
 		}
-		next, e = a.shelf.project(&a.rec, p)
+		art, err := artworkFor(a.tx, owner, p.Audience)
+		if err != nil {
+			return err
+		}
+		next, e = a.shelf.project(&a.rec, p, art)
 		if e != nil {
 			return e
 		}

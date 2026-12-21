@@ -194,3 +194,11 @@ CREATE TABLE IF NOT EXISTS assistant_files (
     UNIQUE(connection,kind,source)
 );
 PRAGMA user_version = 2;
+-- Only re-encoded provider JPEGs may enter this table. An upload or an
+-- archive restore has no means to supply a provider association.
+CREATE TABLE IF NOT EXISTS igdb_art (
+  owner TEXT NOT NULL, photo TEXT NOT NULL, image TEXT NOT NULL,
+  token TEXT NOT NULL UNIQUE, jpeg BLOB NOT NULL,
+  PRIMARY KEY(owner,photo),
+  FOREIGN KEY(owner) REFERENCES owners(owner) ON DELETE CASCADE
+);

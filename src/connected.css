@@ -1086,3 +1086,158 @@ input[readonly] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.dir-search {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 12px 0 26px;
+}
+.dir-search input {
+  width: min(490px, 100%);
+  min-width: 0;
+}
+.dir-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(335px, 100%), 1fr));
+  gap: 16px;
+}
+.dir-entry {
+  min-width: 0;
+  padding: 22px;
+  min-height: 120px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--tint), transparent 68%), var(--surface);
+  overflow-wrap: anywhere;
+}
+.dir-entry:hover {
+  border-color: var(--link);
+}
+.dir-entry .avatar {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  font-size: 21px;
+}
+.dir-entry > span:nth-child(2) {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.dir-entry strong {
+  font:
+    700 19px Space,
+    sans-serif;
+}
+.dir-entry small {
+  color: var(--dim);
+}
+.dir-entry .dir-next {
+  margin-left: auto;
+  color: var(--link);
+  flex: none;
+}
+.art-credit {
+  display: block;
+  margin-block: 6px;
+  color: var(--dim);
+}
+.art-credit a {
+  color: var(--link);
+  text-decoration: underline;
+}
+.dir-link {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .dir-link span {
+    display: none;
+  }
+  .dir-link {
+    padding: 5px;
+  }
+  .dir-entry {
+    padding: 16px;
+  }
+}
+.gx-rows .gx-row > .owned-cover.tiny,
+.public-card .owned-cover.tiny {
+  width: 70px;
+  aspect-ratio: 3/4;
+  flex: none;
+  height: auto;
+}
+.gx-row > .owned-cover.tiny img,
+.public-card .owned-cover.tiny img {
+  object-fit: contain;
+  background: var(--bg);
+}
+.dir-grid .dir-entry > .cover.tiny {
+  margin-left: auto;
+  flex: none;
+  width: 62px;
+  height: auto;
+  aspect-ratio: 3/4;
+  transform: rotate(5deg);
+  box-shadow: 0 4px 14px #0003;
+}
+.dir-grid .dir-entry .avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+.dir-grid .dir-entry strong {
+  font-size: 18px;
+}
+.dir-grid .dir-entry .dir-next {
+  display: block;
+  margin-left: auto;
+  flex: none;
+}
+.dir-search .number {
+  font-size: 14px;
+  background: var(--tint);
+  color: var(--link);
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+@media (max-width: 380px) {
+  .dir-grid .dir-entry .avatar {
+    display: none;
+  }
+  .gx-rows .gx-row > .owned-cover.tiny {
+    width: 59px;
+  }
+}
+.my-public-pages {
+  display: grid;
+  gap: 12px;
+  margin-block: 0 18px;
+}
+.my-public-pages > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--tint);
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.my-public-pages > a:hover {
+  border-color: var(--link);
+}
+.my-public-pages > a > span:first-child {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.my-public-pages small {
+  color: var(--dim);
+}
+.my-public-pages .btn {
+  white-space: normal;
+}

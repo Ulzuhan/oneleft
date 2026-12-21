@@ -31,6 +31,7 @@ type shareInput struct {
 	Reviews  bool   `json:"reviews"`
 }
 type card struct {
+	Poster    string `json:"poster,omitempty"`
 	Art       int    `json:"art"`
 	Title     string `json:"title"`
 	Review    string `json:"review,omitempty"`
@@ -83,7 +84,7 @@ func readLinks(ctx context.Context, db shareReader, owner string) ([]link, error
 
 // The only path from the private document to a public snapshot is this
 // allowlist. Never accept a prepared snapshot (or a reward claim) from a client.
-func project(l *library.Library, in shareInput) (snapshot, error) {
+func project(l *library.Library, in shareInput, art ...artwork) (snapshot, error) {
 	p := snapshot{Name: l.Alias, Kind: in.Scope, Audience: in.Audience, Cards: []card{}, Badges: []string{}}
 	var sys string
 	ids, ok := l.Titles(in.Scope)
@@ -124,6 +125,9 @@ func project(l *library.Library, in shareInput) (snapshot, error) {
 			return p, invalid
 		}
 		c := card{Art: g.Art, Title: g.Name}
+		if in.Audience == "public" && len(art) > 0 {
+			c.Poster = art[0].forGame(g)
+		}
 		if g.Verified {
 			c.Edition = g.ID
 		}
@@ -171,7 +175,11 @@ func (s *Server) share(w http.ResponseWriter, r *http.Request, u user) error {
 		if rec.Version != in.Version {
 			return conflict
 		}
-		p, e := project(&rec.Library, in)
+		art, e := artworkFor(tx, u.owner, in.Audience)
+		if e != nil {
+			return e
+		}
+		p, e := project(&rec.Library, in, art)
 		if e != nil {
 			return e
 		}
@@ -224,13 +232,15 @@ func (s *Server) readShare(w http.ResponseWriter, r *http.Request) {
 	compressed(w, r, json.RawMessage(data))
 }
 func (s *Server) directory(w http.ResponseWriter, r *http.Request) {
-	rows, e := s.db.QueryContext(r.Context(), `SELECT owner,id,name,n,scope,label FROM (
- SELECT s.owner,s.id,json_extract(CAST(s.snapshot AS TEXT),'$.name') AS name,json_array_length(CAST(s.snapshot AS TEXT),'$.cards') AS n,s.scope,s.label,s.created AS stamp
+	rows, e := s.db.QueryContext(r.Context(), `SELECT owner,id,name,n,scope,label,alias,poster FROM (
+ SELECT s.owner,s.id,json_extract(CAST(s.snapshot AS TEXT),'$.name') AS name,json_array_length(CAST(s.snapshot AS TEXT),'$.cards') AS n,s.scope,s.label,s.created AS stamp,'' AS alias,
+ coalesce(json_extract(CAST(s.snapshot AS TEXT),'$.cards[0].poster'),'') AS poster
  FROM shares s JOIN owners o ON s.owner=o.owner WHERE s.audience='public' AND length(o.authorization)>0
  UNION ALL
  SELECT s.owner,s.id,json_extract(CAST(s.snapshot AS TEXT),'$.name'),
- json_extract(CAST(s.config AS TEXT),'$.owned') + json_array_length(CAST(s.config AS TEXT),'$.items'),
- 'showcase',json_extract(CAST(s.config AS TEXT),'$.label'),s.stamp
+ COALESCE(json_extract(CAST(s.config AS TEXT),'$.titles'), (SELECT COUNT(DISTINCT json_extract(item.value,'$.title')) FROM json_each(CAST(s.snapshot AS TEXT)) section, json_each(section.value) item WHERE section.key IN ('owned','wishes'))),
+ 'showcase',json_extract(CAST(s.config AS TEXT),'$.label'),s.stamp,coalesce(s.alias,''),
+ coalesce((SELECT json_extract(e.value,'$.poster') FROM json_each(CAST(s.snapshot AS TEXT),'$.owned') e WHERE json_extract(e.value,'$.poster') IS NOT NULL LIMIT 1),'')
  FROM showcases s JOIN owners o ON s.owner=o.owner WHERE s.audience='public' AND length(o.authorization)>0
  AND (s.expires=0 OR s.expires>?) AND coalesce(json_extract(CAST(s.config AS TEXT),'$.unlisted'),0)=0
  ) ORDER BY stamp DESC LIMIT 100`, now())
@@ -245,16 +255,16 @@ func (s *Server) directory(w http.ResponseWriter, r *http.Request) {
 	}
 	list := []item{}
 	for rows.Next() {
-		var owner, id, name, scope, label string
+		var owner, id, name, scope, label, alias, poster string
 		var n int
-		if rows.Scan(&owner, &id, &name, &n, &scope, &label) != nil {
+		if rows.Scan(&owner, &id, &name, &n, &scope, &label, &alias, &poster) != nil {
 			bad(w, errTemporary)
 			return
 		}
 		if label != "" && scope != "showcase" {
 			scope = "list"
 		}
-		list = append(list, item{owner, m{"id": id, "name": name, "n": n, "kind": scope, "label": label}})
+		list = append(list, item{owner, m{"id": id, "name": name, "n": n, "kind": scope, "label": label, "alias": alias, "poster": poster}})
 	}
 	if rows.Err() != nil {
 		bad(w, errTemporary)
@@ -326,7 +336,11 @@ func refreshSnapshot(ctx context.Context, tx *sql.Tx, owner, id string, version 
 	if rec.Version != version {
 		return conflict
 	}
-	next, e := project(&rec.Library, input)
+	art, e := artworkFor(tx, owner, input.Audience)
+	if e != nil {
+		return e
+	}
+	next, e := project(&rec.Library, input, art)
 	if e != nil {
 		return e
 	}

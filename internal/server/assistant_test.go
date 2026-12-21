@@ -311,6 +311,10 @@ func TestAssistCoverPreviewAndRecovery(t *testing.T) {
 	if first == "" {
 		t.Fatal("missing IGDB image")
 	}
+	publicID := artPage(t, l, true)
+	if pageArt(t, l, publicID) == "" {
+		t.Fatal("approved IGDB artwork should be available to a published page")
+	}
 	l.send(t, "a", "GET", first, nil, 200)
 	l.send(t, "", "GET", first, nil, 401)
 	l.send(t, key, "GET", first, nil, 401)
@@ -319,6 +323,8 @@ func TestAssistCoverPreviewAndRecovery(t *testing.T) {
 	l.send(t, "a", "POST", taskURL+task+"/upload", m{"gameId": 10001, "image": dataJPEG(t, 26)}, 200)
 	undo := l.accept(t, key, task, l.send(t, "a", "GET", taskURL+task, nil, 200))["undo"]
 	l.send(t, "a", "GET", first, nil, 404)
+	l.s.Sweep(t.Context())
+	l.send(t, "", "GET", "/api/v1/artwork/"+pageArt(t, l, publicID), nil, 200)
 	l.review(t, key, "propose_library_edit", m{"operation": "undo", "historyId": undo})
 	l.send(t, "a", "GET", first, nil, 200)
 	g = shelf(t, l, "a").Games[0]

@@ -31,6 +31,10 @@ func (s *Server) coverStatus(ctx context.Context, c grant, q coverScan) (m, erro
 		return nil, e
 	}
 	items := []m{}
+	art, e := artworkFor(s.db, c.owner, "public")
+	if e != nil {
+		return nil, e
+	}
 	_, limit, e := page(0, q.Limit, 100)
 	if e != nil || q.Offset < 0 || q.Offset > 50000 {
 		return nil, invalid
@@ -51,7 +55,7 @@ func (s *Server) coverStatus(ctx context.Context, c grant, q coverScan) (m, erro
 				photos = append(photos, cp.ID)
 			}
 		}
-		items = append(items, m{"gameId": g.ID, "title": g.Name, "year": g.Year, "systems": g.Platforms, "hasCover": g.Cover != "", "artChosen": g.ArtChosen, "copyPhotos": photos})
+		items = append(items, m{"gameId": g.ID, "title": g.Name, "year": g.Year, "systems": g.Platforms, "verifiedIGDB": art.forGame(g) != "", "hasCover": g.Cover != "", "artChosen": g.ArtChosen, "copyPhotos": photos})
 	}
 	recent, e := readHistory(ctx, s.db, c.owner)
 	if e != nil {
@@ -208,6 +212,7 @@ func (a *task) covers() error {
 	games := []library.Game{}
 	inputs := map[int]bool{}
 	photos := map[string][]byte{}
+	var art []providerArt
 	picks := []m{}
 	for _, p := range q.Items {
 		if inputs[p.Game] {
@@ -258,6 +263,7 @@ func (a *task) covers() error {
 			}
 		default:
 			row["source"] = "upload"
+			var providerID string
 			if p.Candidate != "" {
 				candidate, e := a.candidate(p)
 				if e != nil {
@@ -267,6 +273,7 @@ func (a *task) covers() error {
 					return conflict
 				}
 				a.bind(candidate)
+				providerID = candidate.Cover.Image
 				candidate.Cover.Image = ""
 				row["source"], row["candidate"] = "igdb", candidate.Cover
 			}
@@ -280,6 +287,9 @@ func (a *task) covers() error {
 				next.Cover = "/api/v1/photos/" + id
 				if a.apply {
 					photos[id] = image
+					if providerID != "" {
+						art = append(art, providerArt{providerID, image})
+					}
 				}
 				row["after"] = "/api/v1/tasks/" + a.id + "/image/" + strconv.Itoa(g.ID) + "?v=" + id[:16]
 			} else {
@@ -320,6 +330,9 @@ func (a *task) covers() error {
 		return e
 	}
 	if e = updatePhotos(a.tx, a.client.owner, &a.rec.Library, photos); e != nil {
+		return e
+	}
+	if e = storeArt(a.tx, a.client.owner, art); e != nil {
 		return e
 	}
 	a.summary = m{"updated": len(games), "kept": len(q.Items) - len(games), "undo": id}

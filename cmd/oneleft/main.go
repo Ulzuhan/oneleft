@@ -98,7 +98,12 @@ func main() {
 	syscall.Umask(0077)
 	config := flag.String("config", "", "path to the private catalogue configuration")
 	assets := flag.String("assets", "public", "static assets")
+	art := flag.String("verify-public-art", "", "verify old IGDB covers for one listed @alias using only its published titles")
+	applyArt := flag.Bool("apply-art", false, "attach only byte-matched IGDB covers to that public snapshot")
 	flag.Parse()
+	if *applyArt && *art == "" {
+		log.Fatal("-apply-art requires -verify-public-art")
+	}
 	c, addr, e := configuration(*config, os.Getenv)
 	if e != nil {
 		log.Fatal(e)
@@ -111,6 +116,14 @@ func main() {
 		log.Fatal("OneLeft could not initialise storage or configuration")
 	}
 	defer api.Close()
+	if *art != "" {
+		report, err := api.VerifyPublicArt(ctx, *art, *applyArt)
+		if err != nil {
+			log.Fatal("Could not verify the selected public page. No artwork was published.")
+		}
+		log.Printf("Eligible %d, IGDB matches %d, unresolved %d, updated cards %d", report.Eligible, report.Matched, report.Unmatched, report.Updated)
+		return
+	}
 	srv := &http.Server{Addr: addr, Handler: api, ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 35 * time.Second, WriteTimeout: 45 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32768}
 	go func() {
 		tick := time.NewTicker(5 * time.Minute)

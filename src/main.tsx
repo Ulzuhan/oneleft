@@ -14,7 +14,7 @@ import {
   type Route,
   type Page,
 } from './context'
-import { Guide, Apps, Header, SignIn } from './Shell'
+import { Guide, Apps, Header, SignIn, SimpleHeader } from './Shell'
 import { OneLeftMark } from './Brand'
 import { Library, Ledger, Consoles, Console, Awards } from './Browse'
 import { MedalArt } from './Art'
@@ -125,6 +125,7 @@ function App() {
   const [busy, setBusy] = useState(false)
   const saving = useRef(false)
   const consent = query().get('consent')
+  const directoryOnly = useRef(!share && !showcase && !consent && fromUrl().page === 'directory').current
   const model = useRef(acc)
   const [lang, setLang] = useState(initialLang),
     [theme, setTheme] = useState<Theme>(document.documentElement.dataset.theme as Theme)
@@ -222,7 +223,7 @@ function App() {
   useEffect(() => {
     let active = true
     ;(async () => {
-      if (showcase) {
+      if (showcase || directoryOnly) {
         setStatus('ready')
         return
       }
@@ -300,7 +301,14 @@ function App() {
     }
 
     async function sync() {
-      if (showcase || saving.current || status !== 'ready' || document.visibilityState === 'hidden') return
+      if (
+        showcase ||
+        directoryOnly ||
+        saving.current ||
+        status !== 'ready' ||
+        document.visibilityState === 'hidden'
+      )
+        return
       try {
         const active = await api<Session>('/api/v1/session')
         if (active.csrf !== viewer.csrf) {
@@ -383,6 +391,13 @@ function App() {
         <PublicGifts slug={showcase} />
       ) : share ? (
         <Published id={share} />
+      ) : directoryOnly ? (
+        <>
+          <SimpleHeader />
+          <main className="bounds main">
+            <Directory />
+          </main>
+        </>
       ) : !viewer.signedIn ? (
         <SignIn />
       ) : consent ? (

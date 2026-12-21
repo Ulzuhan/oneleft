@@ -124,6 +124,7 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 		return err
 	}
 	photos := map[string][]byte{}
+	var art []providerArt
 	stage := func(field *string) error {
 		if !strings.HasPrefix(*field, "data:") {
 			return nil
@@ -145,7 +146,20 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 		return nil
 	}
 	for i := range input.Games {
-		if e := stage(&input.Games[i].Cover); e != nil {
+		g := &input.Games[i]
+		if image, ok := strings.CutPrefix(g.Cover, igdbPath); ok {
+			if len(art) >= 3 || len(photos) >= 3 || g.ArtChosen {
+				return invalid
+			}
+			cover, e := s.fetchArt(r.Context(), u.owner, image)
+			if e != nil {
+				return e
+			}
+			k := photoID(cover.jpeg)
+			photos[k] = cover.jpeg
+			g.Cover = "/api/v1/photos/" + k
+			art = append(art, cover)
+		} else if e := stage(&input.Games[i].Cover); e != nil {
 			return e
 		}
 		for j := range input.Games[i].Copies {
@@ -197,6 +211,9 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request, u user) error {
 			}
 		}
 		if e = updatePhotos(tx, u.owner, &rec.Library, photos); e != nil {
+			return e
+		}
+		if e = storeArt(tx, u.owner, art); e != nil {
 			return e
 		}
 		if e = rec.persist(tx, u.owner); e != nil {

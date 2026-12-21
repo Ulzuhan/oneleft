@@ -172,10 +172,10 @@ export const assistWords: Record<string, [string, string, string, string]> = {
     'Mit deiner Bestätigung sendet OneLeft diese öffentliche Adresse an LinkUp. Der Schlüssel wird einmal verwendet und bleibt für Assistent und Verlauf unsichtbar.',
   ],
   axPrivateArt: [
-    'Las imágenes se quedan en tu biblioteca privada. Desmarca una ficha para conservar su carátula.',
-    'Images stay in your private library. Untick a game to keep its current cover.',
-    'Les images restent dans ta bibliothèque privée. Décoche un jeu pour garder sa jaquette actuelle.',
-    'Die Bilder bleiben in deiner privaten Bibliothek. Entferne das Häkchen, um das bisherige Cover zu behalten.',
+    'Las carátulas de IGDB se incluyen al publicar un perfil público. Tus fotos siguen siendo privadas. Desmarca los juegos cuya portada quieras conservar.',
+    'Public profiles include IGDB covers when published. Your photos stay private. Untick a game to keep its current cover.',
+    'Les jaquettes IGDB sont incluses à la publication du profil public. Tes photos restent privées. Décoche un jeu pour garder sa jaquette.',
+    'Öffentliche Profile zeigen beim Veröffentlichen die IGDB-Cover. Deine Fotos bleiben privat. Entferne das Häkchen, um das bisherige Cover zu behalten.',
   ],
   axStable: [
     'Conservas la dirección principal.',

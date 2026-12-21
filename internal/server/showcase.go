@@ -49,10 +49,13 @@ type boardInfo struct {
 	Items     []string `json:"items"`
 	Links     []string `json:"links"`
 	Owned     int      `json:"owned"`
+	Titles    int      `json:"titles,omitempty"`
+	Covers    int      `json:"artworkTitles,omitempty"`
 }
 
 // Only explicitly selected values cross the public boundary. No copy IDs, notes, free-form storefronts, photos or budgets.
 type publicEdition struct {
+	Poster   string   `json:"poster,omitempty"`
 	Title    string   `json:"title"`
 	Aliases  []string `json:"aliases,omitempty"`
 	Art      int      `json:"art"`
@@ -153,7 +156,7 @@ func (p *showcasePlan) valid() bool {
 	return p.Audience == "public" && (p.Expires == 0 || p.Expires > now()+60 && p.Expires <= now()+366*86400) && (p.Alias == "" || aliasRule.MatchString(p.Alias) &&
 		!among(p.Alias, "admin", "oneleft", "kaicorp", "support", "help", "official", "api", "login", "account"))
 }
-func (h *giftShelf) project(rec *record, p showcasePlan) (showcase, error) {
+func (h *giftShelf) project(rec *record, p showcasePlan, art ...artwork) (showcase, error) {
 	view := showcase{Name: rec.Alias, Label: p.Label, Audience: p.Audience, Expires: p.Expires, Owned: []publicEdition{}, Wishes: []idea{}}
 	selected := map[int]bool{}
 	for _, id := range p.Games {
@@ -195,6 +198,9 @@ func (h *giftShelf) project(rec *record, p showcasePlan) (showcase, error) {
 				continue
 			}
 			seen[k] = true
+			if p.Audience == "public" && len(art) > 0 {
+				v.Poster = art[0].forGame(g)
+			}
 			v.Aliases = aliases
 			view.Owned = append(view.Owned, v)
 			if len(view.Owned) > 25000 {
@@ -238,6 +244,7 @@ func (h *giftShelf) project(rec *record, p showcasePlan) (showcase, error) {
 func updateBoardInfo(b *boardInfo, view showcase) {
 	b.Published = now()
 	b.Owned = len(view.Owned)
+	b.Titles, b.Covers = artworkTotals(view)
 	b.Items = []string{}
 	b.Links = []string{}
 	for _, w := range view.Wishes {
@@ -248,7 +255,7 @@ func updateBoardInfo(b *boardInfo, view showcase) {
 	}
 }
 func listShowcases(ctx context.Context, tx *sql.Tx, owner string) ([]boardInfo, error) {
-	rows, e := tx.QueryContext(ctx, "SELECT config,revision FROM showcases WHERE owner=? AND (expires=0 OR expires>?) ORDER BY stamp DESC,id", owner, now())
+	rows, e := tx.QueryContext(ctx, `SELECT config,revision,CASE WHEN json_extract(CAST(config AS TEXT),'$.titles') IS NULL THEN snapshot END FROM showcases WHERE owner=? AND (expires=0 OR expires>?) ORDER BY stamp DESC,id`, owner, now())
 	if e != nil {
 		return nil, e
 	}
@@ -257,12 +264,20 @@ func listShowcases(ctx context.Context, tx *sql.Tx, owner string) ([]boardInfo, 
 	for rows.Next() {
 		var b []byte
 		var cfg boardInfo
+		var legacy []byte
 		var rev string
-		if e = rows.Scan(&b, &rev); e != nil {
+		if e = rows.Scan(&b, &rev, &legacy); e != nil {
 			return nil, e
 		}
 		if e = json.Unmarshal(b, &cfg); e != nil {
 			return nil, e
+		}
+		if legacy != nil {
+			var old showcase
+			if e = json.Unmarshal(legacy, &old); e != nil {
+				return nil, e
+			}
+			cfg.Titles, cfg.Covers = artworkTotals(old)
 		}
 		cfg.Base = rev
 		out = append(out, cfg)
@@ -375,7 +390,11 @@ func (s *Server) publishShowcase(w http.ResponseWriter, r *http.Request, u user)
 				return conflict
 			}
 		}
-		view, e := h.project(&rec, p)
+		art, e := artworkFor(tx, u.owner, p.Audience)
+		if e != nil {
+			return e
+		}
+		view, e := h.project(&rec, p, art)
 		if e != nil {
 			return e
 		}

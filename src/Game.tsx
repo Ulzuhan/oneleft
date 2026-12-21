@@ -660,7 +660,6 @@ function Metadata({ g }: { g?: Game }) {
             <CoverOptions
               key={m.name}
               game={m}
-              useFile={cover}
               change={(next) => {
                 set(next)
                 show(false)

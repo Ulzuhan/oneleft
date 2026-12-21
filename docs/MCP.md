@@ -126,14 +126,14 @@ Mantén el mismo `requestId` de 8 a 96 caracteres para reintentar la misma solic
 ```
 
 3. Entrega `review_url` a la persona. Espera su decisión y consulta `proposal_status`. Si el contenido cambia, se necesita una nueva comprobación. Si la conexión se interrumpe, usa el mismo `requestId` con los mismos datos. Una solicitud distinta requiere otro identificador.
-4. Tras la aprobación, vuelve a consultar `profiles`. La página pública admite QR y la operación `linkup`. La clave de LinkUp solo se introduce en OneLeft. Si el estado indica incertidumbre, comprueba el resultado en LinkUp antes de reintentar.
+4. Tras la aprobación, vuelve a consultar `profiles`. Comprueba `titles` (títulos distintos, incluidos los deseos), `copies` (copias) y `artworkTitles` (títulos con portada publicada). Al añadir nuevas carátulas, prepara `propose_profile` con `operation:"refresh"` y la revisión vigente para que el titular revise también los demás cambios antes de publicar. La página pública admite QR y la operación `linkup`. La clave de LinkUp solo se introduce en OneLeft. Si el estado indica incertidumbre, comprueba el resultado en LinkUp antes de reintentar.
 
 ## Elegir portadas
 
 > Busca carátulas de mis juegos de Switch sin portada. Solo quiero que propongas las que correspondan a la misma edición. Deja intactas mis fotos.
 
 1. Comprueba `canSearchIGDB` y `canPropose` en `capabilities`. Si falta un permiso, dirige al titular a `ownerPages.access`. La búsqueda de carátulas se autoriza por conexión.
-2. Llama a `cover_status` con `{"system":"sw","limit":10}`. Elige un `gameId` y consulta `cover_search` con el sistema correcto. `strict:true` excluye coincidencias con diferencias o sin evidencia suficiente. La región no certifica el idioma de la imagen.
+2. En `cover_status`, `hasCover` indica una imagen guardada y `verifiedIGDB` confirma que puede usarse en una publicación pública. Para revisar las que ya existen usa `includeExisting:true`. Llama a `cover_status` con `{"system":"sw","limit":10}`. Elige un `gameId` y consulta `cover_search` con el sistema correcto. `strict:true` excluye coincidencias con diferencias o sin evidencia suficiente. La región no certifica el idioma de la imagen.
 3. Envía hasta doce propuestas juntas con `propose_covers`. Usa una referencia temporal de `cover_search`, una foto por `copyId` o `upload:true`. Este último abre el selector para el titular en OneLeft. Una URL externa o una foto pegada en el chat no son referencias válidas.
 
 ```json

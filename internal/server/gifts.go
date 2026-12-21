@@ -236,6 +236,7 @@ type giftChange struct {
 
 func (s *Server) giftRoutes() {
 	s.private("GET /api/v1/gifts", s.gifts)
+	s.private("GET /api/v1/showcases", s.ownerPages)
 	s.private("POST /api/v1/gifts", s.changeGifts)
 	s.private("POST /api/v1/showcases", s.publishShowcase)
 	s.private("DELETE /api/v1/showcases/{id}", s.dropShowcase)

@@ -154,6 +154,11 @@ func (s *Server) allowed(key string, max int) bool {
 }
 func (s *Server) Sweep(ctx context.Context) {
 	for _, stmt := range []string{
+		`DELETE FROM igdb_art WHERE
+ NOT EXISTS(SELECT 1 FROM photos p WHERE p.owner=igdb_art.owner AND p.id=igdb_art.photo)
+ AND NOT EXISTS(SELECT 1 FROM assistant_history h JOIN cover_history c ON h.id=c.history WHERE h.owner=igdb_art.owner AND h.expires>? AND c.photo=igdb_art.photo)
+ AND NOT EXISTS(SELECT 1 FROM showcases b WHERE b.owner=igdb_art.owner AND instr(CAST(b.snapshot AS TEXT),igdb_art.token)>0)
+ AND NOT EXISTS(SELECT 1 FROM shares b WHERE b.owner=igdb_art.owner AND instr(CAST(b.snapshot AS TEXT),igdb_art.token)>0)`,
 		"DELETE FROM assistant_images WHERE expires<=?", "DELETE FROM assistant_files WHERE expires<=?",
 		"UPDATE assistant_tasks SET status='expired',payload=NULL WHERE status='pending' AND expires<=?",
 		"DELETE FROM assistant_tasks WHERE expires+604800<=?",
@@ -235,6 +240,7 @@ func (s *Server) routes(files fs.FS) {
 	s.steamRoutes()
 	s.private("POST /api/v1/covers/search", s.coverSearch)
 	s.private("GET /api/v1/covers/igdb/{id}", s.coverFile)
+	s.mux.HandleFunc("GET /api/v1/artwork/{token}", s.publicArt)
 	s.connectorRoutes()
 	h.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" && r.Method != "HEAD" {
