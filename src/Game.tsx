@@ -128,26 +128,8 @@ export function Picker({
     </>
   )
 }
-export function Wishlist({ g }: { g: Game }) {
-  const { acc, mutate, t } = useApp(),
-    yes = acc.wish.includes(g.id)
-  return (
-    <button
-      className="btn"
-      aria-pressed={yes}
-      onClick={() =>
-        mutate((a) => {
-          a.wish = flip(a.wish, g.id)
-        })
-      }
-    >
-      <Bookmark fill={yes ? 'currentColor' : 'none'} />
-      {t(yes ? 'inWish' : 'toWish')}
-    </button>
-  )
-}
 function Detail({ g }: { g: Game }) {
-  const { open, overlay, t, acc, mutate, lang } = useApp()
+  const { open, overlay, t, acc, mutate, lang, navigate } = useApp()
   const [tab, set] = useState(overlay?.tab || 'overview')
   const ok = has(g),
     pinned = acc.pins.includes(g.id)
@@ -222,9 +204,7 @@ function Detail({ g }: { g: Game }) {
             </div>
           </div>
           <div className="actions">
-            {!ok ? (
-              <Wishlist g={g} />
-            ) : (
+            {ok && (
               <>
                 <button className="btn slim" onClick={() => open({ type: 'organize', id: g.id })}>
                   <ListPlus />
@@ -244,6 +224,20 @@ function Detail({ g }: { g: Game }) {
                 </button>
               </>
             )}
+            <button
+              className="btn slim"
+              onClick={() =>
+                navigate({
+                  page: 'gifts',
+                  list: 'new-' + g.id,
+                  system: overlay?.sys,
+                  phys: overlay?.physical,
+                })
+              }
+            >
+              <Bookmark />
+              {t(ok ? 'gxEditionWish' : acc.wish.includes(g.id) ? 'gxEditWish' : 'gxQuickAdd')}
+            </button>
             <button
               className="iconBtn"
               title={t('editMeta')}

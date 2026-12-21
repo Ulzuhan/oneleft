@@ -49,6 +49,20 @@ func Normalize(s string) string {
 	}, norm.NFD.String(s))), " ")
 }
 
+// Supplement missing regional release names without changing the CC0
+// source file, its checksum or a player's preferred title.
+var regionalTitles = map[string][]string{
+	"Q54497780":  {"Pokémon Let's Go Pikachu", "Pokémon Let's Go Pikachu!"},
+	"Q54498208":  {"Pokémon Let's Go Évoli", "Pokémon Let's Go Evoli", "Pokémon Let's Go Eevee"},
+	"Q61951031":  {"Pokémon Schwert"},
+	"Q61951086":  {"Pokémon Schild"},
+	"Q81650917":  {"Pokémon Mystery Dungeon Retterteam DX", "Pokémon Donjon Mystère Équipe de Secours DX"},
+	"Q111031687": {"Pokémon Violet"},
+	"Q119833218": {"Pokémon Detective Pikachu Returns", "Pokémon Detective Pikachu El regreso"},
+	"Q123378185": {"Pokémon Pokkén Tournament DX"},
+	"Q127328367": {"Emio El Sonriente Famicom Detective Club", "Emio Der lächelnde Mann Famicom Detective Club"},
+	"Q108382102": {"Big Brain Academy Kopf an Kopf"},
+}
 var entries = sync.OnceValue(func() *index {
 	r, e := gzip.NewReader(bytes.NewReader(compressed))
 	if e != nil {
@@ -77,6 +91,12 @@ var entries = sync.OnceValue(func() *index {
 				x.steam[v] = -1
 			} else {
 				x.steam[v] = i
+			}
+		}
+		for _, name := range regionalTitles[a[0]] {
+			if !slices.Contains(a[6:], name) {
+				a = append(a, name)
+				row += "\t" + name
 			}
 		}
 		keys := a[6:]

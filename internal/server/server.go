@@ -153,6 +153,8 @@ func (s *Server) allowed(key string, max int) bool {
 }
 func (s *Server) Sweep(ctx context.Context) {
 	for _, stmt := range []string{
+		"DELETE FROM gift_holds WHERE expires<=?", "DELETE FROM showcases WHERE expires>0 AND expires<=?",
+		"DELETE FROM showcase_previews WHERE expires<=?", "DELETE FROM gift_receipts WHERE expires<=?", "DELETE FROM gift_reports WHERE stamp+7776000<=?",
 		"DELETE FROM restore_plans WHERE expires<=?", "DELETE FROM shelf_drafts WHERE expires<=?", "DELETE FROM shelf_history WHERE expires<=?", "DELETE FROM sessions WHERE expires<=?", "DELETE FROM logins WHERE expires<=?", "DELETE FROM clients WHERE expires<=?",
 		"DELETE FROM consent WHERE expires<=?", "DELETE FROM imports WHERE expires<=?", "DELETE FROM proposals WHERE expires<=? AND id NOT IN(SELECT id FROM shelf_drafts)",
 		"DELETE FROM connections WHERE deadline<=?", "DELETE FROM activity WHERE stamp + 2592000 <=?",
@@ -225,6 +227,7 @@ func (s *Server) routes(files fs.FS) {
 	s.libraryRoutes()
 	s.archiveRoutes()
 	s.shareRoutes()
+	s.giftRoutes()
 	s.steamRoutes()
 	s.private("POST /api/v1/covers/search", s.coverSearch)
 	s.private("GET /api/v1/covers/igdb/{id}", s.coverFile)
@@ -286,7 +289,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			limit = 2 << 20
 		}
 		if r.URL.Path == "/api/v1/archive/preview" {
-			limit = 26 << 20
+			limit = 34 << 20
 		}
 		if r.URL.Path == "/api/v1/changes" {
 			limit = 3 << 20

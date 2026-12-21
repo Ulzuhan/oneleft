@@ -34,7 +34,7 @@ func TestConsoleSelections(t *testing.T) {
 	for _, k := range Systems {
 		total += badge(&l, k+"-all").Max
 	}
-	if total != 70 || verified != 70 || badge(&l, "sw2-disc").Max != 8 || badge(&l, "sw-disc").Max != 21 || badge(&l, "sw-all").Max != 22 {
+	if total != 111 || verified != 111 || badge(&l, "sw2-disc").Max != 8 || badge(&l, "sw-disc").Max != 60 || badge(&l, "sw-all").Max != 63 {
 		t.Fatal(l.Badges())
 	}
 	if badge(&l, "pc-all").Earned() || badge(&l, "xbox-all").Earned() {
@@ -49,7 +49,7 @@ func TestConsoleSelections(t *testing.T) {
 	if e := l.Apply(Change{Games: []Game{manual}}); e != nil {
 		t.Fatal(e)
 	}
-	if b := badge(&l, "sw-all"); b.N != 0 || b.Max != 22 {
+	if b := badge(&l, "sw-all"); b.N != 0 || b.Max != 63 {
 		t.Fatal("one owned platform is not release evidence")
 	}
 	for i := range l.Games {
@@ -84,7 +84,7 @@ func TestConsoleSelections(t *testing.T) {
 	if e := l.RemoveCopy(10012, "region-jp"); e != nil {
 		t.Fatal(e)
 	}
-	if e := l.Validate(); e != nil || len(l.Visible) != 0 || badge(&l, "sw-all").N != 21 {
+	if e := l.Validate(); e != nil || len(l.Visible) != 0 || badge(&l, "sw-all").N != 62 {
 		t.Fatal(e, l.Visible)
 	}
 	g := l.Find(10006)

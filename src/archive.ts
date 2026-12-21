@@ -41,7 +41,7 @@ export async function parseArchive(file: Blob) {
     if (
       !Number.isSafeInteger(n) ||
       n < 1 ||
-      n > (json ? 24 * 1024 ** 2 : sha ? 64 : 2 * 1024 ** 2) ||
+      n > (json ? 33 * 1024 ** 2 : sha ? 64 : 2 * 1024 ** 2) ||
       pos + n > file.size
     )
       invalid()
@@ -56,7 +56,8 @@ export async function parseArchive(file: Blob) {
   if (!ended || !data || !checksum || (await digest(data)) !== (await checksum.text()))
     throw Error('archiveBad')
   const archive = JSON.parse(await data.text())
-  if (archive.format !== 'oneleft/1' || !Array.isArray(archive.library?.games)) invalid()
+  if (!['oneleft/1', 'oneleft/2'].includes(archive.format) || !Array.isArray(archive.library?.games))
+    invalid()
   const pictures = new Set<string>()
   for (const g of archive.library.games) {
     if (!Array.isArray(g.copies)) invalid()

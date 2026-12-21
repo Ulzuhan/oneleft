@@ -25,9 +25,12 @@ import { Dots, ConnectDialogs, Consent } from './Dots'
 import { redirectAfterAuth } from './mcp'
 import { Stats } from './Stats'
 import { api, library, session, save, Fault, type Session } from './api'
+import { Gifts } from './GiftDashboard'
+import { PublicGifts } from './GiftPublic'
 import './style.css'
 import './connected.css'
 import './collection.css'
+import './gifts.css'
 
 const query = () => new URLSearchParams(location.search)
 const initialLang = document.documentElement.lang as Lang
@@ -59,6 +62,7 @@ const pages: Page[] = [
   'dots',
   'guest',
   'directory',
+  'gifts',
 ]
 const fromUrl = (): Route => {
   const params = query(),
@@ -80,7 +84,7 @@ const fromUrl = (): Route => {
 }
 const updateUrl = (r: Route, replace = true, overlay?: Overlay) => {
   const u = new URL(location.href)
-  if (u.searchParams.has('share')) {
+  if (u.searchParams.has('share') || u.searchParams.has('show')) {
     return
   }
   const p = u.searchParams
@@ -105,7 +109,8 @@ function panel(): Overlay[] {
   return p === 'steam' ? [{ type: p }] : []
 }
 function App() {
-  const share = query().get('share')
+  const share = query().get('share'),
+    showcase = query().get('show')
   const [acc, account] = useState(emptyAccount)
   const [viewer, setViewer] = useState<Session>({ signedIn: false, account: '', release: '' })
   const [status, setStatus] = useState<'loading' | 'ready' | 'fail'>('loading')
@@ -209,6 +214,10 @@ function App() {
   useEffect(() => {
     let active = true
     ;(async () => {
+      if (showcase) {
+        setStatus('ready')
+        return
+      }
       try {
         const s = await session()
         if (!active) return
@@ -229,7 +238,7 @@ function App() {
   useLayoutEffect(() => {
     setAppearance(lang, theme)
     document.title =
-      (share
+      (share || showcase
         ? t('sharedItems')
         : !viewer.signedIn
           ? t('libraryKind')
@@ -251,7 +260,7 @@ function App() {
     u.searchParams.set('lang', lang)
     u.searchParams.set('theme', theme)
     history.replaceState(null, '', u)
-    if (!share) {
+    if (!share && !showcase) {
       try {
         if (location.origin === 'https://oneleft.kaicorplabs.com' && !consent) {
           for (const [name, value] of [
@@ -283,7 +292,7 @@ function App() {
     }
 
     async function sync() {
-      if (saving.current || status !== 'ready' || document.visibilityState === 'hidden') return
+      if (showcase || saving.current || status !== 'ready' || document.visibilityState === 'hidden') return
       try {
         const active = await api<Session>('/api/v1/session')
         if (active.csrf !== viewer.csrf) {
@@ -346,6 +355,7 @@ function App() {
     guest: <Preview />,
     directory: <Directory />,
     dots: <Dots />,
+    gifts: <Gifts />,
   }
   const medal = overlay?.type === 'badge' ? badges(acc).filter((b) => b.key === overlay.badge) : flash
   const done = () => {
@@ -361,6 +371,8 @@ function App() {
         </div>
       ) : status === 'fail' ? (
         <SignIn failed />
+      ) : showcase ? (
+        <PublicGifts slug={showcase} />
       ) : share ? (
         <Published id={share} />
       ) : !viewer.signedIn ? (

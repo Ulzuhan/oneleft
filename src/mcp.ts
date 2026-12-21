@@ -36,6 +36,7 @@ export type Action = {
   listId?: string
 }
 export type Connection = {
+  findings?: boolean
   id: string
   name: string
   kind: 'token' | 'oauth'

@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import './gifts.mjs'
 import ts from 'typescript'
 import evidence from '../internal/library/evidence.json' with { type: 'json' }
 import assert from 'node:assert/strict'

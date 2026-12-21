@@ -74,3 +74,26 @@ func (l *Library) PreviousGoals() {
 		}
 	}
 }
+
+// V1 collections can have completed the previous challenge without storing
+// a milestone, for example on a read-only upgrade. Run before Catalog adds new
+// releases. Never reconstruct a previous achievement for a smaller sample.
+func (l *Library) PreserveSwitchGoals() {
+	prior := *l
+	prior.Games = slices.DeleteFunc(slices.Clone(l.Games), func(g Game) bool {
+		ref, ok := g.Reference()
+		return ok && ref.ID > 10073
+	})
+	targets := map[string]int{"sw-all": 22, "sw-disc": 21}
+	for _, b := range prior.Goals() {
+		if !b.Earned() || targets[b.Key] != b.Max {
+			continue
+		}
+		if l.Milestones == nil {
+			l.Milestones = map[string]Milestone{}
+		}
+		if _, seen := l.Milestones[b.Key]; !seen {
+			l.Milestones[b.Key] = Milestone{Previous: true, Selection: "2026.12-3", Target: b.Max}
+		}
+	}
+}

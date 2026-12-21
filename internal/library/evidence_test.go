@@ -76,3 +76,67 @@ func TestExpandedSelectionRetainsIdentity(t *testing.T) {
 		t.Fatal("past and current achievement confused")
 	}
 }
+func TestSwitchPokemonCatalogueUpgrade(t *testing.T) {
+	l := New("Noa")
+	l.Games = slices.DeleteFunc(l.Games, func(g Game) bool { return g.ID > 10073 })
+	for i := range l.Games {
+		g := &l.Games[i]
+		if !g.Exclusive("sw", false) {
+			continue
+		}
+		kind := "physical"
+		if !g.Physical {
+			kind = "digital"
+		}
+		g.Copies = []Copy{unit("old", "sw", kind)}
+	}
+	entry, _ := idx.ByRef("Q61951031")
+	sword := FromSource(entry, ManualStart)
+	sword.Name = "Mi Pokémon Espada"
+	sword.Note = "Conservar"
+	sword.Copies = []Copy{unit("own", "sw", "physical")}
+	l.Games = append(l.Games, sword)
+	l.Lists = []List{{ID: "collection", Label: "Games", Games: []int{sword.ID}}}
+	l.Pins = []int{sword.ID}
+	l.Milestones = map[string]Milestone{"sw-disc": {Selection: "2026.12-3", At: 1777777777, Target: 21}}
+	l.PreserveSwitchGoals()
+	l.Catalog()
+	l.Catalog()
+	if err := l.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if got := l.Milestones["sw-all"]; got.Target != 22 || !got.Previous || got.Selection != "2026.12-3" || got.At != 0 || l.Milestones["sw-disc"].At != 1777777777 {
+		t.Fatal(l.Milestones)
+	}
+	if l.Find(10076) != nil || l.FindSource(sword.Source).ID != sword.ID || l.Pins[0] != sword.ID || l.Lists[0].Games[0] != sword.ID ||
+		l.Find(sword.ID).Note != "Conservar" || l.Find(sword.ID).Name != sword.Name || !slices.Equal(l.Find(sword.ID).Copies, sword.Copies) {
+		t.Fatal("renumbered or lost personal data")
+	}
+	for _, v := range []struct{ ref, term string }{
+		{"Q54497780", "let s go pikachu"}, {"Q54498208", "let s go evoli"}, {"Q61951031", "pokemon schwert"}, {"Q61951086", "pokemon escudo"},
+		{"Q81650917", "equipo de rescate dx"}, {"Q105690885", "diamante brillante"}, {"Q105690902", "perla reluciente"}, {"Q105688771", "leyendas pokemon arceus"},
+		{"Q111031670", "pokemon escarlata"}, {"Q111031687", "pokemon purpura"}, {"Q119833218", "detective pikachu el regreso"}, {"Q123378185", "pokken tournament dx"},
+	} {
+		g := l.FindSource(v.ref)
+		if g == nil || !g.MatchesTitle(v.term) || !g.Exclusive("sw", true) || g.Exclusive("sw2", false) {
+			t.Fatal(v.ref, v.term)
+		}
+		ref, ok := g.Reference()
+		if !ok || !strings.HasPrefix(ref.Source, "https://www.nintendo.com/") || ref.Reviewed != "2026-12-21" {
+			t.Fatal(v.ref)
+		}
+	}
+	for _, ref := range []string{"Q124672125", "Q96622951", "Q135442515", "Q54463463", "Q132798308", "Q96406047", "Q93807404", "Q28312052", "Q110875814", "Q113956704"} {
+		g := Game{ID: ManualStart + 1, Source: ref, Platforms: []string{"sw"}}
+		proof, ok := g.Reference()
+		if !ok || proof.ID != 0 || proof.Source == "" || g.Exclusive("sw", false) {
+			t.Fatal("wrong exclusive", ref)
+		}
+	}
+	if b := badge(&l, "sw-all"); b.N != 23 || b.Max != 63 || b.Earned() {
+		t.Fatal(b)
+	}
+	if b := badge(&l, "sw-disc"); b.N != 22 || b.Max != 60 || b.Earned() {
+		t.Fatal(b)
+	}
+}

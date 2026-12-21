@@ -24,7 +24,8 @@ type rower interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
 type record struct {
-	Search map[int][]string `json:"search,omitempty"`
+	originalWishes []int
+	Search         map[int][]string `json:"search,omitempty"`
 	library.Library
 	Version int             `json:"version"`
 	Rewards []library.Badge `json:"rewards"`
@@ -47,10 +48,14 @@ func load(ctx context.Context, db rower, owner string) (record, error) {
 		rec.PreviousGoals()
 	}
 	rec.Catalog()
+	rec.originalWishes = append([]int(nil), rec.Wish...)
 	return rec, nil
 }
 func (rec *record) persist(tx *sql.Tx, owner string) error {
 	if err := rec.Validate(); err != nil {
+		return err
+	}
+	if err := rec.keepWishes(tx, owner); err != nil {
 		return err
 	}
 	rec.recordMilestones()

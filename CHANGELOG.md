@@ -1,5 +1,14 @@
 # Changes in OneLeft
 
+## 2.0.0
+
+- Publish a reviewed, searchable profile or a time-limited family page alongside existing snapshots. Guests can look up editions by name, platform, format or an explicitly shared barcode. Share a public profile or one wish by QR code or through an optional LinkUp integration.
+- Keep edition wishes independent of copies and record private priorities and price limits. Visitors see only the preferences, highlights and optional price bands you choose.
+- Review marketplace findings, compare complete costs, keep a price history, and handle reports and unavailable listings. Coordinate gifts with anonymous, expiring reservations on family pages.
+- Connect assistants over Streamable HTTP or the optional stdio adapter. Add `gift_ideas`, `propose_gifts` and `save_findings` to MCP and REST. Authorise direct private findings separately for each connection. Support Claude's registered callback and loopback OAuth clients with PKCE.
+- Add 41 reviewed Switch titles including 12 Pokémon releases. Keep existing records and milestones, with edition sources and a repeatable [audit](docs/DATOS.md#mantenimiento).
+- Extend private archives with wishes and offers. Review [upgrade and rollback notes](README.md#upgrading-from-100) before changing the image.
+
 ## 1.0.0
 
 - Separate purchase and entry dates. Keep missing price and condition unknown. Preserve old records and offer an optional review with undo.

@@ -26,7 +26,8 @@ import { InventoryTools } from './Inventory'
 import { PlatformPicker } from './PlatformPicker'
 import { Hardware, MedalArt } from './Art'
 import { OneLeftMark } from './Brand'
-import { Wishlist, story } from './Game'
+import { story } from './Game'
+import { QuickWish } from './GiftEditors'
 import {
   Choice,
   Cover,
@@ -607,6 +608,16 @@ export function Rules() {
       <p>{t('setsOwnership')}</p>
       <p>{t('releaseNote', session.release)}</p>
       <div className="source-links">
+        <a href="https://www.nintendo.com/au/pokemon/" target="_blank" rel="noreferrer">
+          Pokémon · Nintendo ↗
+        </a>
+        <a
+          href="https://github.com/Ulzuhan/oneleft/blob/main/docs/DATOS.md#retos-de-exclusivos"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t('reviewedSet')} ↗
+        </a>
         {Object.entries({
           sw: 'Nintendo_Switch',
           sw2: 'Nintendo_Switch_2',
@@ -657,7 +668,7 @@ function LastTitle({ sys, physical, game }: { sys: System; physical: boolean; ga
             <Plus />
             {t(physical ? 'addPhysical' : 'addTo')}
           </button>
-          {!has(game, sys) && <Wishlist g={game} />}
+          <QuickWish game={game} sys={sys} physical={physical} />
           <button className="quiet" onClick={info}>
             {t('view')}
             <ArrowRight />
@@ -856,6 +867,11 @@ export function Console() {
           key={sys + tab + query + physical}
           games={rows}
           mode={tab === 'all' ? 'normal' : 'set'}
+          action={(g) =>
+            tab !== 'all' && !collected(g, sys, physical) ? (
+              <QuickWish compact key={sys + physical + g.id} game={g} sys={sys} physical={physical} />
+            ) : null
+          }
           sys={sys}
           phys={physical}
         />

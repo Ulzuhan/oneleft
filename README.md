@@ -2,7 +2,7 @@
 
 A private video game library for people who collect across consoles. Track a physical edition and a digital copy of the same game separately, find the last title in a console challenge and share just the games you choose.
 
-[Open OneLeft](https://oneleft.kaicorplabs.com/) · [Collector guide (ES)](docs/GUIA.md) · [API and MCP guide (ES)](docs/API.md) · [Game data and challenge criteria (ES)](docs/DATOS.md)
+[Open OneLeft](https://oneleft.kaicorplabs.com/) · [Collector guide (ES)](docs/GUIA.md) · [API (ES)](docs/API.md) · [Connect an assistant (ES)](docs/MCP.md) · [Game data and challenge criteria (ES)](docs/DATOS.md)
 
 ## Using OneLeft
 
@@ -10,10 +10,14 @@ A private video game library for people who collect across consoles. Track a phy
 - Add games manually or import Steam app manifests (`.acf`) and owned-games JSON. The browser extracts game metadata from each file. Never upload passwords, authentication cookies or API keys.
 - Search platforms by name, maker or abbreviation. Nintendo Switch and Switch 2 have separate inventories. Use a single game record for copies across systems.
 - The date you add a copy is separate from the purchase date. Leave any unknown price, date or condition blank. Record a confirmed gift as €0. Add the region, language, barcode, media and packaging or digital access type when known.
-- Pin a console challenge, find missing games and track completed milestones. The 2026.12-3 selection covers 70 exclusives on ten platforms. Counts represent the reviewed selection only.
+- Pin a console challenge, find missing games and track completed milestones. The 2026.12-4 selection covers 111 exclusives on ten platforms, including 63 on Nintendo Switch. Counts represent the reviewed selection only.
 - Correct copies in the inventory, undo eligible changes and export a full private TAR archive including original stored images. Use the preview to restore an empty library or select additions to your existing library. Keep the archive somewhere private.
 - Create a snapshot for a specific account, anyone with the link, or the public directory. Review the selection first. Update a snapshot after reviewing the differences to keep the same URL and audience. Revoking a snapshot stops future access through OneLeft. Copies already saved by recipients remain outside your control.
-- Enable a personal token or authorise a compatible client with OAuth. The MCP endpoint is `/mcp`. Start with read access. Write access permits **proposals** that still require your approval in the browser. The built-in client can test this independently of any external assistant.
+- Keep [edition wishes](https://oneleft.kaicorplabs.com/?page=gifts) separate from copies. Wish for a Switch cartridge even if you own a Steam licence. Mark favourites privately, choose whether to show a star, and compare optional budget ranges and complete observed costs in the same currency.
+- Build a searchable public profile or an expiring family link. Guests can find games without signing in. An edition, a barcode, a Steam label and an offer each have their own sharing controls. Review the exact page before publishing. Private budgets, notes, purchase prices and photos stay out of the page. Only family links support anonymous gift reservations.
+- Keep several listings per wish. Record a price, fees, shipping and availability. A report requests another review. A sold or withdrawn listing disappears from recommendations. OneLeft never fetches marketplace pages. Review external links and avoid including private information in titles, listing paths or edition fields.
+- Share a public page or a single public wish as a QR code or a short URL. The optional LinkUp action sends the public OneLeft URL to `link.kaicorplabs.com` using your LinkUp API key for that request only. The key is not retained by OneLeft. You can also copy the URL and paste it into LinkUp yourself.
+- Connect Dots or another compatible client with OAuth or a personal token. The [MCP guide](docs/MCP.md) includes Claude, Hermes and a local stdio adapter. Read access covers the library and wish preferences. Write access adds inventory proposals, private shortlists and a private inbox for shopping suggestions. Saving observations directly in the private inbox requires an additional per-connection grant. Only the owner can approve catalogue changes, publish or change audiences in the browser.
 
 The web interface supports English, Spanish, French and German, light and dark themes, and phone and desktop layouts.
 
@@ -65,6 +69,14 @@ Leave these variables unset to keep all catalogue browsing, personal covers and 
 
 - `ONELEFT_STEAM_WEB_KEY` enables a one-off preview of a visible library using a SteamID64 and [GetOwnedGames](https://partner.steamgames.com/doc/webapi/iplayerservice?language=english). OneLeft sends the supplied Steam ID to Valve. Review the [API authentication guide](https://partner.steamgames.com/doc/webapi_overview/auth). Imports do not remove games missing from the response.
 - `ONELEFT_IGDB_CLIENT_ID` and `ONELEFT_IGDB_CLIENT_SECRET` enable an optional cover picker. Review the [provider documentation and terms](https://api-docs.igdb.com/) and confirm permission for your use of the artwork before enabling this feature. The picker sends the entered search term to IGDB and requests cover candidates by image ID. No cover is applied until you choose and save it.
+
+### Upgrading from 1.0.0
+
+Keep the existing volume and `ONELEFT_KEY`, take a consistent backup and stop the old writer before starting 2.0.0. The migration adds tables to the same database. Starting the app preserves the existing collection documents, details, links and grants. The new selection is reconciled by source ID at read time. A larger goal changes current progress while earlier completions remain in the milestone history.
+
+Reload open tabs and refresh the tool list in connected MCP clients. A token does not acquire permission to publish or save listings directly on upgrade. A private archive with edition wishes or offers uses `oneleft/2`. 2.0 also imports `oneleft/1`. Archives exclude live pages, pending requests, reservation secrets and credentials.
+
+For an image rollback, stop 2.0.0 and run **1.0.0** against the same volume. New profiles, gift reservations, listings and challenge entries will not be available in the old UI. Minimise edits and return to 2.0.0 to resume these features. Restoring a pre-upgrade database would discard more recent writes.
 
 ### Upgrading from 0.2.0
 

@@ -20,6 +20,9 @@ type Preview = {
   files: string[]
   result: {
     fresh: boolean
+    editions: number
+    offers: number
+    giftLists: number
     wishes: number
     candidates?: Candidate[]
     copies: number
@@ -187,7 +190,14 @@ export function ArchiveDialog() {
               disabled={
                 busy ||
                 version !== acc.version ||
-                (!changed && !summary?.fresh && !summary?.copies && !summary?.wishes && !summary?.lists)
+                (!changed &&
+                  !summary?.fresh &&
+                  !summary?.copies &&
+                  !summary?.wishes &&
+                  !summary?.lists &&
+                  !summary?.editions &&
+                  !summary?.offers &&
+                  !summary?.giftLists)
               }
               onClick={changed ? recalculate : restore}
             >
@@ -248,6 +258,9 @@ export function ArchiveDialog() {
                   <>
                     <b>{t('inventorySub', summary.titles, summary.copies)}</b>
                     <span>{t('restoreAssets', plan.files.length, summary.lists)}</span>
+                    {summary.editions + summary.offers + summary.giftLists > 0 && (
+                      <span>{t('giftRestore', summary.editions, summary.offers, summary.giftLists)}</span>
+                    )}
                     {summary.wishes > 0 && <span>{t('restoreWishes', summary.wishes)}</span>}
                     {confirmed.size > 0 && <span>{t('additionalPicked', confirmed.size)}</span>}
                     {summary.skipped > 0 && (

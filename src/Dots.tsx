@@ -169,7 +169,7 @@ export function Consent({ id }: { id: string }) {
             </div>
             <Link2 />
             <div className="tile">
-              <DotMark />
+              {client?.name === 'ChatGPT' || client?.local ? <DotMark /> : <PlugZap />}
             </div>
           </div>
           {error ? (
@@ -189,7 +189,7 @@ export function Consent({ id }: { id: string }) {
               <Permissions write={write} onChange={set} canWrite={client.scope.includes('library.write')} />
               <div className="notice">
                 <ShieldCheck />
-                {t('readPrivacy')}
+                {t('gxAccess')}
               </div>
               <div>
                 <small>{t('callback')}</small>
@@ -296,7 +296,7 @@ function KeyForm() {
           <Permissions write={write} onChange={set} />
           <div className="notice">
             <ShieldCheck />
-            {t('readPrivacy')}
+            {t('gxAccess')}
           </div>
           <button className="btn primary" disabled={!name.trim() || busy}>
             <KeyRound />
@@ -315,6 +315,19 @@ async function remove(id: string) {
 function ConnectionRow({ item }: { item: Connection }) {
   const { t, toast, lang } = useApp()
   const [prompt, ask] = useState(false)
+  const [pending, wait] = useState(false)
+  async function grant(allow: boolean) {
+    wait(true)
+    try {
+      await api('/api/v1/connections/' + encodeURIComponent(item.id) + '/findings', { allow })
+      refresh()
+      toast(t('saved'))
+    } catch {
+      toast(t('error'))
+    } finally {
+      wait(false)
+    }
+  }
   const fmt = (ts: number) =>
     new Date(ts * 1000).toLocaleString(locale(lang), { dateStyle: 'short', timeStyle: 'short' })
   async function revoke() {
@@ -335,6 +348,20 @@ function ConnectionRow({ item }: { item: Connection }) {
         </small>
         <small>{t('expiresAt', fmt(item.until))}</small>
         <small>{item.used ? t('usedAt', fmt(item.used)) : t('unused')}</small>
+        {item.scope.includes('library.write') && !item.local && (
+          <>
+            <label className="gx-check gx-perm">
+              <input
+                type="checkbox"
+                disabled={pending}
+                checked={!!item.findings}
+                onChange={(e) => grant(e.target.checked)}
+              />
+              {t('gxGrant')}
+            </label>
+            <small>{t('gxGrantHint')}</small>
+          </>
+        )}
       </div>
       {prompt ? (
         <div className="actions">
@@ -402,6 +429,20 @@ function API() {
             </div>
           </Field>
           <p className="muted">{t('localMCP')}</p>
+          <details className="explain">
+            <summary>{t('gxClients')}</summary>
+            <p>{t('gxClientsHelp')}</p>
+            <pre>{'mcp_servers:\n  oneleft:\n    url: "' + endpoint + '"\n    auth: oauth'}</pre>
+            <a
+              className="quiet"
+              href="https://github.com/Ulzuhan/oneleft/blob/main/docs/MCP.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('gxDocs')}
+              <ArrowRight />
+            </a>
+          </details>
           <details className="explain">
             <summary>OAuth · PKCE S256</summary>
             <p>{t('oauthInfo')}</p>
@@ -809,12 +850,39 @@ export function Dots() {
   }
   return (
     <>
-      <PageTop title="Dots" sub={t('mcpSubtitle')}>
+      <PageTop title={t('gxConnections')} sub={t('mcpSubtitle')}>
         <button className="btn" onClick={() => open({ type: 'api' })}>
           <PlugZap />
           {t('api')}
         </button>
       </PageTop>
+      <div className="gx-flex gx-assist">
+        <details className="gx-details">
+          <summary>
+            <PlugZap /> {t('gxClients')}
+          </summary>
+          <p>{t('gxClientsHelp')}</p>
+          <div className="actions">
+            <button className="quiet" onClick={() => clipboard(endpoint, toast, t)}>
+              <CopyIcon />
+              {endpoint}
+            </button>
+            <a
+              className="quiet"
+              href="https://github.com/Ulzuhan/oneleft/blob/main/docs/MCP.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('gxDocs')}
+              <ArrowRight />
+            </a>
+          </div>
+        </details>
+        <button className="btn slim" onClick={() => navigate({ page: 'gifts', list: 'offers' })}>
+          {t('gxFindings')}
+          <ArrowRight />
+        </button>
+      </div>
       <div className="connector-summary">
         {data.connections
           .filter((x) => !x.local)

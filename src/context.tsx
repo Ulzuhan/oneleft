@@ -29,6 +29,7 @@ export type Page =
   | 'dots'
   | 'guest'
   | 'directory'
+  | 'gifts'
 export type Route = { page: Page; system?: System; filter?: string; phys?: boolean; list?: string }
 export type Overlay = {
   csv?: () => void
