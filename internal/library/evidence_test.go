@@ -20,7 +20,7 @@ func TestEvidenceAndNewSelections(t *testing.T) {
 			t.Fatal("bad date")
 		}
 	}
-	if len(l.Goals()) != 24 || badge(&l, "sw2-all").Max != 10 {
+	if len(l.Goals()) != 24 || badge(&l, "sw2-all").Max != 25 {
 		t.Fatal("incomplete goals")
 	}
 	g := l.Find(10049)
@@ -133,10 +133,77 @@ func TestSwitchPokemonCatalogueUpgrade(t *testing.T) {
 			t.Fatal("wrong exclusive", ref)
 		}
 	}
-	if b := badge(&l, "sw-all"); b.N != 23 || b.Max != 63 || b.Earned() {
+	if b := badge(&l, "sw-all"); b.N != 23 || b.Max != 105 || b.Earned() {
 		t.Fatal(b)
 	}
-	if b := badge(&l, "sw-disc"); b.N != 22 || b.Max != 60 || b.Earned() {
+	if b := badge(&l, "sw-disc"); b.N != 22 || b.Max != 97 || b.Earned() {
 		t.Fatal(b)
+	}
+}
+func TestPriorTargetsSurviveLargerSelection(t *testing.T) {
+	l := New("Player")
+	l.Games = slices.DeleteFunc(l.Games, func(g Game) bool { return g.ID > 10114 })
+	for i := range l.Games {
+		g := &l.Games[i]
+		if !g.Exclusive("sw", false) && !g.Exclusive("sw2", false) {
+			continue
+		}
+		kind := "physical"
+		if !g.Physical {
+			kind = "digital"
+		}
+		g.Copies = []Copy{unit("mine", g.Platforms[0], kind)}
+	}
+	entry, _ := idx.ByRef("Q136231263")
+	player := FromSource(entry, ManualStart)
+	player.Name = "Mi edición de Fire Emblem"
+	player.Note = "Stay here"
+	player.Copies = []Copy{unit("new", "sw2", "physical")}
+	l.Games = append(l.Games, player)
+	l.Pins = []int{player.ID}
+	l.Milestones = map[string]Milestone{"sw-disc": {At: 1777777777, Selection: "2026.12-3", Target: 21}}
+	for range 2 {
+		l.PreserveV2Goals()
+		l.Catalog()
+	}
+	if err := l.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	for key, target := range map[string]int{"sw-all": 63, "sw2-all": 10, "sw2-disc": 8} {
+		if got := l.Milestones[key]; got.Target != target || !got.Previous || got.Selection != "2026.12-4" || got.At != 0 || badge(&l, key).Earned() {
+			t.Fatal(key, got)
+		}
+	}
+	if l.Milestones["sw-disc"].At != 1777777777 || l.Find(10115) != nil || l.FindSource(player.Source).ID != player.ID || l.Find(player.ID).Name != player.Name || l.Find(player.ID).Note != player.Note || badge(&l, "sw2-all").N != 11 || l.Pins[0] != player.ID {
+		t.Fatal("owner fields, totals or milestone lost")
+	}
+	l.Milestones = nil
+	l.Games = slices.DeleteFunc(l.Games, func(g Game) bool { return g.ID == 10042 })
+	l.PreserveV2Goals()
+	if _, ok := l.Milestones["sw2-all"]; ok {
+		t.Fatal("incomplete set earned an award")
+	}
+}
+
+func TestReviewDoesNotConfirmCandidates(t *testing.T) {
+	seen := map[string]bool{}
+	for _, sys := range Systems {
+		date, coverage, _, total := idx.Review(sys, "", 0, 2)
+		if _, e := time.Parse(time.DateOnly, date); e != nil || len(coverage.Queue) != total || total > coverage.Matched || coverage.Matched > min(coverage.Index, coverage.External) {
+			t.Fatalf("check %s %s (%d)", sys, date, total)
+		}
+		for _, ref := range coverage.Queue {
+			if _, ok := references[ref]; ok || seen[ref] {
+				t.Fatal("duplicate or already reviewed", ref)
+			}
+			seen[ref] = true
+			g, ok := idx.ByRef(ref)
+			if !ok || len(g.Platforms) != 1 || g.Platforms[0] != sys {
+				t.Fatal("not in the index", ref)
+			}
+		}
+	}
+	if len(seen) == 0 {
+		t.Fatal("empty review set")
 	}
 }

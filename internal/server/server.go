@@ -41,6 +41,7 @@ type Config struct {
 type Server struct {
 	pictureSlots  chan struct{}
 	providerLock  sync.Mutex
+	igdbSlots     chan struct{}
 	igdbToken     string
 	igdbUntil     int64
 	igdbNext      time.Time
@@ -153,11 +154,14 @@ func (s *Server) allowed(key string, max int) bool {
 }
 func (s *Server) Sweep(ctx context.Context) {
 	for _, stmt := range []string{
+		"DELETE FROM assistant_images WHERE expires<=?", "DELETE FROM assistant_files WHERE expires<=?",
+		"UPDATE assistant_tasks SET status='expired',payload=NULL WHERE status='pending' AND expires<=?",
+		"DELETE FROM assistant_tasks WHERE expires+604800<=?",
 		"DELETE FROM gift_holds WHERE expires<=?", "DELETE FROM showcases WHERE expires>0 AND expires<=?",
 		"DELETE FROM showcase_previews WHERE expires<=?", "DELETE FROM gift_receipts WHERE expires<=?", "DELETE FROM gift_reports WHERE stamp+7776000<=?",
-		"DELETE FROM restore_plans WHERE expires<=?", "DELETE FROM shelf_drafts WHERE expires<=?", "DELETE FROM shelf_history WHERE expires<=?", "DELETE FROM sessions WHERE expires<=?", "DELETE FROM logins WHERE expires<=?", "DELETE FROM clients WHERE expires<=?",
+		"DELETE FROM restore_plans WHERE expires<=?", "DELETE FROM shelf_drafts WHERE expires<=?", "DELETE FROM shelf_history WHERE expires<=?", "DELETE FROM assistant_history WHERE expires<=?", "DELETE FROM sessions WHERE expires<=?", "DELETE FROM logins WHERE expires<=?", "DELETE FROM clients WHERE expires<=?",
 		"DELETE FROM consent WHERE expires<=?", "DELETE FROM imports WHERE expires<=?", "DELETE FROM proposals WHERE expires<=? AND id NOT IN(SELECT id FROM shelf_drafts)",
-		"DELETE FROM connections WHERE deadline<=?", "DELETE FROM activity WHERE stamp + 2592000 <=?",
+		"DELETE FROM connections WHERE deadline<=?", "DELETE FROM activity WHERE stamp + 2592000 <=?", "DELETE FROM assistant_activity WHERE stamp + 2592000 <=?",
 	} {
 		_, _ = s.db.ExecContext(ctx, stmt, now())
 	}
@@ -189,7 +193,7 @@ func New(ctx context.Context, c Config, public fs.FS) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{pictureSlots: make(chan struct{}, 2), cfg: c, mux: http.NewServeMux(), sealed: box, client: &http.Client{Timeout: 9 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, limited: make(map[string]window)}
+	s := &Server{igdbSlots: make(chan struct{}, 6), pictureSlots: make(chan struct{}, 2), cfg: c, mux: http.NewServeMux(), sealed: box, client: providerClient(), limited: make(map[string]window)}
 	db, e := sql.Open("sqlite", c.DB)
 	if e != nil {
 		return nil, e

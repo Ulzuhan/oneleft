@@ -111,3 +111,60 @@ id,platforms,physical,year,genre,developer,art,name,wikidata
 10112,sw,true,2019,action,Team Ninja,23,Marvel: Ultimate Alliance 3: The Black Order,Q60761273
 10113,sw,false,2022,action,HAL Laboratory,24,Kirby's Dream Buffet,Q113088400
 10114,sw,false,2019,action,HAL Laboratory,11,Super Kirby Clash,Q81919703
+10115,sw2,true,2026,rpg,Intelligent Systems,22,Fire Emblem: Fortune's Weave,Q136231263
+10116,sw2,true,2026,adventure,Shapefarm,11,Orbitals,Q137363789
+10117,sw2,true,2026,action,Velan Studios,6,Star Fox,Q139683849
+10118,sw2,true,2026,sport,Nintendo,18,Nintendo Switch Sports Resort,Q140139769
+10119,sw2,true,2026,adventure,Nintendo,11,The Legend of Zelda: Ocarina of Time,Q140140365
+10120,sw2,false,2025,racing,Shin'en Multimedia,16,Fast Fusion,Q133807542
+10121,sw2,true,2025,sim,Konami Digital Entertainment,19,Shine Post: Be Your Idol!,Q133807567
+10122,sw2,true,2025,adventure,Konami Digital Entertainment,11,Survival Kids,Q133808355
+10123,sw2,true,2026,sport,Konami Digital Entertainment,18,eFootball Kick-Off!,Q138024000
+10124,sw,true,2026,action,Nintendo EPD / TNX,6,Rhythm Paradise Groove,Q133567956
+10125,sw,true,2017,action,Capcom,6,Ultra Street Fighter II: The Final Challengers,Q28325024
+10126,sw,true,2018,action,Bandai Namco Entertainment,6,Taiko no Tatsujin: Drum 'n' Fun!,Q56036984
+10127,sw,true,2019,puzzle,Bandai Namco Forge Digitals,2,Disney Tsum Tsum Festival,Q65040559
+10128,sw,true,2019,puzzle,Nintendo EPD / indieszero,2,Dr Kawashima's Brain Training for Nintendo Switch,Q85879320
+10129,sw,false,2020,adventure,Paladin Studios / Nintendo,11,Good Job!,Q89374092
+10130,sw,false,2020,sport,Nintendo EPD,18,Jump Rope Challenge,Q96418692
+10131,sw,true,2021,mystery,Ruby Party / Koei Tecmo Games,8,Buddy Mission: Bond,Q105100597
+10132,sw,true,2021,adventure,Tantalus Media,11,The Legend of Zelda: Skyward Sword HD,Q105560569
+10133,sw,true,2022,sim,Koei Tecmo Games,19,Ultra Kaiju Monster Rancher,Q113493729
+10134,sw,true,2018,sim,Nintendo,19,Nintendo Labo Toy-Con 02 Robot Kit,Q116764426
+10135,sw,true,2018,sim,Nintendo,19,Nintendo Labo Toy-Con 01 Variety Kit,Q116765033
+10136,sw,true,2024,platformer,SEGA,7,Super Monkey Ball: Banana Rumble,Q124629204
+10137,sw,true,2017,puzzle,SFB Games,2,"Snipperclips: Cut It Out, Together!",Q28312055
+10138,sw,true,2018,sport,Imagineer,18,Fitness Boxing,Q60747960
+10139,sw,false,2019,puzzle,HAL Laboratory,2,BoxBoy! + BoxGirl!,Q62083522
+10140,sw,true,2019,action,Brace Yourself Games,6,Cadence of Hyrule: Crypt of the NecroDancer Featuring The Legend of Zelda,Q62128701
+10141,sw,false,2019,puzzle,Tarsier Studios,2,The Stretchers,Q76747792
+10142,sw,true,2020,strategy,Nintendo / Eighting,14,Pikmin 3 Deluxe,Q100000040
+10143,sw,true,2021,platformer,Nintendo EPD,7,Super Mario 3D World + Bowser's Fury,Q105106422
+10144,sw,true,2021,sim,Nintendo EPD,19,Game Builder Garage,Q106725413
+10145,sw,true,2021,rpg,Grezzo,22,Miitopia,Q110801459
+10146,sw,true,2022,sport,Imagineer,18,Fitness Boxing: Fist of the North Star,Q115827872
+10147,sw,true,2018,rpg,Square Enix / h.a.n.d.,22,The World Ends with You: Final Remix,Q120838532
+10148,sw,true,2024,adventure,Tantalus Media,11,Luigi's Mansion 2 HD,Q121792853
+10149,sw,true,2024,adventure,Arc System Works,11,Another Code: Recollection,Q122666151
+10150,sw,true,2024,sport,Imagineer,18,Fitness Boxing feat. Hatsune Miku,Q124302322
+10151,sw,true,2025,platformer,Forever Entertainment,7,Donkey Kong Country Returns HD,Q126723063
+10152,sw,true,2024,action,Imagineer,6,Disney Music Parade: Encore,Q129972156
+10153,sw,true,2019,platformer,Nintendo EPD,7,New Super Mario Bros. U Deluxe,Q56809272
+10154,sw,true,2018,action,Omega Force / Team Ninja,6,Hyrule Warriors: Definitive Edition,Q63972445
+10155,sw2,false,2026,mystery,Atlantis Studio,8,Beyond the Dark: Nightwatch,Q140042327
+10156,sw2,false,2025,sim,Oink Games,19,Chillin' by the Fire,Q135579891
+10157,sw2,false,2026,action,Alim,6,Chit Chat Party!,Q141497549
+10158,sw2,true,2026,sim,ParityBit / Game Addict,19,Derby Stallion 2,Q140167853
+10159,sw2,true,2025,puzzle,SEGA,2,Puyo Puyo Tetris 2S,Q133807492
+10160,sw2,true,2025,action,Omega Force,6,Wild Hearts S,Q133805775
+10161,sw,true,2023,sim,syn Sophia,19,Fashion Dreamer,Q116734039
+10162,sw,true,2020,rpg,Atlus / Intelligent Systems,22,Tokyo Mirage Sessions ♯FE Encore,Q96005021
+10163,sw,true,2019,puzzle,Arika,2,Tetris 99,Q61721841
+10164,sw,true,2021,sport,Camelot Software Planning,18,Mario Golf: Super Rush,Q105552962
+10165,sw,true,2017,racing,Shin'en Multimedia,16,Fast RMX,Q28426089
+10166,sw,true,2020,rpg,Cygames,22,Shadowverse: Champion's Battle,Q108571432
+10167,sw,true,2021,rpg,Atlus,22,Shin Megami Tensei V,Q44379841
+10168,sw,true,2018,action,DMM Games,6,Gal Metal,Q86729265
+10169,sw,true,2019,adventure,Design Factory / Otomate,11,Café Enchanté,Q107284478
+10170,sw,true,2023,adventure,Design Factory / Otomate,11,9 R.I.P.,Q125506015
+10171,sw,false,2022,sport,Sidebar Games,18,Sports Story,Q112704945

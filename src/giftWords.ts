@@ -809,10 +809,10 @@ export const giftWords: Record<string, [string, string, string, string]> = {
     'Anleitung und Beispiele',
   ],
   gxAccess: [
-    'El asistente puede consultar tu colección y tus deseos por edición. Las notas, fotos, precios pagados, presupuestos personales y reservas quedan fuera.',
-    'The assistant can read your library and edition wishes. Notes, photos, prices paid, personal budgets and reservations stay private.',
-    'L’assistant peut lire ta bibliothèque et tes souhaits par édition. Notes, photos, prix payés, budgets privés et réservations sont exclus.',
-    'Der Assistent kann deine Sammlung und Editionswünsche lesen. Notizen, Fotos, gezahlte Preise, persönliche Budgets und Reservierungen bleiben privat.',
+    'El asistente puede consultar tu colección, deseos y perfiles. El acceso a notas, importes, detalles de copias, anuncios e IGDB se configura por separado. Las fotos privadas y las reservas quedan fuera.',
+    'The assistant can read your library, wishes and profiles. Choose separately whether to grant access to notes, amounts, copy details, listings and IGDB. Private photos and reservations stay hidden.',
+    'L’assistant peut consulter ta collection, tes souhaits et tes profils. Tu décides séparément de l’accès aux notes, aux montants, aux détails des exemplaires, aux annonces et à IGDB. Les photos privées et les réservations restent masquées.',
+    'Der Assistent kann deine Sammlung, Wünsche und Profile lesen. Den Zugriff auf Notizen, Beträge, Exemplardetails, Angebote und IGDB erlaubst du jeweils einzeln. Private Fotos und Reservierungen bleiben verborgen.',
   ],
   gxShowSteam: [
     'Identificar los juegos de Steam en PC',

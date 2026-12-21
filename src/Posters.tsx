@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { ImageIcon, Search } from 'lucide-react'
+import { CoverWarnings } from './AssistReview'
 import { hardware, type Game } from './library'
 import { useApp } from './context'
 import { api } from './api'
@@ -59,7 +60,14 @@ export function TitleCover({ g, small }: { g: Pick<Game, 'name'> & Partial<Game>
   )
 }
 
-type Entry = { title: string; image: string; year: number; systems: string[] }
+type Entry = {
+  title: string
+  image: string
+  year: number
+  systems: string[]
+  flags: string[]
+  regions?: string[]
+}
 export function CoverOptions({
   game,
   change,
@@ -71,6 +79,9 @@ export function CoverOptions({
 }) {
   const { t, session } = useApp()
   const [results, show] = useState<Entry[]>()
+  const [selected, pick] = useState(game.copies[0]?.id || '')
+  const [strict, exact] = useState(false)
+  const copy = game.copies.find((c) => c.id === selected)
   const [busy, setBusy] = useState(false)
   const [error, warn] = useState(false)
   const url = (k: string) => '/api/v1/covers/igdb/' + encodeURIComponent(k)
@@ -80,7 +91,14 @@ export function CoverOptions({
     warn(false)
     try {
       if (!item) {
-        const r = await api<{ results: Entry[] }>('/api/v1/covers/search', { title: game.name })
+        const r = await api<{ results: Entry[] }>('/api/v1/covers/search', {
+          title: game.name,
+          system: copy?.sys || (game.platforms.length === 1 ? game.platforms[0] : ''),
+          year: game.year,
+          edition: copy?.edition,
+          region: copy?.region,
+          strict,
+        })
         show(r.results)
       } else {
         const response = await fetch(url(item.image), { signal: AbortSignal.timeout(15000) })
@@ -125,6 +143,38 @@ export function CoverOptions({
               IGDB ↗
             </a>
           </p>
+          {game.copies.length > 0 && (
+            <label className="gx-field">
+              {t('axCompareCopy')}
+              <select
+                disabled={busy}
+                value={selected}
+                onChange={(e) => {
+                  pick(e.target.value)
+                  show(undefined)
+                }}
+              >
+                <option value="">{t('gxAnyEdition')}</option>
+                {game.copies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {[hardware(c.sys).short, c.edition, c.region, t(c.kind)].filter(Boolean).join(' · ')}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="gx-check">
+            <input
+              type="checkbox"
+              checked={strict}
+              disabled={busy}
+              onChange={(e) => {
+                exact(e.target.checked)
+                show(undefined)
+              }}
+            />
+            {t('axExact')}
+          </label>
           <button
             type="button"
             disabled={busy || !game.name.trim()}
@@ -142,6 +192,12 @@ export function CoverOptions({
               <span>
                 {item.title} · {item.year || ''}
                 <small>{item.systems.join(' · ')}</small>
+                {item.regions?.length ? (
+                  <small>
+                    {t('gxRegion')} · {item.regions.join(', ')}
+                  </small>
+                ) : null}
+                <CoverWarnings flags={item.flags || []} />
               </span>
             </button>
           ))}

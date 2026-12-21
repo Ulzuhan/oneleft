@@ -58,12 +58,19 @@ export type Proposal = {
 }
 export type HistoryItem = {
   id: string
-  kind: 'batch' | 'move' | 'correction' | 'merge' | 'revision' | 'copy'
+  kind: 'batch' | 'move' | 'correction' | 'merge' | 'revision' | 'copy' | 'covers' | 'metadata'
   at: number
   count: number
   decisions?: number
 }
+export type ExtraAccess = Record<'copies' | 'notes' | 'money' | 'listings' | 'igdb', boolean>
+export type Assignment = { id: string; name: string; connection: string; kind: string; expires: number }
+export type AssistTask = Assignment & { operation: string }
 export type Network = {
+  tasks?: AssistTask[]
+  access?: Record<string, ExtraAccess>
+  files?: Assignment[]
+  igdb?: boolean
   drafts?: Proposal[]
   history?: HistoryItem[]
   connections: Connection[]

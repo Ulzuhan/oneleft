@@ -37,6 +37,13 @@ func configuration(path string, get func(string) string) (server.Config, string,
 		if e != nil || u.Hostname() != "127.0.0.1" || u.Port() == "" || u.Scheme != "http" || u.String() != "http://"+u.Host {
 			return c, "", errors.New("loopback origin required for -config")
 		}
+		// Keep local fixtures offline by default, even in a shell used for deployments.
+		if get("ONELEFT_LOCAL_IGDB") == "1" {
+			c.IGDBClient, c.IGDBSecret = get("ONELEFT_IGDB_CLIENT_ID"), get("ONELEFT_IGDB_CLIENT_SECRET")
+			if c.IGDBClient == "" || c.IGDBSecret == "" {
+				return c, "", errors.New("local IGDB needs both provider settings")
+			}
+		}
 		return c, u.Host, nil
 	}
 	c = server.Config{
@@ -60,6 +67,16 @@ func configuration(path string, get func(string) string) (server.Config, string,
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "version" {
 		os.Stdout.WriteString(version + "\n")
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "check-igdb" {
+		ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
+		err := server.CheckIGDB(ctx, os.Getenv("ONELEFT_IGDB_CLIENT_ID"), os.Getenv("ONELEFT_IGDB_CLIENT_SECRET"))
+		cancel()
+		if err != nil {
+			log.Fatal(err)
+		}
+		os.Stdout.WriteString("IGDB authentication, search and JPEG OK\n")
 		return
 	}
 	if len(os.Args) == 2 && os.Args[1] == "healthcheck" {

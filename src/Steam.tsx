@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FileUp, Gamepad2, LockKeyhole, Search } from 'lucide-react'
 import { Modal, useApp } from './context'
 import { api, Fault } from './api'
+import { FileDelegate } from './AssistAccess'
 import { norm } from './library'
 import { type Item, parseFile } from './steamFiles'
 type Row = Item & {
@@ -234,6 +235,15 @@ export function Steam() {
         </>
       ) : (
         <>
+          <FileDelegate
+            kind="steam"
+            id={preview.id}
+            disabled={busy}
+            assigned={() => {
+              key.current = ''
+              close()
+            }}
+          />
           <div className="apart">
             <div className="mini muted">
               {t(

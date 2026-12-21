@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -16,7 +17,7 @@ import (
 // target. Use the immutable ID even if a vanity alias was chosen.
 func (s *Server) publicTarget(r *http.Request, owner, item string) (string, error) {
 	var raw []byte
-	e := s.db.QueryRowContext(r.Context(), `SELECT config FROM showcases WHERE id=? AND audience='public' AND (?='' OR owner=?)`, r.PathValue("id"), owner, owner).Scan(&raw)
+	e := s.db.QueryRowContext(r.Context(), `SELECT config FROM showcases WHERE id=? AND audience='public' AND (expires=0 OR expires>?) AND (?='' OR owner=?)`, r.PathValue("id"), now(), owner, owner).Scan(&raw)
 	if e != nil {
 		return "", e
 	}
@@ -78,34 +79,42 @@ func (s *Server) shorten(w http.ResponseWriter, r *http.Request, u user) error {
 	if !s.allowed("linkup:"+u.owner, 10) {
 		return errLimit
 	}
+	short, e := s.shortLink(r.Context(), dest, in.Key)
+	if e != nil {
+		return e
+	}
+	respond(w, 201, m{"url": short})
+	return nil
+}
+func (s *Server) shortLink(ctx context.Context, dest, key string) (string, error) {
 	// A development instance must never send a credential or a localhost URL
 	// to production. Tests inject a local transport.
 	if s.client == nil || s.local() && s.client.Transport == nil {
-		return errTemporary
+		return "", errTemporary
 	}
 	client := *s.client
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	client.Jar = nil
 	b := encoded(m{"url": dest, "title": "OneLeft", "redirect_type": 302})
-	req, e := http.NewRequestWithContext(r.Context(), "POST", linkUpOrigin+"/api/links", bytes.NewReader(b))
+	req, e := http.NewRequestWithContext(ctx, "POST", linkUpOrigin+"/api/links", bytes.NewReader(b))
 	if e != nil {
-		return errTemporary
+		return "", errTemporary
 	}
-	req.Header.Set("Authorization", "Bearer "+in.Key)
+	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Content-Type", "application/json")
 	res, e := client.Do(req)
 	if e != nil {
-		return errTemporary
+		return "", errTemporary
 	}
 	defer res.Body.Close()
 	if res.StatusCode == 401 || res.StatusCode == 403 {
-		return errForbidden
+		return "", errForbidden
 	}
 	if res.StatusCode == 429 {
-		return errLimit
+		return "", errLimit
 	}
 	if res.StatusCode != 201 {
-		return errTemporary
+		return "", errTemporary
 	}
 	var v struct {
 		Short string `json:"short_url"`
@@ -116,8 +125,7 @@ func (s *Server) shorten(w http.ResponseWriter, r *http.Request, u user) error {
 	}
 	if json.NewDecoder(io.LimitReader(res.Body, 64<<10)).Decode(&v) != nil || !slugForm.MatchString(v.Link.Slug) ||
 		v.Short != linkUpOrigin+"/"+v.Link.Slug || v.Link.Target != dest {
-		return errTemporary
+		return "", errTemporary
 	}
-	respond(w, 201, m{"url": v.Short})
-	return nil
+	return v.Short, nil
 }

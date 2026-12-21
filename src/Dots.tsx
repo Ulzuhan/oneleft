@@ -40,6 +40,8 @@ import {
 } from './mcp'
 
 import { ReviewBatches, Revise, Drafts, attributes } from './Review'
+import { ExtraGrants, FileGrant, activityLabel } from './AssistAccess'
+import { TaskInbox } from './AssistReview'
 import { HistoryPanel } from './History'
 const events = 'library-connections'
 function refresh() {
@@ -52,7 +54,11 @@ function useNetwork() {
   const settled = useRef(new Set<string>())
   function dismiss(id: string) {
     settled.current.add(id)
-    load((prev) => ({ ...prev, proposals: prev.proposals.filter((p) => p.id !== id) }))
+    load((prev) => ({
+      ...prev,
+      tasks: prev.tasks?.filter((p) => p.id !== id),
+      proposals: prev.proposals.filter((p) => p.id !== id),
+    }))
   }
   useEffect(() => {
     let live = true,
@@ -64,7 +70,7 @@ function useNetwork() {
         client = connected()
       waiting = true
       try {
-        const network = await api<Network>('/api/v1/connections?review=3')
+        const network = await api<Network>('/api/v1/connections?review=4')
         if (live && request === last) {
           if (
             client &&
@@ -73,7 +79,11 @@ function useNetwork() {
           )
             forget()
           const valid = network.proposals.filter((p) => typeof p?.id === 'string' && p.id.length > 0)
-          load({ ...network, proposals: valid.filter((p) => !settled.current.has(p.id)) })
+          load({
+            ...network,
+            tasks: network.tasks?.filter((p) => !settled.current.has(p.id)),
+            proposals: valid.filter((p) => !settled.current.has(p.id)),
+          })
           setReady(true)
           warn(valid.length !== network.proposals.length)
         }
@@ -312,7 +322,8 @@ async function remove(id: string) {
   if (connected()?.connection_id === id) forget()
   refresh()
 }
-function ConnectionRow({ item }: { item: Connection }) {
+function ConnectionRow({ item, data }: { item: Connection; data: Network }) {
+  const initial = data.access?.[item.id]
   const { t, toast, lang } = useApp()
   const [prompt, ask] = useState(false)
   const [pending, wait] = useState(false)
@@ -348,6 +359,18 @@ function ConnectionRow({ item }: { item: Connection }) {
         </small>
         <small>{t('expiresAt', fmt(item.until))}</small>
         <small>{item.used ? t('usedAt', fmt(item.used)) : t('unused')}</small>
+        {initial && !item.local && (
+          <ExtraGrants
+            key={JSON.stringify(initial)}
+            initial={initial}
+            client={item}
+            available={!!data.igdb}
+            refresh={refresh}
+            pending={
+              [...(data.tasks || []), ...(data.files || [])].filter((v) => v.connection === item.id).length
+            }
+          />
+        )}
         {item.scope.includes('library.write') && !item.local && (
           <>
             <label className="gx-check gx-perm">
@@ -405,7 +428,7 @@ function API() {
             {t('genToken')}
           </button>
           {data.connections.length ? (
-            data.connections.map((c) => <ConnectionRow key={c.id} item={c} />)
+            data.connections.map((c) => <ConnectionRow key={c.id} item={c} data={data} />)
           ) : (
             <p className="muted">{t('noClients')}</p>
           )}
@@ -468,7 +491,7 @@ function API() {
               <b>{ev.name}</b>
               <small>{new Date(ev.at * 1000).toLocaleString(locale(lang))}</small>
             </div>
-            <span className="tag">{t('ev_' + ev.event)}</span>
+            <span className="tag">{activityLabel(t, ev.event)}</span>
           </div>
         ))
       ) : (
@@ -893,7 +916,20 @@ export function Dots() {
             </span>
           ))}
       </div>
-      {ready && !data.proposals.length && !issue && !outOfSync && (
+      {data.files?.map((file) => (
+        <FileGrant file={file} key={file.id} refresh={refresh} />
+      ))}
+      {ready && (
+        <TaskInbox
+          tasks={data.tasks || []}
+          onDone={(id, changed) => {
+            dismiss(id)
+            refresh()
+            if (changed) void sync(true)
+          }}
+        />
+      )}
+      {ready && !data.tasks?.length && !data.proposals.length && !issue && !outOfSync && (
         <section className="panel dots-inbox" tabIndex={-1} aria-labelledby="inbox-title">
           <div className="between">
             <h2 id="inbox-title">{t(allowPhotos ? 'queueEmpty' : 'noConnector')}</h2>

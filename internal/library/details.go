@@ -5,7 +5,8 @@ import (
 	"slices"
 )
 
-// Details never flow to the public projection or to a connector read response.
+// Details stay out of public profiles. Connections need the owner's additional
+// inventory permission to read copy details.
 type Details struct {
 	Added    int64  `json:"added,omitempty"`
 	Region   string `json:"region,omitempty"`

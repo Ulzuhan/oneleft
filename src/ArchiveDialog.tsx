@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Download, FileUp, FolderLock } from 'lucide-react'
 import { Modal, useApp } from './context'
 import { api, Fault } from './api'
+import { FileDelegate } from './AssistAccess'
 import { parseArchive } from './archive'
 
 import { hardware, type System } from './library'
@@ -130,20 +131,25 @@ export function ArchiveDialog() {
       set(false)
     }
   }
+  async function stageImages() {
+    if (!plan || changed || version !== acc.version) throw new Fault(409)
+    for (let i = done; i < plan.files.length; i++) {
+      if (!live.current) return
+      const id = plan.files[i]
+      const image = blobs.current.get('photos/' + id + '.jpg')
+      if (!image) throw Error()
+      await api(base + plan.id + '/photo/' + id, image)
+      progress(i + 1)
+    }
+    if (!live.current) return
+  }
   async function restore() {
     if (!plan || changed || version !== acc.version || busy) return
     set(true)
     warn('')
     let applying = false
     try {
-      for (let i = done; i < plan.files.length; i++) {
-        if (!live.current) return
-        const id = plan.files[i]
-        const image = blobs.current.get('photos/' + id + '.jpg')
-        if (!image) throw Error()
-        await api(base + plan.id + '/photo/' + id, image)
-        progress(i + 1)
-      }
+      await stageImages()
       if (!live.current) return
       applying = true
       await api(base + plan.id + '/apply', { version })
@@ -249,6 +255,26 @@ export function ArchiveDialog() {
         ) : (
           summary && (
             <>
+              {!changed && (
+                <FileDelegate
+                  kind="restore"
+                  key={plan.id}
+                  id={plan.id}
+                  disabled={busy}
+                  prepare={async () => {
+                    set(true)
+                    try {
+                      await stageImages()
+                    } finally {
+                      set(false)
+                    }
+                  }}
+                  assigned={() => {
+                    staged.current = ''
+                    close()
+                  }}
+                />
+              )}
               <h3>{t(summary.fresh ? 'preview' : 'archiveAdditions')}</h3>
               <p>{t(summary.fresh ? 'restoreNew' : 'restoreExisting')}</p>
               <div className="restore-data" aria-live="polite">

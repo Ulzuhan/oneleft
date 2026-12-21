@@ -232,7 +232,8 @@ func (s *Server) directory(w http.ResponseWriter, r *http.Request) {
  json_extract(CAST(s.config AS TEXT),'$.owned') + json_array_length(CAST(s.config AS TEXT),'$.items'),
  'showcase',json_extract(CAST(s.config AS TEXT),'$.label'),s.stamp
  FROM showcases s JOIN owners o ON s.owner=o.owner WHERE s.audience='public' AND length(o.authorization)>0
- ) ORDER BY stamp DESC LIMIT 100`)
+ AND (s.expires=0 OR s.expires>?) AND coalesce(json_extract(CAST(s.config AS TEXT),'$.unlisted'),0)=0
+ ) ORDER BY stamp DESC LIMIT 100`, now())
 	if e != nil {
 		bad(w, e)
 		return
@@ -300,41 +301,45 @@ func (s *Server) refreshShare(w http.ResponseWriter, r *http.Request, u user) er
 	ctx := r.Context()
 	var out m
 	err := s.transaction(ctx, func(tx *sql.Tx) error {
-		var old []byte
-		input := shareInput{IDs: in.IDs, Reviews: in.Reviews, Version: in.Version}
-		if e := tx.QueryRow("SELECT audience,invite,scope,snapshot FROM shares WHERE id=? AND owner=?", id, u.owner).Scan(&input.Audience, &input.Invite, &input.Scope, &old); e != nil {
-			return e
-		}
-		if input.Audience == "invite" && !handlePattern.MatchString(input.Invite) {
-			return conflict
-		}
-		rec, e := load(ctx, tx, u.owner)
-		if e != nil {
-			return e
-		}
-		if rec.Version != in.Version {
-			return conflict
-		}
-		next, e := project(&rec.Library, input)
-		if e != nil {
-			return e
-		}
-		raw := encoded(next)
-		revision := hash("publish/" + id + "/" + hash(string(old)) + "/" + hash(string(encoded(input))) + "/" + hash(string(raw)))
-		if in.Revision == "" {
-			out = m{"revision": revision, "before": json.RawMessage(old), "after": next}
-			return nil
-		}
-		if in.Revision != revision {
-			return conflict
-		}
-		_, e = tx.Exec("UPDATE shares SET label=?,snapshot=? WHERE owner=? AND id=?", next.Label, raw, u.owner, id)
-		out = m{"saved": true}
-		return e
+		return refreshSnapshot(ctx, tx, u.owner, id, in.Version, in.IDs, in.Reviews, in.Revision, &out)
 	})
 	if err != nil {
 		return err
 	}
 	compressed(w, r, out)
 	return nil
+}
+
+func refreshSnapshot(ctx context.Context, tx *sql.Tx, owner, id string, version int, ids []int, reviews bool, proof string, out *m) error {
+	var old []byte
+	input := shareInput{IDs: ids, Reviews: reviews, Version: version}
+	if e := tx.QueryRow("SELECT audience,invite,scope,snapshot FROM shares WHERE id=? AND owner=?", id, owner).Scan(&input.Audience, &input.Invite, &input.Scope, &old); e != nil {
+		return e
+	}
+	if input.Audience == "invite" && !handlePattern.MatchString(input.Invite) {
+		return conflict
+	}
+	rec, e := load(ctx, tx, owner)
+	if e != nil {
+		return e
+	}
+	if rec.Version != version {
+		return conflict
+	}
+	next, e := project(&rec.Library, input)
+	if e != nil {
+		return e
+	}
+	raw := encoded(next)
+	revision := hash("publish/" + id + "/" + hash(string(old)) + "/" + hash(string(encoded(input))) + "/" + hash(string(raw)))
+	if proof == "" {
+		*out = m{"revision": revision, "before": json.RawMessage(old), "after": next}
+		return nil
+	}
+	if proof != revision {
+		return conflict
+	}
+	_, e = tx.Exec("UPDATE shares SET label=?,snapshot=? WHERE owner=? AND id=?", next.Label, raw, owner, id)
+	*out = m{"saved": true}
+	return e
 }

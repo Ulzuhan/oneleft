@@ -211,14 +211,9 @@ func (s *Server) saveFindings(ctx context.Context, c grant, in findingBatch) (m,
 	}
 	items := []offerInput{}
 	for _, f := range in.Findings {
-		sys, ok := platform.Resolve(f.System)
-		if !ok || f.Kind == "" {
-			return nil, invalid
-		}
-		v := offerInput{
-			edition: edition{Title: f.Title, Ref: f.Ref, Sys: sys, Kind: f.Kind, Edition: f.Edition, Region: f.Region, Language: f.Language, Medium: f.Medium, Box: f.Box, Condition: f.Condition},
-			quote:   quote{Price: f.Price, Shipping: f.Shipping, Fees: f.Fees, Currency: f.Currency, State: f.State},
-			URL:     f.URL, Listing: f.Listing, Uncertain: f.Uncertain,
+		v, err := f.input()
+		if err != nil {
+			return nil, err
 		}
 		if v.validate() != nil || findListing(itemsAsOffers(items), v) >= 0 {
 			return nil, invalid
@@ -310,4 +305,17 @@ func (s *Server) giftWrite(ctx context.Context, c grant, key, op string, input a
 		return logEvent(tx, c.owner, c.label, op)
 	})
 	return out, err
+}
+
+func (f finding) input() (offerInput, error) {
+	sys, ok := platform.Resolve(f.System)
+	if !ok || f.Kind == "" {
+		return offerInput{}, invalid
+	}
+	v := offerInput{
+		edition: edition{Title: f.Title, Ref: f.Ref, Sys: sys, Kind: f.Kind, Edition: f.Edition, Region: f.Region, Language: f.Language, Medium: f.Medium, Box: f.Box, Condition: f.Condition},
+		quote:   quote{Price: f.Price, Shipping: f.Shipping, Fees: f.Fees, Currency: f.Currency, State: f.State},
+		URL:     f.URL, Listing: f.Listing, Uncertain: f.Uncertain,
+	}
+	return v, v.validate()
 }

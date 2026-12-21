@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"net/http"
@@ -74,27 +75,7 @@ func (s *Server) importItems(w http.ResponseWriter, r *http.Request, u user) err
 	ctx := r.Context()
 	var result steam.Result
 	e := s.transaction(ctx, func(tx *sql.Tx) error {
-		var ver int
-		var b []byte
-		if e := tx.QueryRow("DELETE FROM imports WHERE id=? AND owner=? AND expires>? RETURNING version,items", hash(in.ID), u.owner, now()).Scan(&ver, &b); e != nil {
-			return e
-		}
-		rec, e := load(ctx, tx, u.owner)
-		if e != nil {
-			return e
-		}
-		if ver != rec.Version {
-			return conflict
-		}
-		var p steam.Preview
-		if e = json.Unmarshal(b, &p); e != nil {
-			return e
-		}
-		result, e = steam.Apply(&rec.Library, p, in.Selected)
-		if e != nil {
-			return e
-		}
-		return rec.persist(tx, u.owner)
+		return applySteam(ctx, tx, u.owner, hash(in.ID), in.Selected, &result)
 	})
 	if e != nil {
 		return e
@@ -108,4 +89,28 @@ func (s *Server) discard(w http.ResponseWriter, r *http.Request, u user) error {
 	}
 	w.WriteHeader(204)
 	return nil
+}
+
+func applySteam(ctx context.Context, tx *sql.Tx, owner, source string, selected []steam.Selection, result *steam.Result) error {
+	var ver int
+	var b []byte
+	if e := tx.QueryRow("DELETE FROM imports WHERE id=? AND owner=? AND expires>? RETURNING version,items", source, owner, now()).Scan(&ver, &b); e != nil {
+		return e
+	}
+	rec, e := load(ctx, tx, owner)
+	if e != nil {
+		return e
+	}
+	if ver != rec.Version {
+		return conflict
+	}
+	var p steam.Preview
+	if e = json.Unmarshal(b, &p); e != nil {
+		return e
+	}
+	*result, e = steam.Apply(&rec.Library, p, selected)
+	if e != nil {
+		return e
+	}
+	return rec.persist(tx, owner)
 }

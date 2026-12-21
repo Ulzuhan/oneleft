@@ -29,6 +29,7 @@ import { Gifts } from './GiftDashboard'
 import { PublicGifts } from './GiftPublic'
 import './style.css'
 import './connected.css'
+import './assist.css'
 import './collection.css'
 import './gifts.css'
 
@@ -96,7 +97,13 @@ const updateUrl = (r: Route, replace = true, overlay?: Overlay) => {
   if (r.filter) p.set('filter', r.filter)
   if (r.phys) p.set('goal', 'physical')
   if (r.list) p.set('list', r.list)
-  if (overlay?.type === 'steam' || overlay?.type === 'add') p.set('panel', overlay.type)
+  if (r.page !== 'dots') {
+    p.delete('task')
+    p.delete('connection')
+  }
+  if (overlay?.type !== 'api') p.delete('connection')
+  if (overlay?.type === 'steam' || overlay?.type === 'add' || overlay?.type === 'archive')
+    p.set('panel', overlay.type)
   if (u.href !== location.href) {
     if (replace) history.replaceState(null, '', u)
     else history.pushState(null, '', u)
@@ -106,7 +113,8 @@ function panel(): Overlay[] {
   const p = query().get('panel')
   if (p === 'add')
     return [{ type: 'add', sys: fromUrl().system, scope: query().get('title')?.slice(0, 120) }]
-  return p === 'steam' ? [{ type: p }] : []
+  if (query().get('page') === 'dots' && query().has('connection')) return [{ type: 'api' }]
+  return p === 'steam' || p === 'archive' ? [{ type: p }] : []
 }
 function App() {
   const share = query().get('share'),

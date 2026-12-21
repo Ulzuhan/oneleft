@@ -52,6 +52,10 @@ func Normalize(s string) string {
 // Supplement missing regional release names without changing the CC0
 // source file, its checksum or a player's preferred title.
 var regionalTitles = map[string][]string{
+	"Q133567956": {"Rhythm Tengoku Miracle Stars"},
+	"Q105100597": {"Buddy Mission BOND", "バディミッション BOND"},
+	"Q28312055":  {"Snipperclips Cut It Out Together", "Snipperclips Zusammen schneidet man am besten ab"},
+	"Q85879320":  {"Brain Training del Dr. Kawashima para Nintendo Switch", "Programme d’entraînement cérébral du Dr Kawashima pour Nintendo Switch", "Dr. Kawashimas Gehirn-Jogging für Nintendo Switch"},
 	"Q54497780":  {"Pokémon Let's Go Pikachu", "Pokémon Let's Go Pikachu!"},
 	"Q54498208":  {"Pokémon Let's Go Évoli", "Pokémon Let's Go Evoli", "Pokémon Let's Go Eevee"},
 	"Q61951031":  {"Pokémon Schwert"},
@@ -76,6 +80,14 @@ var entries = sync.OnceValue(func() *index {
 		a := strings.Split(row, "\t")
 		if len(a) < 7 {
 			panic("invalid game record")
+		}
+		// The CC0 snapshot links this game to unrelated console releases.
+		// Correct discovery and filtering while retaining any saved copy data.
+		if a[0] == "Q105552962" {
+			a[2] = "sw"
+			a[3] = "sport"
+			a[4] = "Camelot Software Planning"
+			row = strings.Join(a, "\t")
 		}
 		i := len(x.records)
 		x.ref[a[0]] = i

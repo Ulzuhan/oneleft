@@ -115,3 +115,19 @@ func TestSearchByYearAndAlias(t *testing.T) {
 		t.Fatal("year ignored")
 	}
 }
+func TestReviewedSwitchPlatformAndAliases(t *testing.T) {
+	for q, ref := range map[string]string{"Mario Golf Super Rush": "Q105552962", "Rhythm Paradise Groove": "Q133567956", "Rhythm Heaven Groove": "Q133567956", "Brain Training del Dr. Kawashima": "Q85879320", "Snipperclips Cut It Out Together": "Q28312055"} {
+		rows, total := Search(q, "sw", 0, 1)
+		if total < 1 || len(rows) != 1 || rows[0].Ref != ref {
+			t.Fatal(q, rows)
+		}
+	}
+	for _, sys := range []string{"ps5", "x360", "pc"} {
+		rows, _ := Search("Mario Golf Super Rush", sys, 0, 20)
+		for _, v := range rows {
+			if v.Ref == "Q105552962" {
+				t.Fatal(sys)
+			}
+		}
+	}
+}
