@@ -2098,6 +2098,10 @@ svg.oneleft,
   place-items: center;
   flex: none;
 }
+.service.games {
+  color: light-dark(#4e37af, #a999ff);
+  background: #8976ed22;
+}
 .service.oneleft {
   background: color-mix(in srgb, var(--brand) 15%, transparent);
 }

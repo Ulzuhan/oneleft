@@ -40,7 +40,8 @@
       "administrator": "Administrator",
       "links": "Links",
       "fallback": "Content in English",
-      "oneleft.desc": "Game library"
+      "oneleft.desc": "Game library",
+      "games.desc": "Playable demos"
     },
     "es": {
       "apps": "Cambiar de aplicación",
@@ -76,7 +77,8 @@
       "administrator": "Administrador",
       "links": "Enlaces",
       "fallback": "Contenido en inglés",
-      "oneleft.desc": "Biblioteca de videojuegos"
+      "oneleft.desc": "Biblioteca de videojuegos",
+      "games.desc": "Demos jugables"
     },
     "fr": {
       "apps": "Changer d’application",
@@ -112,7 +114,8 @@
       "administrator": "Administrateur",
       "links": "Liens",
       "fallback": "Contenu en anglais",
-      "oneleft.desc": "Bibliothèque de jeux"
+      "oneleft.desc": "Bibliothèque de jeux",
+      "games.desc": "Démos jouables"
     },
     "de": {
       "apps": "App wechseln",
@@ -148,7 +151,8 @@
       "administrator": "Administrator",
       "links": "Links",
       "fallback": "Inhalt auf Englisch",
-      "oneleft.desc": "Spielesammlung"
+      "oneleft.desc": "Spielesammlung",
+      "games.desc": "Spielbare Demos"
     }
   },
   "services": [
@@ -224,6 +228,14 @@
       "app_path": "/",
       "project_path": "/projects/oneleft/",
       "account_id": "oneleft",
+      "in_switcher": true
+    },
+    {
+      "slug": "games",
+      "name": "Games",
+      "url": "https://games.kaicorplabs.com",
+      "app_path": "/",
+      "account_id": "games",
       "in_switcher": true
     }
   ]
