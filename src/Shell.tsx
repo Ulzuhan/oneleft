@@ -323,7 +323,7 @@ export function Apps() {
                 'tp'
               ) : (
                 <svg width="19" height="19">
-                  <use href={'/kc/icons-v1.svg#' + s.slug} />
+                  <use href={'/kc/icons-v1.svg?v=68144469#' + s.slug} />
                 </svg>
               )}
             </span>

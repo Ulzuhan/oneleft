@@ -271,7 +271,7 @@ try {
       await currentApp.waitFor()
       assert.equal(await currentApp.locator('b').innerText(), 'OneLeft')
       assert.equal(await currentApp.getAttribute('href'), '/?page=library&lang=' + lang)
-      assert.equal(await p.locator('.apps-list .entry').count(), 9)
+      assert.equal(await p.locator('.apps-list .entry').count(), 10)
       await p.waitForFunction(() => document.querySelector('.apps-list svg.oneleft').getBBox().width > 0)
       await fits('app menu')
       await p.keyboard.press('Escape')
