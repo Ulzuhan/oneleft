@@ -81,6 +81,10 @@ Older snapshots lack artwork provenance. With the owner's permission, run `/onel
 
 Run `npm run test:public` with Playwright Chromium installed to test signed-out browsing, artwork fallback and the owner's shortcuts against fixtures. After building, use `node tests/public.mjs webkit` or `node tests/public.mjs firefox` for the other engines.
 
+### Upgrading from 2.1.0
+
+Keep the same volume, key and account configuration. Take a consistent SQLite backup before the change. Start 2.1.1 with the current database to add provider artwork storage. Published pages retain their existing selection. Review older covers separately using the procedure above. For rollback, stop the new writer and run 2.1.0 with the same volume. The older build omits public covers and the additional challenge entries. Avoid edits until 2.1.1 is restored.
+
 ### Upgrading from 2.0.0
 
 Keep the volume and `ONELEFT_KEY`. Make a consistent private database backup, stop the old writer and start 2.1.0. New tables and a view live alongside the v2.0 documents. Reload all tabs, refresh the connector tool list and review permissions. Additional grants are off by default. Each existing profile retains its audience and URL.

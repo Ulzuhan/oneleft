@@ -1,6 +1,6 @@
 # Changes in OneLeft
 
-## Unreleased
+## 2.1.1 · 2026-12-21
 
 - Open the public directory without signing in. Link owners to their live collections separately from the picks preview. Count titles, copies and visible covers independently. Serve verified IGDB artwork on public pages while keeping personal uploads private. Add an opt-in check for legacy covers.
 
