@@ -77,19 +77,10 @@ func (s *Server) giftIdeas(ctx context.Context, c grant, in ideasInput) (m, erro
 	if e = s.db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM finding_grants WHERE connection=?)", c.id).Scan(&direct); e != nil {
 		return nil, e
 	}
-	seen := map[string][]*library.Game{}
-	add := func(k string, g *library.Game) {
-		if k != "" {
-			seen[k] = append(seen[k], g)
-		}
-	}
-	for i := range rec.Games {
-		g := &rec.Games[i]
-		add(g.Source, g)
-		add(catalog.TitleKey(g.Name), g)
-		for _, alias := range catalog.Labels(g.Source) {
-			add(alias, g)
-		}
+	seen := indexGiftGames(&rec)
+	art, e := artworkFor(s.db, c.owner, "public")
+	if e != nil {
+		return nil, e
 	}
 	q := catalog.TitleKey(in.Query)
 	result := []m{}
@@ -102,10 +93,7 @@ func (s *Server) giftIdeas(ctx context.Context, c grant, in ideasInput) (m, erro
 		if q != "" && !strings.Contains(key, q) && !catalog.Matches(w.Ref, q, false) {
 			continue
 		}
-		matches := seen[key]
-		if w.Ref != "" && len(seen[w.Ref]) > 0 {
-			matches = seen[w.Ref]
-		}
+		matches := seen.candidates(w.edition)
 		missing, owned := false, false
 		for _, g := range matches {
 			if !sameGame(w.edition, gameEdition(g)) {
@@ -141,9 +129,15 @@ func (s *Server) giftIdeas(ctx context.Context, c grant, in ideasInput) (m, erro
 		if total <= in.Offset || len(result) >= in.Limit {
 			continue
 		}
-		result = append(result, m{"wishId": w.ID, "title": w.Title, "system": w.Sys, "kind": w.Kind, "edition": w.Edition, "region": w.Region,
+		row := m{"wishId": w.ID, "title": w.Title, "system": w.Sys, "kind": w.Kind, "edition": w.Edition, "region": w.Region,
 			"boxLanguage": w.Language, "medium": w.Medium, "box": w.Box, "allowUsed": w.AllowUsed, "alreadyMatches": owned,
-			"missingExclusive": missing, "requiresEditionReview": w.Legacy != 0})
+			"missingExclusive": missing, "requiresEditionReview": w.Legacy != 0}
+		link := seen.status(w, art)
+		if link.GameID != 0 {
+			row["gameId"] = link.GameID
+		}
+		row["hasCover"], row["verifiedIGDB"] = link.HasCover, link.Verified
+		result = append(result, row)
 	}
 	return m{"ideas": result, "total": total, "selection": library.Release, "canSavePrivately": direct && c.scope == writeScope, "canPropose": c.scope == writeScope}, nil
 }

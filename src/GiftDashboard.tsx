@@ -18,7 +18,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { api, Fault } from './api'
-import { useApp, clipboard } from './context'
+import { Cover, useApp, clipboard } from './context'
 import { norm } from './library'
 import {
   type GiftData,
@@ -63,7 +63,8 @@ function OfferPanel({
   edit: () => void
   busy: boolean
 }) {
-  const { t, lang } = useApp()
+  const { t, lang, acc } = useApp()
+  const linked = acc.games.find((g) => g.id === data.gameIds?.[f.id])
   const wishes = data.shelf.wishes.filter((w) => !w.complete && !w.legacy && sameTitle(w, f))
   const [id, pick] = useState(f.wish || (wishes.length === 1 ? wishes[0].id : ''))
   const [audience, select] = useState(f.audience)
@@ -111,7 +112,7 @@ function OfferPanel({
     >
       <div className="gx-stack">
         <div className="gx-detail-head">
-          <Poster e={f} />
+          {linked ? <Cover g={linked} small /> : <Poster e={f} />}
           <div>
             <strong>{fullEdition(f, t) || t('gxAnyEdition')}</strong>
             <p>
@@ -242,6 +243,7 @@ export function Gifts() {
   const sequence = useRef(0),
     writing = useRef(false)
   const matches = useMemo(() => indexOwned(acc), [acc])
+  const games = useMemo(() => new Map(acc.games.map((g) => [g.id, g])), [acc.games])
   const refresh = async () => {
     const seq = ++sequence.current
     try {
@@ -327,6 +329,11 @@ export function Gifts() {
     !wish.id && route.list?.startsWith('new-')
       ? wishes.find((w) => w.legacy === Number(route.list?.slice(4))) || wish
       : wish
+  const gameFor = (id: string) => (data.gameIds?.[id] ? games.get(data.gameIds[id]) : undefined)
+  const visible = new Set(data.boards.filter((b) => b.audience === 'public').flatMap((b) => b.items))
+  const unpublished = wishes.filter(
+    (w) => !w.complete && w.audience === 'public' && !visible.has(w.id),
+  ).length
   const wishIndex = new Map(wishes.map((w) => [w.id, w]))
   const published = new Map<string, number>()
   for (const b of data.boards)
@@ -472,6 +479,17 @@ export function Gifts() {
         />
       ) : (
         <>
+          {tab === 'wishes' && unpublished > 0 && (
+            <div className="panel gx-suggestion gx-not-published">
+              <div>
+                <strong>{t('gxUnpublished', num(unpublished))}</strong>
+                <p>{t('gxUpdateHelp')}</p>
+              </div>
+              <button className="btn slim" onClick={() => section('share')}>
+                {t('gxReviewProfiles')} <ArrowRight />
+              </button>
+            </div>
+          )}
           {tab === 'wishes' &&
             lists.map((l) => {
               const list = l.wishes.map((id) => wishIndex.get(id)).filter((w) => w && !w.complete) as Wish[]
@@ -550,12 +568,24 @@ export function Gifts() {
           {tab === 'wishes' ? (
             <div className="gx-rows">
               {filtered.slice(0, n).map((w) => {
-                const check = !w.complete && matches(w),
+                const game = gameFor(w.id),
+                  check = !w.complete && matches(w),
                   attached = byWish.get(w.id) || []
 
                 return (
                   <article className="panel gx-row gx-owner" key={w.id}>
-                    <Poster e={w} />
+                    {game ? (
+                      <button
+                        type="button"
+                        className="gx-cover-link"
+                        aria-label={t('details') + ' · ' + w.title}
+                        onClick={() => open({ type: 'detail', id: game.id })}
+                      >
+                        <Cover small g={game} />
+                      </button>
+                    ) : (
+                      <Poster e={w} />
+                    )}
                     <div className="gx-row-info">
                       <h2>
                         {w.title}
@@ -614,11 +644,12 @@ export function Gifts() {
             <div className="gx-rows">
               {[...groups.values()].slice(0, n).map((list) => {
                 const f = list[0],
+                  game = gameFor(f.id),
                   check = matches(f)
                 return (
                   <article className="panel gx-group" key={f.id}>
                     <div className="gx-detail-head">
-                      <Poster e={f} />
+                      {game ? <Cover g={game} small /> : <Poster e={f} />}
                       <div>
                         <h2>{f.title}</h2>
                         <p>{fullEdition(f, t) || t('gxAnyEdition')}</p>

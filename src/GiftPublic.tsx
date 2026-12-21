@@ -535,6 +535,10 @@ export function GiftSnapshot(props: SnapshotProps) {
           Number(ideas.length > 0)
         return {
           ...g,
+          poster:
+            tab === 'wants' || !owned.length
+              ? ideas.find((w) => w.poster)?.poster
+              : owned.find((o) => o.poster)?.poster,
           ideas,
           owned,
           rank,
@@ -582,7 +586,7 @@ export function GiftSnapshot(props: SnapshotProps) {
             {published && <> · {t('gxUpdated', dayText(published, lang))}</>}
             {!!data.expires && <> · {t('gxUntil', dayText(data.expires, lang))}</>}
           </p>
-          {data.owned.some((g) => g.poster) && <ArtCredit />}
+          {(data.owned.some((g) => g.poster) || data.wishes.some((w) => w.poster)) && <ArtCredit />}
         </div>
         <div className="gx-deck" aria-hidden="true">
           <div>

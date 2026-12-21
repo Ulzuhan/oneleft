@@ -44,6 +44,9 @@ func (h *giftShelf) narrow(ctx context.Context, tx *sql.Tx, owner string) (int, 
 				return true
 			}
 			cur := giftIdea(*v, b.Codes)
+			// The poster is attached at publication. An unrelated shelf edit
+			// must neither drop this wish nor replace its reviewed artwork.
+			old.Poster = ""
 			old.Offers = []publicOffer{}
 			return string(encoded(old)) != string(encoded(cur))
 		})
