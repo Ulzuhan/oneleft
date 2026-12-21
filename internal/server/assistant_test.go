@@ -311,6 +311,10 @@ func TestAssistCoverPreviewAndRecovery(t *testing.T) {
 	if first == "" {
 		t.Fatal("missing IGDB image")
 	}
+	publicID := artPage(t, l, true)
+	if pageArt(t, l, publicID) == "" {
+		t.Fatal("approved IGDB artwork should be available to a published page")
+	}
 	l.send(t, "a", "GET", first, nil, 200)
 	l.send(t, "", "GET", first, nil, 401)
 	l.send(t, key, "GET", first, nil, 401)
@@ -319,6 +323,8 @@ func TestAssistCoverPreviewAndRecovery(t *testing.T) {
 	l.send(t, "a", "POST", taskURL+task+"/upload", m{"gameId": 10001, "image": dataJPEG(t, 26)}, 200)
 	undo := l.accept(t, key, task, l.send(t, "a", "GET", taskURL+task, nil, 200))["undo"]
 	l.send(t, "a", "GET", first, nil, 404)
+	l.s.Sweep(t.Context())
+	l.send(t, "", "GET", "/api/v1/artwork/"+pageArt(t, l, publicID), nil, 200)
 	l.review(t, key, "propose_library_edit", m{"operation": "undo", "historyId": undo})
 	l.send(t, "a", "GET", first, nil, 200)
 	g = shelf(t, l, "a").Games[0]
@@ -445,10 +451,14 @@ func TestAssistSplitMergeAndReviewQueue(t *testing.T) {
 			t.Fatal("incorrect missing page")
 		}
 	}
-	if audit["reference"] != "https://nswitchex.com/es/#all-time-exclusives" || audit["completeCatalogue"] != false || audit["reviewed"] != ch["total"] || audit["pending"] != ch["pendingReview"] || audit["pending"].(float64) == 0 {
+	if audit["reference"] != "https://nswitchex.com/es/#all-time-exclusives" || audit["completeCatalogue"] != false || audit["reviewed"] != ch["total"] || audit["pending"] != ch["pendingReview"] || audit["pending"].(float64) != 0 || audit["overlap"] != float64(310) || audit["reviewed"] != float64(269) {
 		t.Fatal("coverage conflated")
 	}
 	got := l.send(t, "a", "POST", "/api/v1/catalogue/review", m{"system": "sw", "limit": 1}, 200)
+	if len(got["entries"].([]any)) != 0 || got["confirmed"] != false || got["completeCatalogue"] != false {
+		t.Fatal("reviewed overlap is not an entire catalogue")
+	}
+	got = l.send(t, "a", "POST", "/api/v1/catalogue/review", m{"system": "ps4", "limit": 1}, 200)
 	if len(got["entries"].([]any)) != 1 || got["confirmed"] != false {
 		t.Fatal("queue")
 	}

@@ -26,6 +26,11 @@ import {
   switchEdition,
   copyMatch,
 } from '../src/library.ts'
+assert.equal(norm('Picross S+'), norm('PICROSS S Plus'))
+assert.equal(norm('Picross S＋'), norm('Picross S Plus'))
+assert.notEqual(norm('Picross S+'), norm('Picross S'))
+assert.equal(norm('Mario + Rabbids'), norm('Mario Rabbids'))
+assert.equal(norm('1+2 Double Pack'), norm('1 2 Double Pack'))
 const app = JSON.parse(fs.readFileSync('src/catalog.json'))
 const languages = ['es', 'en', 'fr', 'de']
 for (const [key, phrases] of Object.entries(translations)) {

@@ -49,6 +49,8 @@ func (rec *record) restoreDetails(raw []byte) error {
 		rec.PreserveSwitchGoals()
 	case "2026.12-4":
 		rec.PreserveV2Goals()
+	case "2026.12-5":
+		rec.PreserveV21Goals()
 	}
 	return nil
 }

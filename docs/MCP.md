@@ -126,14 +126,14 @@ Mantén el mismo `requestId` de 8 a 96 caracteres para reintentar la misma solic
 ```
 
 3. Entrega `review_url` a la persona. Espera su decisión y consulta `proposal_status`. Si el contenido cambia, se necesita una nueva comprobación. Si la conexión se interrumpe, usa el mismo `requestId` con los mismos datos. Una solicitud distinta requiere otro identificador.
-4. Tras la aprobación, vuelve a consultar `profiles`. La página pública admite QR y la operación `linkup`. La clave de LinkUp solo se introduce en OneLeft. Si el estado indica incertidumbre, comprueba el resultado en LinkUp antes de reintentar.
+4. Tras la aprobación, vuelve a consultar `profiles`. Comprueba `titles` (títulos distintos, incluidos los deseos), `copies` (copias) y `artworkTitles` (títulos con portada publicada). Al añadir nuevas carátulas, prepara `propose_profile` con `operation:"refresh"` y la revisión vigente para que el titular revise también los demás cambios antes de publicar. La página pública admite QR y la operación `linkup`. La clave de LinkUp solo se introduce en OneLeft. Si el estado indica incertidumbre, comprueba el resultado en LinkUp antes de reintentar.
 
 ## Elegir portadas
 
 > Busca carátulas de mis juegos de Switch sin portada. Solo quiero que propongas las que correspondan a la misma edición. Deja intactas mis fotos.
 
 1. Comprueba `canSearchIGDB` y `canPropose` en `capabilities`. Si falta un permiso, dirige al titular a `ownerPages.access`. La búsqueda de carátulas se autoriza por conexión.
-2. Llama a `cover_status` con `{"system":"sw","limit":10}`. Elige un `gameId` y consulta `cover_search` con el sistema correcto. `strict:true` excluye coincidencias con diferencias o sin evidencia suficiente. La región no certifica el idioma de la imagen.
+2. En `cover_status`, `hasCover` indica una imagen guardada y `verifiedIGDB` confirma que puede usarse en una publicación pública. Para revisar las que ya existen usa `includeExisting:true`. Llama a `cover_status` con `{"system":"sw","limit":10}`. Elige un `gameId` y consulta `cover_search` con el sistema correcto. `strict:true` excluye coincidencias con diferencias o sin evidencia suficiente. La región no certifica el idioma de la imagen.
 3. Envía hasta doce propuestas juntas con `propose_covers`. Usa una referencia temporal de `cover_search`, una foto por `copyId` o `upload:true`. Este último abre el selector para el titular en OneLeft. Una URL externa o una foto pegada en el chat no son referencias válidas.
 
 ```json
@@ -147,6 +147,37 @@ Mantén el mismo `requestId` de 8 a 96 caracteres para reintentar la misma solic
 ```
 
 4. El titular comprueba las imágenes y puede omitir fichas. La sustitución requiere `replace:true`. Para deshacer una operación reciente usa su referencia de historial con `propose_library_edit`, `operation:"undo"` y `historyId`. La persona revisa de nuevo.
+
+### Portadas de packs y otras ediciones
+
+Conserva el `gameId` del juego que recibirá la imagen. Por ejemplo, si «Monster Hunter Stories 1+2 Double Pack» tiene el identificador local `100000`, busca la [ficha de la colección](https://www.igdb.com/games/monster-hunter-stories-collection) en `cover_search`.
+
+```json
+{"gameId": 100000, "system": "sw", "igdbSlug": "monster-hunter-stories-collection"}
+```
+
+Si prefieres la imagen de la primera entrega, prueba un título alternativo. Comprueba que la ficha es la versión de Switch. La [edición original](https://www.igdb.com/games/monster-hunter-stories) puede aparecer en los resultados.
+
+```json
+{"gameId": 100000, "system": "sw", "query": "Monster Hunter Stories", "year": 2024}
+```
+
+Si ya tienes un resultado para otra ficha de OneLeft, pide una referencia nueva para el pack. El servidor vuelve a comprobar las diferencias localmente. Solo admite un resultado de la misma conexión con permiso de propuestas. La referencia original y la nueva caducan al mismo tiempo, como máximo 30 minutos tras la primera búsqueda.
+
+```json
+{"gameId": 100000, "system": "sw", "fromCandidate": "CANDIDATA_DE_LA_OTRA_FICHA"}
+```
+
+En cada búsqueda usa como máximo uno de `query`, `igdbSlug` o `fromCandidate`. Para buscar en IGDB usa un título público de hasta 240 caracteres o la parte del enlace que va detrás de `/games/`. No envíes datos privados. Solo sale del servidor el título de búsqueda o el identificador público. Con `strict:true` las diferencias con la ficha de destino siguen descartándose, aunque el nombre coincida con el texto buscado. Para explorar alternativas deja `strict` desactivado y explica las diferencias de título, plataforma, año o edición antes de proponer.
+
+```json
+{
+  "requestId": "portada-pack-001",
+  "items": [{"gameId": 100000, "candidate": "CANDIDATA_PARA_EL_PACK"}]
+}
+```
+
+Envía este último objeto a `propose_covers`. La persona abre `review_url`, carga la vista previa y confirma. Solo se guarda la portada. Las copias, el título del pack, la vinculación al catálogo y la ficha de origen se conservan. Si hay una propuesta de subida manual pendiente, el titular puede descartarla y revisar la nueva. Ningún paso requiere introducir una URL de imagen.
 
 ## Continuar una importación
 

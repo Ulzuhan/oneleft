@@ -42,7 +42,11 @@ El navegador guarda una clave local para gestionar la reserva. Conserva el enlac
 
 En la ficha del juego, entra en **Editar datos del juego → Elegir portada**. Puedes subir tu imagen, reutilizar la foto de tu copia o, cuando esté habilitado, consultar [IGDB](https://www.igdb.com/). La búsqueda envía el título al proveedor. Plataforma, región, edición y año ayudan a distinguir versiones. Una coincidencia de región no garantiza el idioma de la caja. Revisa la imagen antes de guardarla.
 
-En **Dots**, abre los permisos de la conexión y activa la búsqueda en IGDB solo si quieres que la use ese asistente. Pide «Busca carátulas para diez juegos de Switch que aún no tengan una. Marca las coincidencias dudosas para que las revise». Abre el enlace de revisión, carga las imágenes que quieras comprobar y conserva las anteriores donde tengas dudas. La conexión recibe las referencias, nunca los archivos privados. Las imágenes guardadas se quedan en tu biblioteca y un cambio reciente se puede deshacer desde el historial.
+En **Dots**, abre los permisos de la conexión y activa la búsqueda en IGDB solo si quieres que la use ese asistente. Pide «Busca carátulas para diez juegos de Switch que aún no tengan una. Marca las coincidencias dudosas para que las revise». Abre el enlace de revisión, carga las imágenes que quieras comprobar y conserva las anteriores donde tengas dudas. La conexión recibe las referencias, nunca los archivos privados. Puedes deshacer un cambio reciente desde el historial. Las imágenes que subas tú son privadas. Las portadas verificadas de IGDB se pueden ver al publicar o actualizar una colección pública.
+
+## Ver la colección publicada
+
+En **Mi perfil**, abre la página publicada para ver los juegos y carátulas que recibe una visita. La vista previa de destacados solo enseña tu selección de favoritos. En la portada de OneLeft, cualquier persona puede abrir el directorio y buscar tu nombre o alias sin iniciar sesión. Los perfiles ocultos del directorio siguen accesibles por enlace. Los cambios en tu inventario requieren actualizar la publicación para añadir títulos o carátulas.
 
 ## Preparar un perfil desde el asistente
 

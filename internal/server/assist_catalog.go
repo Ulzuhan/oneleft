@@ -56,8 +56,8 @@ func (s *Server) exclusiveCatalog(ctx context.Context, c grant, q reviewQuery) (
 		items = append(items, entry)
 	}
 	result := m{"system": sys, "date": date, "compared": coverage.Compared, "singleIndex": coverage.Index, "singleIGDB": coverage.External,
-		"overlap": coverage.Matched, "pending": len(coverage.Queue), "reviewed": checked, "entries": items, "total": total, "offset": q.Offset,
-		"completeCatalogue": false, "confirmed": false, "criteria": "Unreviewed single-platform records with a unique exact normalized title and year in both sources. Ports, regional differences, incomplete data and other names can mislead. Verify editions with the publisher. Use console_challenge for reviewed goals only."}
+		"overlap": coverage.Matched, "reviewedOverlap": coverage.Matched - len(coverage.Queue), "pending": len(coverage.Queue), "reviewed": checked, "entries": items, "total": total, "offset": q.Offset,
+		"completeCatalogue": false, "confirmed": false, "criteria": "Unreviewed single-platform records with a unique exact normalized title and year in both sources. Ports, regional differences, incomplete data and other names can mislead. Zero pending only means the current overlap is reviewed. Other releases may be absent. Use console_challenge for reviewed goals and library_get for both sources when available."}
 	if sys == "sw" || sys == "sw2" {
 		result["reference"] = "https://nswitchex.com/es/#all-time-exclusives"
 		result["referenceScope"] = "Independent physical release guide for Spain. Its definition can include announced titles and cross-generation releases."

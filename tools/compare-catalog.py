@@ -13,6 +13,7 @@ import gzip
 import http.client
 import json
 import os
+import re
 from pathlib import Path
 import time
 import unicodedata
@@ -77,6 +78,7 @@ def records(headers, hardware, cutoff):
 
 
 def normalize(s):
+    s = re.sub(r"([^\W_])[+＋](?=$|[^\w+＋])", r"\1 plus ", s)
     return " ".join("".join(c if c.isalnum() else " " for c in unicodedata.normalize(
         "NFD", s.casefold()) if not unicodedata.combining(c)).split())
 

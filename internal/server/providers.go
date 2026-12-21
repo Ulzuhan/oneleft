@@ -158,11 +158,13 @@ func (s *Server) igdbAuth(ctx context.Context) (string, error) {
 }
 
 type coverFilter struct {
-	System  string `json:"system,omitempty" jsonschema:"Platform code, sw for Switch or sw2 for Switch 2"`
-	Year    int    `json:"year,omitempty"`
-	Edition string `json:"edition,omitempty" jsonschema:"Optional edition expected on the image"`
-	Region  string `json:"region,omitempty" jsonschema:"Optional release region e.g. EU, US, JP. Not proof of the cover's language."`
-	Strict  bool   `json:"strict,omitempty" jsonschema:"Only results without a mismatch or missing evidence"`
+	Query    string `json:"query,omitempty" jsonschema:"Optional alternate public game title to send instead of the saved title. For a double pack try its collection title or a constituent game. Do not include personal data. Mutually exclusive with igdbSlug and fromCandidate."`
+	IGDBSlug string `json:"igdbSlug,omitempty" jsonschema:"Exact public IGDB game slug without a URL, for example monster-hunter-stories-collection. Use instead of query or fromCandidate."`
+	System   string `json:"system,omitempty" jsonschema:"Platform code, sw for Switch or sw2 for Switch 2"`
+	Year     int    `json:"year,omitempty"`
+	Edition  string `json:"edition,omitempty" jsonschema:"Optional edition expected on the image"`
+	Region   string `json:"region,omitempty" jsonschema:"Optional release region e.g. EU, US, JP. Not proof of the cover's language."`
+	Strict   bool   `json:"strict,omitempty" jsonschema:"Only results without a mismatch or missing evidence"`
 }
 type coverResult struct {
 	Title     string   `json:"title"`
@@ -174,6 +176,7 @@ type coverResult struct {
 	Source    string   `json:"source"`
 	Candidate string   `json:"candidate,omitempty"`
 	score     int
+	release   *igdbGame // Only for rechecking a temporary candidate, never sent to the assistant.
 }
 type igdbGame struct {
 	Slug      string
@@ -223,7 +226,7 @@ func regionCode(raw string) string {
 }
 func (g igdbGame) result(term string, f coverFilter) coverResult {
 	v := coverResult{Title: g.Name, Image: g.Cover.Image, Source: "IGDB", Flags: []string{}, Systems: []string{}}
-	if slugForm.MatchString(g.Slug) {
+	if coverSlug.MatchString(g.Slug) {
 		v.Source = "https://www.igdb.com/games/" + g.Slug
 	}
 	ids := platform.IGDB(f.System)
@@ -284,27 +287,64 @@ func (g igdbGame) result(term string, f coverFilter) coverResult {
 	return v
 }
 
+// Resolve the public search separately from the library title. The latter
+// stays local when looking up an alias or a specific IGDB entry.
+var coverSlug = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,239}$`)
+
+func (f coverFilter) valid() bool {
+	return library.Bounded(f.Region, 40) && library.Bounded(f.Edition, 100) &&
+		(f.Year == 0 || f.Year >= 1950 && f.Year <= 2100) &&
+		(f.System == "" || platform.Known(f.System))
+}
+
 func (s *Server) findCovers(ctx context.Context, owner, title string, f coverFilter) ([]coverResult, error) {
 	if !s.igdbEnabled() {
 		return nil, errNotFound
 	}
-	if !library.Title(title, 240) || !library.Bounded(f.Region, 40) || !library.Bounded(f.Edition, 100) || f.Year != 0 && (f.Year < 1950 || f.Year > 2100) || f.System != "" && !platform.Known(f.System) {
+	if !library.Title(title, 240) || !f.valid() || (f.Query != "" && f.IGDBSlug != "") {
 		return nil, invalid
 	}
-	term := library.Normalize(title)
-	if len(term) < 2 {
+	lookup := title
+	if f.Query != "" {
+		if !library.Title(f.Query, 240) || strings.Contains(f.Query, "://") || strings.ContainsAny(f.Query, "@\\") || strings.HasPrefix(strings.ToLower(strings.TrimSpace(f.Query)), "www.") {
+			return nil, invalid
+		}
+		lookup = strings.TrimSpace(f.Query)
+	}
+	term := library.Normalize(lookup)
+	if f.IGDBSlug != "" && !coverSlug.MatchString(f.IGDBSlug) || f.IGDBSlug == "" && len(term) < 2 {
 		return nil, invalid
 	}
 	if !s.allowed("covers:"+owner, 12) {
 		return nil, errLimit
 	}
-	// Never send a local record, shelf, edition, region, platform or year.
+	// Neither the platform nor the copy's edition, year or region are sent.
+	var entries []igdbGame
+	var e error
+	if f.IGDBSlug != "" {
+		entries, e = s.igdbGames(ctx, `where slug = `+strconv.Quote(f.IGDBSlug)+` & cover != null; limit 1;`)
+		entries = slices.DeleteFunc(entries, func(g igdbGame) bool { return g.Slug != f.IGDBSlug })
+	} else {
+		entries, e = s.coverTitles(ctx, lookup, term, f)
+	}
+	if e != nil {
+		return nil, e
+	}
+	return rankCovers(entries, library.Normalize(title), f), nil
+}
+
+func (s *Server) coverTitles(ctx context.Context, title, term string, f coverFilter) ([]igdbGame, error) {
 	entries, e := s.igdbGames(ctx, `search `+strconv.Quote(term)+`; where cover != null; limit 18;`)
 	if e != nil {
 		return nil, e
 	}
 	exact := slices.ContainsFunc(entries, func(g igdbGame) bool {
-		return library.Normalize(g.Name) == term && igdbImage.MatchString(g.Cover.Image)
+		if library.Normalize(g.Name) != term || !igdbImage.MatchString(g.Cover.Image) {
+			return false
+		}
+		// A same-name release on another console can hide a later port.
+		v := g.result(term, f)
+		return !slices.Contains(v.Flags, "platform") && !slices.Contains(v.Flags, "year")
 	})
 	if !exact {
 		// IGDB search omits some expanded games (e.g. Pokkén Tournament DX).
@@ -321,12 +361,24 @@ func (s *Server) findCovers(ctx context.Context, owner, title string, f coverFil
 			}
 		}
 	}
+	return entries, nil
+}
+
+// Strict matching and warning flags always concern the destination record,
+// including when the search used a different title.
+func rankCovers(entries []igdbGame, term string, f coverFilter) []coverResult {
 	results := []coverResult{}
 	for _, g := range entries {
 		if !library.Title(g.Name, 240) || !igdbImage.MatchString(g.Cover.Image) {
 			continue
 		}
 		v := g.result(term, f)
+		v.release = &g
+		// Prioritize a deliberately requested alias within the right system,
+		// without making a title mismatch look like an exact match.
+		if f.Query != "" && library.Normalize(g.Name) == library.Normalize(f.Query) {
+			v.score -= 12
+		}
 		if !f.Strict || len(v.Flags) == 0 {
 			results = append(results, v)
 		}
@@ -344,7 +396,7 @@ func (s *Server) findCovers(ctx context.Context, owner, title string, f coverFil
 			break
 		}
 	}
-	return unique, nil
+	return unique
 }
 func (s *Server) coverSearch(w http.ResponseWriter, r *http.Request, u user) error {
 	var in struct {

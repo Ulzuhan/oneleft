@@ -7,6 +7,7 @@ import argparse
 import csv
 import gzip
 import json
+import re
 import unicodedata
 from pathlib import Path
 
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1] / "internal"
 
 
 def normalize(value):
+    value = re.sub(r"([^\W_])[+＋](?=$|[^\w+＋])", r"\1 plus ", value)
     return "".join(
         c for c in unicodedata.normalize("NFKD", value.casefold()) if c.isalnum()
     )

@@ -1,10 +1,12 @@
 import { assistWords } from './assistWords.ts'
 import { editionWords } from './editionWords.ts'
 import { giftWords } from './giftWords.ts'
+import { switchWords } from './switchWords.ts'
 export const translations: Record<string, [string, string, string, string]> = {
   ...giftWords,
   ...assistWords,
   ...editionWords,
+  ...switchWords,
   archiveAdditions: [
     'Nuevos en tu colección',
     'New to your collection',
@@ -947,10 +949,10 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Cover auf IGDB suchen',
   ],
   igdbNotice: [
-    'Al buscar, enviaremos el título del juego a IGDB. Elige la edición antes de guardar.',
-    'Searching sends the title to IGDB. Check the edition before saving.',
-    'La recherche transmet le titre à IGDB. Vérifie l’édition avant d’enregistrer.',
-    'Die Suche sendet den Titel an IGDB. Prüfe vor dem Speichern die Edition.',
+    'Puedes buscar el pack o uno de sus juegos sin cambiar el título. IGDB recibirá el término de búsqueda o el identificador de su ficha.',
+    'Search for a collection or one of its games without renaming it. IGDB receives the search title or game slug.',
+    'Cherche la compilation ou un de ses jeux sans changer le titre. IGDB reçoit le titre recherché ou l’identifiant de sa fiche.',
+    'Suche nach der Sammlung oder einem enthaltenen Spiel, ohne den Titel zu ändern. IGDB erhält den Suchbegriff oder die ID des Spieleintrags.',
   ],
   usePoster: [
     'Usar diseño tipográfico',
@@ -1643,6 +1645,25 @@ export const translations: Record<string, [string, string, string, string]> = {
   profileSelect: ['Elegir juegos', 'Choose games', 'Sélectionner les jeux', 'Spiele auswählen'],
   pickBadges: ['Mostrar logros', 'Show achievements', 'Afficher les trophées', 'Erfolge zeigen'],
   preview: ['Vista previa', 'Preview', 'Aperçu', 'Vorschau'],
+  picksPreview: ['Vista previa de destacados', 'Preview picks', 'Aperçu des favoris', 'Auswahlvorschau'],
+  picksHint: [
+    'Aquí ves los destacados de tu borrador. Para consultar tu publicación, usa «Ver como visitante» en Mi perfil.',
+    'These are your draft picks. Open My profile and choose View as visitor to see your published page.',
+    'Voici tes favoris en brouillon. Ouvre Mon profil et choisis Vue visiteur pour consulter la page publiée.',
+    'Hier siehst du die Auswahl im Entwurf. Öffne in Mein Profil die Ansicht Als Besucher ansehen für die veröffentlichte Seite.',
+  ],
+  publicLoadFailed: [
+    'No se pudieron consultar tus páginas publicadas.',
+    'Your published pages could not be loaded.',
+    'Impossible de charger tes pages publiées.',
+    'Deine veröffentlichten Seiten konnten nicht geladen werden.',
+  ],
+  publishedArtwork: [
+    'Títulos con carátula de IGDB · {0}',
+    'Titles with IGDB covers · {0}',
+    'Titres avec jaquette IGDB · {0}',
+    'Titel mit IGDB-Cover · {0}',
+  ],
   viewProfile: ['Ver como visitante', 'View as visitor', 'Vue visiteur', 'Als Besucher ansehen'],
   share: ['Compartir', 'Share', 'Partager', 'Teilen'],
   shared: ['Enlaces activos', 'Active links', 'Liens actifs', 'Aktive Links'],
@@ -2770,10 +2791,23 @@ export const translations: Record<string, [string, string, string, string]> = {
   ],
   ownCover: ['Subir portada', 'Upload cover', 'Importer une couverture', 'Cover hochladen'],
   coverPrivate: [
-    'Tu portada es privada. Al compartir se usará la ilustración del catálogo.',
-    'Your cover stays private. Shared links use the catalogue illustration.',
-    'Ta couverture reste privée. Les liens partagés utilisent l’illustration du catalogue.',
-    'Dein Cover bleibt privat. Geteilte Links verwenden die Katalogillustration.',
+    'Las carátulas de IGDB pueden mostrarse en las selecciones públicas. Tus fotos y archivos subidos siguen siendo privados.',
+    'IGDB covers can appear in public selections. Your photos and uploads stay private.',
+    'Les jaquettes IGDB peuvent apparaître dans les sélections publiques. Tes photos et fichiers restent privés.',
+    'IGDB-Cover können in öffentlichen Sammlungen erscheinen. Deine Fotos und eigenen Dateien bleiben privat.',
+  ],
+  igdbArt: ['Carátulas de', 'Covers by', 'Jaquettes fournies par', 'Cover von'],
+  directoryFind: [
+    'Busca por nombre, alias o colección',
+    'Search by name, handle or collection',
+    'Rechercher un nom, un pseudo ou une collection',
+    'Nach Namen, Alias oder Sammlung suchen',
+  ],
+  directoryHint: [
+    'Explora las colecciones y listas de deseos compartidas sin iniciar sesión.',
+    'Explore shared collections and wishlists without signing in.',
+    'Explore les collections et les listes de souhaits partagées sans te connecter.',
+    'Entdecke geteilte Sammlungen und Wunschlisten ohne Anmeldung.',
   ],
   steamIncomplete: [
     'El archivo está incompleto. Usa una exportación que incluya todos los títulos y sus nombres. Tu biblioteca sigue intacta.',

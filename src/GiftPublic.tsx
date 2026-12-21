@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { api, Fault } from './api'
 import { SimpleHeader } from './Shell'
-import { Ctx, Modal, Cover, useApp, clipboard } from './context'
+import { Ctx, Modal, Artwork, ArtCredit, useApp, clipboard } from './context'
 import { hardware, norm, systems } from './library'
 import {
   type BoardView,
@@ -105,8 +105,8 @@ export function PriceDetails({ v }: { v: Omit<Quote, 'state'> }) {
     </small>
   )
 }
-export function Poster({ e }: { e: { title: string; art?: number } }) {
-  return <Cover small g={{ name: e.title, art: e.art || 0 }} />
+export function Poster({ e }: { e: { title: string; art?: number; poster?: string } }) {
+  return <Artwork item={e} />
 }
 function randomSecret() {
   const data = crypto.getRandomValues(new Uint8Array(32))
@@ -278,7 +278,7 @@ export function PublicGifts({ slug }: { slug: string }) {
   }
   return (
     <>
-      <SimpleHeader />
+      <SimpleHeader directory />
       <main className="bounds gx-guest">
         {error && (
           <div className="panel gx-alert" role="alert">
@@ -582,6 +582,7 @@ export function GiftSnapshot(props: SnapshotProps) {
             {published && <> · {t('gxUpdated', dayText(published, lang))}</>}
             {!!data.expires && <> · {t('gxUntil', dayText(data.expires, lang))}</>}
           </p>
+          {data.owned.some((g) => g.poster) && <ArtCredit />}
         </div>
         <div className="gx-deck" aria-hidden="true">
           <div>

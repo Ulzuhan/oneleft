@@ -72,6 +72,8 @@ export type Board = GiftPlan & {
   items: string[]
   links: string[]
   owned: number
+  titles?: number
+  artworkTitles?: number
 }
 export type GiftData = {
   version: number
@@ -87,6 +89,7 @@ export type GiftData = {
 }
 export type Update = (action: Record<string, unknown>, note?: string) => Promise<string | undefined>
 export type PublicGame = Omit<Edition, 'wikidata'> & {
+  poster?: string
   aliases?: string[]
   access?: string
   steam?: boolean
@@ -246,6 +249,7 @@ export function searchTitles(view: BoardView) {
   type Group = {
     title: string
     art?: number
+    poster?: string
     owned: PublicGame[]
     ideas: Idea[]
     names: Set<string>
@@ -257,6 +261,7 @@ export function searchTitles(view: BoardView) {
     if (!groups.has(key))
       groups.set(key, { title: e.title, art: e.art, owned: [], ideas: [], names: new Set(), terms: '' })
     const x = groups.get(key)!
+    if (e.poster && !x.poster) x.poster = e.poster
     x.names.add(e.title)
     for (const name of e.aliases || []) x.names.add(name)
     return x

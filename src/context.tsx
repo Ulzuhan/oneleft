@@ -549,3 +549,32 @@ export async function clipboard(txt: string, toast: (s: string) => void, t: T) {
     toast(t('copyFail'))
   }
 }
+export function Artwork({ item }: { item: { title: string; art?: number; poster?: string } }) {
+  const [failed, fail] = useState('')
+  const token = item.poster
+  if (!token || failed === token || !/^[A-Za-z0-9_-]{43}$/.test(token))
+    return <Cover g={{ name: item.title, art: item.art || 0 }} small />
+  return (
+    <span className="cover owned-cover tiny" aria-hidden="true">
+      <img
+        key={token}
+        src={'/api/v1/artwork/' + token}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => fail(token)}
+      />
+    </span>
+  )
+}
+export function ArtCredit() {
+  const { t } = useApp()
+  return (
+    <small className="art-credit">
+      {t('igdbArt')}{' '}
+      <a href="https://www.igdb.com/" target="_blank" rel="noreferrer">
+        IGDB
+      </a>
+    </small>
+  )
+}

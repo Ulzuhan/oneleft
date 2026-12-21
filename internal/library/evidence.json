@@ -1370,5 +1370,1931 @@
     "format": "edition",
     "reviewed": "2026-12-21",
     "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-Edition/Fitness-Boxing-3-Your-Personal-Trainer-Nintendo-Switch-2-Edition-3106427.html"
+  },
+  "Q111307779": {
+    "id": 10172,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/-1-Crosswords-1921120.html",
+    "secondary": "https://www.mobygames.com/game/158946/1-crosswords/",
+    "region": "EU/US"
+  },
+  "Q100872277": {
+    "id": 10173,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/10-Second-Run-RETURNS-1341539.html",
+    "secondary": "https://www.nintendo.com/us/store/products/10-second-run-returns-switch/",
+    "region": "EU/US"
+  },
+  "Q140166451": {
+    "id": 10174,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://ifi.games/9ripsequel/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/9-R-I-P-sequel-3192698.html",
+    "region": "US"
+  },
+  "Q110829942": {
+    "id": 10175,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/ABC-Follow-Me-Animals-2166357.html",
+    "secondary": "https://www.mobygames.com/game/181618/abc-follow-me-animals/",
+    "region": "EU"
+  },
+  "Q113560727": {
+    "id": 10176,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.bandainamcoent.com/games/ace-angler-fishing-spirits",
+    "secondary": "https://nintendosoup.com/product/ace-angler-fishing-spirits-english-physical-edition-switch/",
+    "region": "AS"
+  },
+  "Q121368531": {
+    "id": 10177,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Ace-Antigravity-Combat-Racing-2428705.html",
+    "secondary": "https://ec.nintendo.com/AU/en/titles/70010000069999",
+    "region": "EU"
+  },
+  "Q114980634": {
+    "id": 10178,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/ACORN-Tactics-1311697.html",
+    "secondary": "https://www.mobygames.com/game/99127/acorn-tactics/",
+    "region": "EU/US"
+  },
+  "Q115011235": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Adrenaline-Rush-Miami-Drive-1598539.html",
+    "secondary": "https://www.mobygames.com/game/129741/adrenaline-rush-miami-drive/"
+  },
+  "Q115011440": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://apps.apple.com/us/app/airfield-mania/id956465206",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Airfield-Mania-1537102.html"
+  },
+  "Q110572292": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/AirRevo-2159997.html",
+    "secondary": "https://airrevo.appstor.io/"
+  },
+  "Q115868494": {
+    "id": 10179,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Amazing-Brick-Breaker-1687385.html",
+    "secondary": "https://www.mobygames.com/game/137861/amazing-brick-breaker/",
+    "region": "EU/US"
+  },
+  "Q107161925": {
+    "id": 10180,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.gamecity.ne.jp/news/4622.html",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000032527",
+    "region": "JP"
+  },
+  "Q115011750": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://apps.apple.com/us/app/animal-fun-for-toddlers-kids/id1518422190?platform=ipad",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Animal-Fun-for-Toddlers-and-Kids-1768238.html"
+  },
+  "Q115054490": {
+    "id": 10181,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Animal-Hunter-Z-1473063.html",
+    "secondary": "https://www.mobygames.com/game/117857/animal-hunter-z/",
+    "region": "EU/US"
+  },
+  "Q125950282": {
+    "id": 10182,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Anime-Sexy-Girl-Puzzle-Hentai-Game-History-Adventure-2447701.html",
+    "secondary": "https://ec.nintendo.com/apps/0100DE401B2C6000/AU",
+    "region": "EU/AU"
+  },
+  "Q116758720": {
+    "id": 10183,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.youtube.com/watch?v=Z2rGS_zFvzg",
+    "secondary": "https://www.dekudeals.com/items/arcade-fuzz",
+    "region": "US"
+  },
+  "Q115182939": {
+    "id": 10184,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Astro-Bears-1588926.html",
+    "secondary": "https://leoful.com/cute-and-competitive-party-game-astro-bears-heads-to-nintendo-switch-in-asia-next-week/",
+    "region": "EU/AS"
+  },
+  "Q141481523": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xbox.com/en-us/games/store/battle-puzzle-2048-maidens-of-steel/9N5WXB3Q8SX5",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Battle-Puzzle-2048-Maidens-of-Steel-3049458.html"
+  },
+  "Q116263458": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Billy-Bomber-1656058.html",
+    "secondary": "https://www.mobygames.com/game/136006/billy-bomber/"
+  },
+  "Q124567540": {
+    "id": 10185,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://news.viverse.com/post/birdie-wing-switch-game-launch",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/BIRDIE-WING-Golf-Girls-Story-2368144.html",
+    "region": "EU/US"
+  },
+  "Q136808367": {
+    "id": 10186,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://store.iffyseurope.com/blogs/news/birushana-rising-flower-of-genpei-is-out-now",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Birushana-Rising-Flower-of-Genpei-2192260.html",
+    "region": "EU"
+  },
+  "Q116263442": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.appbrain.com/app/blindy-hardest-2d-platformer/com.radoslawfelich.blindy2dplatformer",
+    "secondary": "https://www.nintendo.com/us/store/products/blindy-switch/"
+  },
+  "Q115898845": {
+    "id": 10187,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Bonito-Days-2054286.html",
+    "secondary": "https://www.mobygames.com/game/173851/bonito-days/",
+    "region": "EU/US"
+  },
+  "Q95473331": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://ogdb.eu/index.php?section=title&titleid=45860",
+    "secondary": "https://www.gamer.ne.jp/news/201503120089/"
+  },
+  "Q126010665": {
+    "id": 10188,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Brain-Memory-Training-Academy-2505173.html",
+    "secondary": "https://www.nintendo.com/us/store/products/brain-memory-training-academy-switch/",
+    "region": "EU/US"
+  },
+  "Q126486677": {
+    "id": 0,
+    "native": "",
+    "format": "related",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/car-parking-and-car-driving-simulator-2023-switch/",
+    "secondary": "https://psdeals.net/us-store/game/2694906/car-parking-and-car-driving-simulator-2024"
+  },
+  "Q134532038": {
+    "id": 10189,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.7lvls.com/castleofheart/",
+    "secondary": "https://firstpressgames.com/collections/in-stock/products/castle-of-heart-nintendo-switch-regular-edition",
+    "region": "EU"
+  },
+  "Q117818989": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://play.google.com/store/apps/details?gl=us&id=com.mawges.catgotchi",
+    "secondary": "https://www.reddeergames.com/catgotchi-virtual-pet-is-available-on-nintendo-switch-consoles-from-today/"
+  },
+  "Q141481165": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xbox.com/en-US/games/store/celestial-ascend/9PD673FS97SN",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Celestial-Ascend-3010892.html"
+  },
+  "Q141480759": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xbox.com/en-US/games/store/celestial-fall/9nf9zqj3tqp8",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Celestial-Fall-2951299.html"
+  },
+  "Q116200569": {
+    "id": 10190,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Collidalot-1458203.html",
+    "secondary": "https://dxrew98.itch.io/collidalot",
+    "region": "EU"
+  },
+  "Q110748409": {
+    "id": 10191,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Colors-and-Numbers-2163501.html",
+    "secondary": "https://ec.nintendo.com/AU/en/titles/70010000049765",
+    "region": "EU"
+  },
+  "Q121008930": {
+    "id": 10192,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.northplay.co/project/conduct",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Conduct-TOGETHER--1481770.html",
+    "region": "EU"
+  },
+  "Q116315296": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Connect-Bricks-1995104.html",
+    "secondary": "https://www.mobygames.com/game/167426/brick-number-knot/"
+  },
+  "Q110904551": {
+    "id": 10193,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/News/2022/February/Weekly-Download-News-2168830.html",
+    "secondary": "https://www.mobygames.com/game/179765/cookie-bakery/",
+    "region": "EU"
+  },
+  "Q116200625": {
+    "id": 10194,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.qubyteinteractive.com/games/cosmonauta/index.html",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Cosmonauta-1715808.html",
+    "region": "EU/US"
+  },
+  "Q127414199": {
+    "id": 10195,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Crazy-Stunt-Driver-Extreme-Racing-Simulator-2566217.html",
+    "secondary": "https://www.nintendo.com/en-ca/store/products/crazy-stunt-driver-extreme-racing-simulator-switch/",
+    "region": "EU"
+  },
+  "Q110747682": {
+    "id": 10196,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Cue-Sports-2162659.html",
+    "secondary": "https://www.mobygames.com/game/178969/cue-sports/",
+    "region": "EU"
+  },
+  "Q98355387": {
+    "id": 10197,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://acttil.com/imgs/updates/CYTUS_alpha_Release_date_20190412_web.pdf#page=1",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Cytus--1549355.html",
+    "region": "US"
+  },
+  "Q110093297": {
+    "id": 10198,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://store.aksysgames.com/collections/otome/products/dairoku-agents-of-sakuratani",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Dairoku-Agents-of-Sakuratani-2073549.html",
+    "region": "EU/US"
+  },
+  "Q116200933": {
+    "id": 10199,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Dat-Gaem-1926653.html",
+    "secondary": "https://www.mobygames.com/game/159686/dat-gaem/",
+    "region": "EU"
+  },
+  "Q115047148": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://apps.apple.com/jp/app/%E6%9C%BA%E3%81%A7%E9%87%8E%E7%90%83/id1250293484",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Desktop-Baseball-1573548.html"
+  },
+  "Q115047086": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://apps.apple.com/cn/app/%E6%9C%BA%E3%81%A7%E3%83%89%E3%83%83%E3%82%B8%E3%83%9C%E3%83%BC%E3%83%AB/id1449931136",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000021470"
+  },
+  "Q115047053": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://play.google.com/store/apps/details?hl=ja&id=jp.co.arttec.satbox.rugbyondesk",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Desktop-Rugby-1666067.html"
+  },
+  "Q115046987": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://play.google.com/store/apps/details?hl=ja&id=jp.co.arttec.satbox.volleyballondesk",
+    "secondary": "https://www.mobygames.com/game/143765/desktop-volleyball/"
+  },
+  "Q116200961": {
+    "id": 10200,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Detective-Dolittle-1647874.html",
+    "secondary": "https://www.mobygames.com/game/134907/detective-dolittle/",
+    "region": "EU"
+  },
+  "Q63195602": {
+    "id": 10201,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.otomate.jp/dialover/cl/info/",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000013056/",
+    "region": "JP"
+  },
+  "Q136236007": {
+    "id": 10202,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.imagineer.co.jp/games/disneymiranessfitness/",
+    "secondary": "https://www.disney.co.jp/games/dmf",
+    "region": "JP"
+  },
+  "Q126487108": {
+    "id": 10203,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Early-Learning-Games-for-Kids-Toddlers-Babies-2583122.html",
+    "secondary": "https://www.nintendo.com/us/store/products/70010000081830/",
+    "region": "EU/US"
+  },
+  "Q116202243": {
+    "id": 0,
+    "native": "",
+    "format": "related",
+    "reviewed": "2026-12-21",
+    "source": "https://www.mynewsdesk.com/uk/bastion-uk/pressreleases/earthfall-alien-horde-now-live-on-nintendo-switch-2936910",
+    "secondary": "https://www.mobygames.com/game/87525/earthfall/"
+  },
+  "Q110905107": {
+    "id": 10204,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/EGGLIA-Rebirth-2161567.html",
+    "secondary": "https://www.gematsu.com/2021/11/egglia-rebirth-announced-for-switch",
+    "region": "EU/US"
+  },
+  "Q141481829": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Emoji-Battlefield-Sky-Massacre-3120078.html",
+    "secondary": "https://www.truetrophies.com/game/emoji-battlefield-sky-massacre/price"
+  },
+  "Q141481621": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xbox.com/en-US/games/store/emoji-battlefield-summer-vacation/9n7mskl13cvh",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Emoji-Battlefield-Summer-Vacation-3074969.html"
+  },
+  "Q110217912": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/escape-from-mirrorland-the-adventures-of-nyanzou-and-kumakichi-escape-game-series-switch/",
+    "secondary": "https://www.mobygames.com/game/176919/escape-from-mirrorland-the-adventures-of-nyanzou-kumakichi-escap/"
+  },
+  "Q116690433": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://castle-engine.io/gallery_games.php",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Escape-from-the-Universe-1612175.html"
+  },
+  "Q115035324": {
+    "id": 10205,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Everybody-Hearts--1548603.html",
+    "secondary": "https://www.mobygames.com/game/125385/everybody-hearts/",
+    "region": "EU/US"
+  },
+  "Q122545152": {
+    "id": 0,
+    "native": "",
+    "format": "subscription",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/f-zero-99-switch/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/F-ZERO-99-2441972.html"
+  },
+  "Q105601536": {
+    "id": 10206,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/jp/switch/aw3ca/index.html",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Famicom-Detective-Club-The-Missing-Heir-Famicom-Detective-Club-The-Girl-Who-Stands-Behind-1923576.html",
+    "region": "JP",
+    "sharedCard": "Famicom Detective Club: The Missing Heir"
+  },
+  "Q105601387": {
+    "id": 10207,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/jp/switch/aw3ca/index.html",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Famicom-Detective-Club-The-Missing-Heir-Famicom-Detective-Club-The-Girl-Who-Stands-Behind-1923576.html",
+    "region": "JP",
+    "sharedCard": "Famicom Detective Club: The Girl Who Stands Behind"
+  },
+  "Q110038902": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://apps.apple.com/de/app/farmquest-ein-wimmelbild-abenteuer-f%C3%BCr-kinder-und-die/id640838820",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Farmquest-A-Hidden-Object-Search-Game-for-Kids-and-Toddlers-2081820.html"
+  },
+  "Q116202315": {
+    "id": 10208,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Final-Light-The-Prison-1398636.html",
+    "secondary": "https://gamefaqs.gamespot.com/switch/241815-final-light-the-prison/data",
+    "region": "EU"
+  },
+  "Q36728066": {
+    "id": 10209,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Flip-Wars-1241038.html",
+    "secondary": "https://www.mobygames.com/game/92967/flip-wars/",
+    "region": "EU"
+  },
+  "Q116202353": {
+    "id": 10210,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.northplay.co/project/fly",
+    "secondary": "https://www.northplay.co/announcing-fly-together",
+    "region": "EU"
+  },
+  "Q110039770": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://silesiagames.com/gry/football-battle/",
+    "secondary": "https://visiongame.cz/en/hra/football-battle"
+  },
+  "Q126010489": {
+    "id": 10211,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Forklift-Simulator-2024-2505999.html",
+    "secondary": "https://www.mobygames.com/game/233510/forklift-simulator/",
+    "region": "EU"
+  },
+  "Q55099174": {
+    "id": 10212,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Gear-Club-Unlimited-1309645.html",
+    "secondary": "https://www.microids.com/game-gear-club-unlimited/",
+    "region": "EU"
+  },
+  "Q110000043": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://store.steampowered.com/app/1557860/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Gear-Club-Unlimited-2-1480893.html"
+  },
+  "Q136334873": {
+    "id": 10213,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://game.mages.co.jp/bandstar/",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000101823",
+    "region": "JP"
+  },
+  "Q116689732": {
+    "id": 10214,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/GERRRMS-1802513.html",
+    "secondary": "https://www.mobygames.com/company/30259/whispergames/games/title%3A1/sort%3A-title/",
+    "region": "EU/US"
+  },
+  "Q132804316": {
+    "id": 10215,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.skt-products.com/give-me-toilet-paper/en/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Give-me-toilet-paper--2353558.html",
+    "region": "EU/US"
+  },
+  "Q133182666": {
+    "id": 10216,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://support.na.square-enix.com/faqarticle.php?id=19465&kid=82947&sc=0",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/GROOVE-COASTER-FUTURE-PERFORMERS-2880807.html",
+    "region": "EU/US"
+  },
+  "Q110160866": {
+    "id": 10217,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://groovecoaster.com/switch/index.html",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/GROOVE-COASTER-WAI-WAI-PARTY--1683216.html",
+    "region": "EU/JP"
+  },
+  "Q116838279": {
+    "id": 10218,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Ground-Divers--2227581.html",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000052542",
+    "region": "EU/JP"
+  },
+  "Q125956161": {
+    "id": 10219,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Gunsmith-Workshop-Simulator-2521124.html",
+    "secondary": "https://www.dekudeals.com/items/gunsmith-workshop-simulator",
+    "region": "EU/US"
+  },
+  "Q106006629": {
+    "id": 10220,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Happy-Birthdays-1381226.html",
+    "secondary": "https://www.siliconera.com/yasuhiro-wada-happy-birthdays-game-like-left-grasshopper/",
+    "region": "EU/JP"
+  },
+  "Q109344250": {
+    "id": 10221,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://info.miku.sega.jp/15285",
+    "secondary": "https://www.sega.co.jp/en/release/220527_1.html",
+    "region": "JP"
+  },
+  "Q115052689": {
+    "id": 10222,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.flynnsarcades.com/hexagravity/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/HexaGravity-1549737.html",
+    "region": "EU"
+  },
+  "Q110828841": {
+    "id": 10223,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/HIdden-Theft-2166210.html",
+    "secondary": "https://www.mobygames.com/game/179352/hidden-theft/",
+    "region": "EU"
+  },
+  "Q126811749": {
+    "id": 10224,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.entergram.co.jp/hse-ps/",
+    "secondary": "https://www.entergram.co.jp/hse-ps/special/limited/",
+    "region": "JP"
+  },
+  "Q113686171": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.qubyteinteractive.com/games/Him-Her-Collection/",
+    "secondary": "https://www.xbox.com/en-US/games/store/him-her-collection/9n9pfv6snbz5"
+  },
+  "Q110196693": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.qubyteinteractive.com/games/Him-Her-Collection/",
+    "secondary": "https://www.xbox.com/en-US/games/store/him-her-collection/9n9pfv6snbz5"
+  },
+  "Q130384882": {
+    "id": 10225,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.otomate.jp/honey_vibes/product/",
+    "secondary": "https://www.otomate.jp/honey_vibes/",
+    "region": "JP"
+  },
+  "Q110873674": {
+    "id": 10226,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Hungry-Ball-Physics-2164659.html",
+    "secondary": "https://www.mobygames.com/game/179292/hungry-ball-physics/",
+    "region": "EU"
+  },
+  "Q116498877": {
+    "id": 10227,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Hyperlight-Ultimate-1582700.html",
+    "secondary": "https://www.nintendolife.com/news/2019/07/hyperlight_ultimate_arrives_on_switch_with_plenty_of_upgrades_from_its_3ds_debut",
+    "region": "EU"
+  },
+  "Q127163565": {
+    "id": 10228,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://store.aksysgames.com/collections/switch/products/illusion-of-itehari-nintendo-switch",
+    "secondary": "https://www.aksysgames.com/blog/2025/09/18/illusion-of-itehari-available-now-for-nintendo-switch/",
+    "region": "JP/US"
+  },
+  "Q133181773": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://store.steampowered.com/app/4539580/",
+    "secondary": "https://www.gematsu.com/games/illvelo-swamp-happy-together"
+  },
+  "Q110834873": {
+    "id": 10229,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Insert-before-flight-2166079.html",
+    "secondary": "https://www.nintendo.com/us/store/products/insert-before-flight-switch/",
+    "region": "EU/US"
+  },
+  "Q105683328": {
+    "id": 10230,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jiffy-1901738.html",
+    "secondary": "https://www.mobygames.com/game/157673/jiffy/",
+    "region": "EU"
+  },
+  "Q110247698": {
+    "id": 10231,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jigsaw-Fun-Greatest-Cities-2095343.html",
+    "secondary": "https://paragongaming.co.uk/store/games/genre/board-games/jigsaw-fun-greatest-cities-code-in-a-box-nsw/",
+    "region": "EU",
+    "boxedCode": true
+  },
+  "Q110039746": {
+    "id": 10232,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jigsaw-Fun-Wonderful-Nature-2079702.html",
+    "secondary": "https://www.tradeinn.com/techinn/en/nintendo-switch-jigsaw-fun-wonderful-nature-code-in-box/141348652/p",
+    "region": "EU",
+    "boxedCode": true
+  },
+  "Q116465318": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://store.steampowered.com/app/5432050/",
+    "secondary": "https://www.nintendo.com/us/store/products/joojees-journey-switch/"
+  },
+  "Q111307789": {
+    "id": 10233,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jumping-Bricks-Ball-2179951.html",
+    "secondary": "https://www.mobygames.com/game/183683/jumping-bricks-ball/",
+    "region": "EU"
+  },
+  "Q110828845": {
+    "id": 10234,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jumping-Helix-Ball-2162309.html",
+    "secondary": "https://www.nintendo.com/us/store/products/jumping-helix-ball-switch/",
+    "region": "EU/US"
+  },
+  "Q110749410": {
+    "id": 10235,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jumping-Quest-2164113.html",
+    "secondary": "https://www.mobygames.com/game/178962/jumping-quest/",
+    "region": "EU"
+  },
+  "Q111307766": {
+    "id": 10236,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Jumpy-Mia-2185342.html",
+    "secondary": "https://www.nintendo.com/US/store/products/jumpy-mia-switch/",
+    "region": "EU/US"
+  },
+  "Q116198148": {
+    "id": 10237,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Just-Black-Jack-1635852.html",
+    "secondary": "https://www.nintendo.com/US/store/products/just-black-jack-switch/",
+    "region": "EU/US"
+  },
+  "Q131437034": {
+    "id": 10238,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://imagineer.co.jp/news/article.php?id=1728",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000057667",
+    "region": "JP"
+  },
+  "Q109799969": {
+    "id": 10239,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/KEMONO-FRIENDS-PICROSS-1453117.html",
+    "secondary": "https://www.jupiter.co.jp/e/switch/kemofripicross/",
+    "region": "EU/JP"
+  },
+  "Q130545088": {
+    "id": 10240,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://store-jp.nintendo.com/item/software/D70010000087494",
+    "secondary": "https://www.kayac.com/service/game/1997",
+    "region": "JP"
+  },
+  "Q136334861": {
+    "id": 10241,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://edia.co.jp/news/pressrelease/2026/01/29/16883/",
+    "secondary": "https://store.steampowered.com/app/5105130/",
+    "region": "JP"
+  },
+  "Q116197969": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://tackorama.itch.io/kitty-maestro",
+    "secondary": "https://www.mobygames.com/game/142133/kitty-maestro/"
+  },
+  "Q141581427": {
+    "id": 10242,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://camp-fire.jp/projects/887011/view",
+    "secondary": "https://camp-fire.jp/projects/887011/view/activities/843662",
+    "region": "JP"
+  },
+  "Q115021993": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://apps.apple.com/us/app/laser-kitty-pow-pow/id1133978813",
+    "secondary": "https://www.mobygames.com/game/129272/laser-kitty-pow-pow/"
+  },
+  "Q115022173": {
+    "id": 10243,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/League-of-the-Shield-1683359.html",
+    "secondary": "https://www.mobygames.com/game/137280/league-of-the-shield/",
+    "region": "EU"
+  },
+  "Q65040568": {
+    "id": 10244,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Little-Friends-Dogs-Cats-1563007.html",
+    "secondary": "https://www.imagineer.co.jp/news/article.php?id=1305",
+    "region": "EU/JP"
+  },
+  "Q116196156": {
+    "id": 10245,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Lots-of-Slots-1683434.html",
+    "secondary": "https://www.nintendo.com/us/store/products/lots-of-slots-switch/",
+    "region": "EU/US"
+  },
+  "Q110217759": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Love-Pop--2085042.html",
+    "secondary": "https://www.mobygames.com/game/176918/love-pop-pencil-physics-puzzles/"
+  },
+  "Q138697912": {
+    "id": 10246,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Lover-Pretend-2296780.html",
+    "secondary": "https://store.aksysgames.com/products/lover-pretend-nintendo-switch-1",
+    "region": "EU/US"
+  },
+  "Q108584018": {
+    "id": 10247,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Ludomania-1434937.html",
+    "secondary": "https://www.nintendo.com/us/store/products/ludomania-switch/",
+    "region": "EU/US"
+  },
+  "Q116196155": {
+    "id": 10248,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/MADORIS-R-1732134.html",
+    "secondary": "https://w.atwiki.jp/switchsoft/pages/1034.html",
+    "region": "EU"
+  },
+  "Q110645142": {
+    "id": 10249,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Magic-code-2157254.html",
+    "secondary": "https://www.mobygames.com/game/178576/magic-code/",
+    "region": "EU"
+  },
+  "Q110745929": {
+    "id": 10250,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Magic-Pen-Color-Book-2155682.html",
+    "secondary": "https://www.nintendo.com/us/store/products/magic-pen-color-book-switch/",
+    "region": "EU/US"
+  },
+  "Q110828892": {
+    "id": 10251,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Mania-Fish-2161162.html",
+    "secondary": "https://www.nintendo.com/us/store/products/mania-fish-switch/",
+    "region": "EU/US"
+  },
+  "Q98844808": {
+    "id": 10252,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/50494/p/1095/c/286",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Mario-Kart-Live-Home-Circuit-1832413.html",
+    "region": "EU/US",
+    "accessory": true
+  },
+  "Q109797152": {
+    "id": 0,
+    "native": "",
+    "format": "related",
+    "reviewed": "2026-12-21",
+    "source": "https://www.spike-chunsoft.com/games/master-detective-archives-rain-code/",
+    "secondary": "https://store.steampowered.com/app/2903950/Master_Detective_Archives_RAIN_CODE_Plus/"
+  },
+  "Q110829822": {
+    "id": 10253,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Math-Gym-2103022.html",
+    "secondary": "https://www.mobygames.com/game/179280/math-gym/",
+    "region": "EU"
+  },
+  "Q116196093": {
+    "id": 10254,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/MEMBRANE-1360848.html",
+    "secondary": "https://perfect-hat.itch.io/membrane",
+    "region": "EU"
+  },
+  "Q110410464": {
+    "id": 10255,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Merry-Christmas-Snowball-Bubble-2088528.html",
+    "secondary": "https://www.mobygames.com/game/177046/merry-christmas-snowball-bubble/",
+    "region": "EU"
+  },
+  "Q132830697": {
+    "id": 10256,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://moai.jp/miyazawa/MiniGolfSimulator/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Mini-Golf-Simulator-2736223.html",
+    "region": "EU/JP"
+  },
+  "Q127163575": {
+    "id": 10257,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://eustore.aksyseurope.com/collections/visit-all-1/products/mistonia-s-hope-the-lost-delight-nintendo-switch",
+    "secondary": "https://www.aksysgames.com/blog/2025/11/13/mistonias-hope-the-lost-delight-available-now-for-nintendo-switch/",
+    "region": "EU"
+  },
+  "Q85881479": {
+    "id": 10258,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.konami.com/games/momotetsu/teiban/",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000018271/",
+    "region": "JP"
+  },
+  "Q116194005": {
+    "id": 10259,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Monkey-Business-1563608.html",
+    "secondary": "https://www.mobygames.com/game/127630/monkey-business/",
+    "region": "EU"
+  },
+  "Q116193964": {
+    "id": 10260,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Monster-Bugs-Eat-People-1687776.html",
+    "secondary": "https://www.mobygames.com/game/137594/monster-bugs-eat-people/",
+    "region": "EU"
+  },
+  "Q110653976": {
+    "id": 10261,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Monster-Fruit-Academy-2165340.html",
+    "secondary": "https://www.nintendo.com/us/store/products/monsterfruitacademy-switch/",
+    "region": "EU/US"
+  },
+  "Q116762459": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Monument-Builders-Rushmore-1523064.html",
+    "secondary": "https://www.mobygames.com/game/122960/monument-builders-rushmore/releases/"
+  },
+  "Q64076304": {
+    "id": 10262,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Motorsport-Manager-for-Nintendo-Switch--1526161.html",
+    "secondary": "https://www.pocketgamer.com/motorsport-manager-3/motorsport-manager-racing-its-way-to-switch-on-march-14th/",
+    "region": "EU"
+  },
+  "Q125866212": {
+    "id": 0,
+    "native": "",
+    "format": "related",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/My-Jurassic-Farm-2018-1528051.html",
+    "secondary": "https://www.mobygames.com/game/99108/my-jurassic-farm/"
+  },
+  "Q123014694": {
+    "id": 10263,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://ifi.games/villainess/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/My-Next-Life-As-A-Villainess-All-Routes-Lead-to-Doom-Pirates-of-the-Disturbance-2457652.html",
+    "region": "EU/US"
+  },
+  "Q113638138": {
+    "id": 10264,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://motorsportgames.com/nascar-rivals-is-available-today-the-officially-licensed-video-game-of-the-2022-nascar-season-from-motorsport-games/",
+    "secondary": "https://www.gamestop.com/video-games/nintendo-switch/products/nascar-rivals---nintendo-switch/351679.html",
+    "region": "US"
+  },
+  "Q116764372": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.siliconera.com/endless-shooter-neon-caves-arriving-exclusively-ouya/",
+    "secondary": "https://www.mobygames.com/game/124244/neon-caves/?s=platform"
+  },
+  "Q55080327": {
+    "id": 10265,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://ninjalathegame.com/en/product/",
+    "secondary": "https://www.gungho.co.jp/jp/news/uoiv2k0000001zsg-att/pr_20210120.pdf#page=3",
+    "region": "JP"
+  },
+  "Q116765267": {
+    "id": 10266,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Octocopter-Double-or-Squids-1359301.html",
+    "secondary": "https://www.mobygames.com/game/106309/octocopter-double-or-squids/releases/",
+    "region": "EU"
+  },
+  "Q140427660": {
+    "id": 10267,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.otomate.jp/olympia/catharsis/info/?page=product-info",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000093957",
+    "region": "JP"
+  },
+  "Q135215010": {
+    "id": 10268,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://eustore.aksyseurope.com/collections/visit-all-1/products/otome-daoshi-fighting-for-love-nintendo-switch",
+    "secondary": "https://www.aksysgames.com/blog/2026/03/26/otome-daoshi-fighting-for-love-available-now-for-nintendo-switch/",
+    "region": "EU"
+  },
+  "Q136808415": {
+    "id": 10269,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://store.aksyseurope.com/products/over-requiemz-nintendo-switch",
+    "secondary": "https://www.aksysgames.com/products/switch-over-requiemz/",
+    "region": "EU"
+  },
+  "Q106401115": {
+    "id": 0,
+    "native": "",
+    "format": "retired",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Support/Purchasing/Download-games/PAC-MAN-99-End-of-Service-Announcement-2390093.html",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PAC-MAN-99-1950590.html"
+  },
+  "Q110656590": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Parking-Simulator-2160844.html",
+    "secondary": "https://www.mobygames.com/game/129816/parking-3d/releases/"
+  },
+  "Q130400361": {
+    "id": 10270,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://store.aksyseurope.com/products/path-of-mystery-nintendo-switch",
+    "secondary": "https://www.aksysgames.com/products/switch-path-of-mystery-a-brush-with-death/",
+    "region": "EU"
+  },
+  "Q124408779": {
+    "id": 10271,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PAWfectly-Designed-2476529.html",
+    "secondary": "https://www.nintendo.com/us/store/products/pawfectly-designed-switch/",
+    "region": "EU/US"
+  },
+  "Q110516128": {
+    "id": 10272,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-LORD-OF-THE-NAZARICK-1601939.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q130425001": {
+    "id": 10273,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-Records-of-The-Shield-Hero-2662702.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q55098949": {
+    "id": 10274,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S-1282278.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q136851142": {
+    "id": 10275,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S-CAPCOM-CLASSICS-edition-2970480.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q133266509": {
+    "id": 10276,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S-Doraemon-F-Characters-edition-2772022.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q110515844": {
+    "id": 10277,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S-MEGA-DRIVE-Master-System-edition-2017296.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q138776105": {
+    "id": 10278,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S-KONAMI-ANTIQUES-edition-3075105.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q136851153": {
+    "id": 10279,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S-SNK-CLASSICS-NEOGEO-edition-2970098.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q135213563": {
+    "id": 10280,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S-2530308.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q92645708": {
+    "id": 10281,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S2-1410535.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q92645790": {
+    "id": 10282,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S3-1549357.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q92645929": {
+    "id": 10283,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S4-1763543.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q102356722": {
+    "id": 10284,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S5-1880726.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q110505433": {
+    "id": 10285,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S6-1957127.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q110505228": {
+    "id": 10286,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S7-2095498.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q123235810": {
+    "id": 10287,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PICROSS-S9-2374597.html",
+    "secondary": "https://www.jupiter.co.jp/e/product-in/",
+    "region": "EU/JP"
+  },
+  "Q119831495": {
+    "id": 10288,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Pikmin-1-2-2387819.html",
+    "secondary": "https://www.nintendo.com/jp/topics/article/a9af7f87-ece0-4da6-8544-e9b752e11d98",
+    "region": "EU/JP",
+    "sharedCard": "Pikmin 2"
+  },
+  "Q119831529": {
+    "id": 10289,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Pikmin-1-2-2387819.html",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Pikmin-2-2396429.html",
+    "region": "EU/JP",
+    "sharedCard": "Pikmin 1"
+  },
+  "Q124246573": {
+    "id": 10290,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Ping-Pong-Arcade-2202880.html",
+    "secondary": "https://www.nintendo.com/en-ca/store/products/ping-pong-arcade-switch/",
+    "region": "EU/CA"
+  },
+  "Q120670341": {
+    "id": 10291,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Pirates-The-Legend-of-the-Kraken-2409862.html",
+    "secondary": "https://www.nintendo.com/en-ca/store/products/pirates-the-legend-of-the-kraken-switch/",
+    "region": "EU/CA"
+  },
+  "Q141480059": {
+    "id": 10292,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.pixel-boy.com/download",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Pixel-Boy-2-The-Castle-Revenge-2644201.html",
+    "region": "EU/JP"
+  },
+  "Q110746104": {
+    "id": 10293,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Pixel-Jumper-2164016.html",
+    "secondary": "https://www.mobygames.com/game/178965/pixel-jumper/",
+    "region": "EU"
+  },
+  "Q110867140": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Polgar-Magic-Detective-Murder-Mystery-Journey-2165212.html",
+    "secondary": "https://www.mobygames.com/game/179250/polgar-magic-detective/"
+  },
+  "Q124683174": {
+    "id": 10294,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Pretty-Princess-Magical-Garden-Island-2404453.html",
+    "secondary": "https://www.nintendo.com/us/store/products/pretty-princess-magical-garden-island-switch/",
+    "region": "EU/US"
+  },
+  "Q104415352": {
+    "id": 10295,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Pretty-Princess-Party-1877200.html",
+    "secondary": "https://www.nintendo.com/us/store/products/pretty-princess-party-switch/",
+    "region": "EU/US"
+  },
+  "Q128393022": {
+    "id": 10296,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://city-connection.co.jp/psychic5/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/PSYCHIC-5-ETERNAL-2418270.html",
+    "region": "JP"
+  },
+  "Q110748048": {
+    "id": 10297,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Pyramids-Slot-Machines-2155913.html",
+    "secondary": "https://www.nintendo.com/us/store/products/pyramids-slot-machines-switch/",
+    "region": "EU/US"
+  },
+  "Q135274691": {
+    "id": 10298,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.taito.co.jp/qqqbeats",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/QQQbeats--2910138.html",
+    "region": "EU/JP"
+  },
+  "Q116197965": {
+    "id": 10299,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.4gamer.net/games/421/G042109/20201101003/",
+    "secondary": "https://ogdb.eu/index.php?section=title&titleid=48763",
+    "region": "JP"
+  },
+  "Q122974548": {
+    "id": 10300,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Radiant-Tale-2410224.html",
+    "secondary": "https://www.aksysgames.com/products/switch-radiant-tale/",
+    "region": "EU"
+  },
+  "Q115232435": {
+    "id": 10301,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Run-Box-Run-2286620.html",
+    "secondary": "https://www.atooi.com/runboxrun",
+    "region": "EU"
+  },
+  "Q111307824": {
+    "id": 10302,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Sea-Battle-Minimal-2180318.html",
+    "secondary": "https://www.nintendo.com/en-ca/store/products/sea-battle-minimal-switch/",
+    "region": "EU/CA"
+  },
+  "Q110400815": {
+    "id": 10303,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://prtimes.com/main/html/rd/p/000000005.000071776.html",
+    "secondary": "https://www.dekudeals.com/items/shinya-ichizoku-the-battle-for-hokkaidos-delicious-foods",
+    "region": "JP"
+  },
+  "Q115639881": {
+    "id": 0,
+    "native": "",
+    "format": "related",
+    "reviewed": "2026-12-21",
+    "source": "https://pressreleases.triplepointpr.com/2019/01/31/atypical-games-announces-sky-gamblers-afterburn-for-nintendo-switch/",
+    "secondary": "https://www.atypicalgames.com/games/infinite-jets.html"
+  },
+  "Q124251872": {
+    "id": 10304,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nsgreviews.com/game/slice-of-life-switch",
+    "secondary": "https://www.nintendolife.com/games/switch-eshop/slice_of_life",
+    "region": "US"
+  },
+  "Q115554783": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xbox.com/en-us/games/store/smash-boats/9P1BZNXNVJTQ",
+    "secondary": "https://www.mobygames.com/game/158707/smash-boats/"
+  },
+  "Q128399028": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://store.steampowered.com/app/3107890/",
+    "secondary": "https://clearrivergames.com/games/snow-bros-nick-tom-special/"
+  },
+  "Q116770674": {
+    "id": 10305,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Snug-Finder-2228556.html",
+    "secondary": "https://www.mobygames.com/game/192530/snug-finder/",
+    "region": "EU"
+  },
+  "Q55099358": {
+    "id": 10306,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.atooi.com/soccerslammers",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Soccer-Slammers-1389646.html",
+    "region": "EU"
+  },
+  "Q110834862": {
+    "id": 10307,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Space-Party-2165122.html",
+    "secondary": "https://www.mobygames.com/game/179239/space-party/",
+    "region": "EU"
+  },
+  "Q116672327": {
+    "id": 10308,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Sport-Fun-Swimming-2334183.html",
+    "secondary": "https://www.mobygames.com/game/199046/sport-fun-swimming/",
+    "region": "EU"
+  },
+  "Q126010713": {
+    "id": 10309,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/SUDOKU-GAME-FOR-KIDS-2503897.html",
+    "secondary": "https://www.nintendo.com/es-es/Juegos/Programas-descargables-Nintendo-Switch/SUDOKU-GAME-FOR-KIDS-2503897.html",
+    "region": "EU"
+  },
+  "Q98893727": {
+    "id": 0,
+    "native": "",
+    "format": "retired",
+    "reviewed": "2026-12-21",
+    "source": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/54894/~/why-is-super-mario-bros.-35-no-longer-playable%253F",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Super-Mario-Bros-35-1832227.html"
+  },
+  "Q110834814": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://store.steampowered.com/app/4172360/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Super-Shadow-Break-Showdown-NINJA-VS-The-Three-KAIJUs-2163693.html"
+  },
+  "Q124373358": {
+    "id": 0,
+    "native": "",
+    "format": "related",
+    "reviewed": "2026-12-21",
+    "source": "https://store.steampowered.com/app/572510/Superola_Champion_Edition",
+    "secondary": "https://ladiesgamers.com/superola-champion-edition-review/"
+  },
+  "Q122962968": {
+    "id": 10310,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://ifi.games/sympathykiss/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Sympathy-Kiss-2502246.html",
+    "region": "EU/US"
+  },
+  "Q131152129": {
+    "id": 10311,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.success-corp.co.jp/wp-content/uploads/sites/49/2021/11/20210624201637.pdf#page=2",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000038446",
+    "region": "JP",
+    "boxedCode": true
+  },
+  "Q110039349": {
+    "id": 10312,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Tank-De-La-Muerta-2073525.html",
+    "secondary": "https://www.dekudeals.com/items/tank-de-la-muerta",
+    "region": "EU"
+  },
+  "Q123174106": {
+    "id": 10313,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://ifi.games/temirana/",
+    "secondary": "https://www.nintendo.com/us/store/products/temirana-the-lucky-princess-and-the-tragic-knights-switch/",
+    "region": "US"
+  },
+  "Q124415514": {
+    "id": 10314,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Tengoku-Struggle-Strayside-2542493.html",
+    "secondary": "https://store.aksyseurope.com/collections/online-exclusive-editions/products/tengoku-struggle-strayside",
+    "region": "EU"
+  },
+  "Q141480081": {
+    "id": 10315,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/The-Bad-Parents-2759013.html",
+    "secondary": "https://www.nintendo.com/us/store/products/the-bad-parents-switch/",
+    "region": "EU/US"
+  },
+  "Q121097564": {
+    "id": 0,
+    "native": "",
+    "format": "retired",
+    "reviewed": "2026-12-21",
+    "source": "https://www.techradar.com/gaming/nintendo/nintendos-pulled-a-last-of-us-clone-from-the-eshop-after-sonys-copyright-claim",
+    "secondary": "https://www.videogameschronicle.com/news/the-last-of-us-knock-off-game-removed-from-switch-eshop/"
+  },
+  "Q126471247": {
+    "id": 10316,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/The-Love-Date-Simulator-with-Girls-2470105.html",
+    "secondary": "https://www.mobygames.com/game/210360/the-love/",
+    "region": "EU"
+  },
+  "Q116774644": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/The-Snake-King-1836387.html",
+    "secondary": "https://www.mobygames.com/game/150336/the-snake-king/"
+  },
+  "Q109633911": {
+    "id": 10317,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.konami.com/games/girls_side/4th_Heart/products.html",
+    "secondary": "https://www.konami.com/games/corporate/ja/news/topics/20211028/",
+    "region": "JP"
+  },
+  "Q129925153": {
+    "id": 10318,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.konami.com/games/tokimeki/1r/",
+    "secondary": "https://www.konami.com/games/corporate/ja/news/topics/20250203/",
+    "region": "JP"
+  },
+  "Q95602943": {
+    "id": 10319,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://arcsystemworks.asia/bbs/board.php?bo_table=products_zh&wr_id=97",
+    "secondary": "https://play.asia/blog/2020/08/07/touhou-spell-bubble-asia-physical-release-standard-limited-editions-now-available-for-pre-order/",
+    "region": "AS"
+  },
+  "Q121368422": {
+    "id": 10320,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/TOW-TRUCK-Driver-Simulator-2023-2429049.html",
+    "secondary": "https://www.dekudeals.com/items/tow-truck-driver-simulator-2023",
+    "region": "EU"
+  },
+  "Q110656124": {
+    "id": 10321,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Trigonal-2161950.html",
+    "secondary": "https://www.nintendo.com/us/store/products/trigonal-switch/",
+    "region": "EU/US"
+  },
+  "Q124415424": {
+    "id": 10322,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Virche-Evermore-EpiC-Lycoris-2675889.html",
+    "secondary": "https://store.aksyseurope.com/products/virche-evermore-epic-lycoris-nintendo-switch%E2%84%A2",
+    "region": "EU"
+  },
+  "Q86752568": {
+    "id": 10323,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://limitedrungames.com/products/switch-limited-run-59-vitamin-connection",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Vitamin-Connection-1721459.html",
+    "region": "US"
+  },
+  "Q132804327": {
+    "id": 10324,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://miyazawa.pro/VoiceMimicryShow/en/",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Voice-Mimicry-Show-2620511.html",
+    "region": "EU/JP"
+  },
+  "Q115052784": {
+    "id": 10325,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Voxel-Galaxy-1690788.html",
+    "secondary": "https://www.sat-box.jp/index.html",
+    "region": "EU/JP"
+  },
+  "Q31838391": {
+    "id": 10326,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Vroom-in-the-night-sky-1201381.html",
+    "secondary": "https://www.mobygames.com/game/86539/vroom-in-the-night-sky/",
+    "region": "EU"
+  },
+  "Q116782069": {
+    "id": 10327,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Watermelon-Party-1563607.html",
+    "secondary": "https://www.mobygames.com/game/127729/watermelon-party/",
+    "region": "EU"
+  },
+  "Q104522469": {
+    "id": 10328,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Winter-s-Wish-Spirits-of-Edo-2375735.html",
+    "secondary": "https://www.aksysgames.com/products/winters-wish-spirits-of-edo/",
+    "region": "EU"
+  },
+  "Q110904684": {
+    "id": 10329,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Word-Chef-2165692.html",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000050580",
+    "region": "EU/JP"
+  },
+  "Q124287687": {
+    "id": 10330,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/WORTH-LIFE-2237378.html",
+    "secondary": "https://www.puresound-net.co.jp/databox/data.php/news20210717/code",
+    "region": "EU/JP"
+  },
+  "Q117159614": {
+    "id": 10331,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/WRITHE-1896526.html",
+    "secondary": "https://www.mobygames.com/game/157019/writhe/",
+    "region": "EU"
+  },
+  "Q132367384": {
+    "id": 0,
+    "native": "",
+    "format": "related",
+    "reviewed": "2026-12-21",
+    "source": "https://marvelousgames.com/news/ys-memoire-revelations-in-celceta-arriving-early-2026",
+    "secondary": "https://www.rpgsite.net/review/19996-ys-memoire-revelations-in-celceta-switch-2-review-vs-ps5-pc-steam-deck-vita"
+  },
+  "Q135184665": {
+    "id": 10332,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.taito.co.jp/mob/0000400206",
+    "secondary": "https://store-jp.nintendo.com/item/software/D70010000092133",
+    "region": "JP"
+  },
+  "Q127163588": {
+    "id": 10333,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Zero-to-Dance-Hero-2685362.html",
+    "secondary": "https://store.aksysgames.com/products/zero-to-dance-hero-nintendo-switch",
+    "region": "EU/US"
+  },
+  "Q110749045": {
+    "id": 10334,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Zodiac-Tri-Peaks-Solitaire-2163296.html",
+    "secondary": "https://www.mobygames.com/game/178882/zodiac-tri-peaks-solitaire/",
+    "region": "EU"
+  },
+  "Q116780647": {
+    "id": 10335,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.rarewaves.com/products/8023171044293-zumba-burn-it-up-nintendo-switch",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Zumba-Burn-It-Up--1662260.html",
+    "region": "EU"
+  },
+  "Q141481640": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xbox.com/en-gb/games/store/zumba-world-the-marble-monster-adventure/9n70l4zm79m8",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Zumba-World-The-Marble-Monster-Adventure-3092228.html"
+  },
+  "Q141481517": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.xbox.com/en-US/games/store/zumba-galactic-marble-blast/9n9cvp5wfdxx",
+    "secondary": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Zumba-Galactic-Marble-Blast-3043297.html"
+  },
+  "Q141481794": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Zumba-Jurassic-Marble-Quest-3114394.html",
+    "secondary": "https://www.truetrophies.com/game/zumba-jurassic-marble-quest/trophies"
+  },
+  "Q141481948": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.dekudeals.com/items/zumba-marble-jungle-adventure",
+    "secondary": "https://www.truetrophies.com/game/zumba-marble-jungle-adventure/trophies"
+  },
+  "Q133844728": {
+    "id": 10336,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Mouse-Work-3239961.html",
+    "secondary": "https://www.nintendolife.com/features/great-games-get-buried-all-the-time-will-mouse-work-devs-switch-2-gamble-pay-off",
+    "region": "EU/JP"
+  },
+  "Q138023805": {
+    "id": 10337,
+    "native": "sw2",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/TOKYO-SCRAMBLE-3016780.html",
+    "secondary": "https://bhaze.com/posts/3v1BwHnV",
+    "region": "EU/US"
   }
 }

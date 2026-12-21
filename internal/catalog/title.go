@@ -9,6 +9,10 @@ import (
 // Keep the actual punctuation and spelling when saving a manual record.
 const Switch2Edition = "Nintendo Switch 2 Edition"
 
+// A suffix is part of the edition in titles like Picross S+. A plus acting
+// as a separator (Mario + Rabbids, 1+2) still behaves as punctuation.
+var plusSuffix = regexp.MustCompile(`([\p{L}\p{N}])[+＋]($|[^\p{L}\p{N}+＋])`)
+
 var sw2Label = regexp.MustCompile(`(?i)[\s(–—:·-]+(?:(?:edici[oó]n|[eé]dition)(?: para| pour)?\s+(?:nintendo\s+)?switch\s*2|(?:nintendo\s+)?switch\s*2[-\s]+(?:edition|[eé]dition|edici[oó]n))\s*\)?\s*$`)
 
 func SplitTitle(title string) (string, string) {

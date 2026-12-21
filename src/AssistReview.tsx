@@ -586,11 +586,21 @@ function CoverChoice({ item: v, busy, skip, toggle, put }: Toggle) {
         {alt && (
           <>
             <p>
-              IGDB · {alt.title} {alt.year || ''}
+              {/^https:\/\/www\.igdb\.com\/games\/[a-z0-9_-]+$/.test(alt.source) ? (
+                <a href={alt.source} target="_blank" rel="noreferrer">
+                  IGDB ↗
+                </a>
+              ) : (
+                'IGDB'
+              )}{' '}
+              · {alt.title} {alt.year || ''}
               <br />
               {alt.systems.join(' · ')}
             </p>
             <CoverWarnings flags={alt.flags} />
+            {(alt.flags.includes('title') || alt.flags.includes('reused')) && (
+              <small>{t('axCoverOnly')}</small>
+            )}
             <small>{t('axCheckDates')}</small>
             {!v.after && !skip && (
               <button className="btn slim" disabled={busy} onClick={() => put(v.game)}>

@@ -334,7 +334,8 @@ export function Apps() {
     </Modal>
   )
 }
-export function SimpleHeader() {
+export function SimpleHeader({ directory = false }: { directory?: boolean }) {
+  const { t, lang, theme } = useApp()
   return (
     <header className="top">
       <div className="bounds mast">
@@ -342,6 +343,16 @@ export function SimpleHeader() {
           <Brand signed />
         </a>
         <div className="account-actions">
+          {directory && (
+            <a
+              className="quiet dir-link"
+              aria-label={t('dir')}
+              href={`/?page=directory&lang=${lang}&theme=${theme}`}
+            >
+              <Users />
+              <span>{t('dir')}</span>
+            </a>
+          )}
           <Preferences />
         </div>
       </div>
@@ -349,7 +360,7 @@ export function SimpleHeader() {
   )
 }
 export function SignIn({ failed = false }: { failed?: boolean }) {
-  const { t } = useApp()
+  const { t, lang, theme } = useApp()
   const url = loginURL()
   const error = new URLSearchParams(location.search).get('authError')
   return (
@@ -391,6 +402,10 @@ export function SignIn({ failed = false }: { failed?: boolean }) {
               <ArrowRight />
             </a>
           )}
+          <a className="btn full public-directory" href={`/?page=directory&lang=${lang}&theme=${theme}`}>
+            <Users />
+            {t('dir')}
+          </a>
           <div className="safety">
             <ShieldCheck />
             <span>{t('loginPrivacy')}</span>

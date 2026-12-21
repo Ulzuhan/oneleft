@@ -1,3 +1,4 @@
+import type { Board } from './gifts'
 import { PlatformPicker } from './PlatformPicker'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
@@ -47,6 +48,8 @@ import {
 import {
   Choice,
   Cover,
+  Artwork,
+  ArtCredit,
   Empty,
   Field,
   Grid,
@@ -62,7 +65,14 @@ import { Picker, reviewFor } from './Game'
 import { SimpleHeader } from './Shell'
 import { api, loginURL, Fault } from './api'
 import { linkTo, revokeShare } from './links'
-type PublicCard = { art: number; title: string; review?: string; reviewKey?: number; edition?: number }
+type PublicCard = {
+  poster?: string
+  art: number
+  title: string
+  review?: string
+  reviewKey?: number
+  edition?: number
+}
 type PublicView = {
   name: string
   bio: string
@@ -537,7 +547,7 @@ function Bio({ profile, visitor = false }: { profile: PublicView; visitor?: bool
       </div>
       <div className="bio-covers">
         {profile.cards.slice(0, 3).map((g, i) => (
-          <Cover key={i} g={{ art: g.art, name: g.title }} small />
+          <Artwork key={i} item={g} />
         ))}
       </div>
     </div>
@@ -554,6 +564,68 @@ function BadgesRow({ p }: { p: PublicView }) {
       ))}
     </div>
   ) : null
+}
+function MyPublicPages() {
+  const { t, lang, theme } = useApp()
+  const [pages, setPages] = useState<
+    Pick<Board, 'id' | 'alias' | 'label' | 'unlisted' | 'titles' | 'artworkTitles'>[]
+  >([])
+  const [failed, fail] = useState(false)
+  useEffect(() => {
+    let active = true,
+      epoch = 0
+    async function refresh() {
+      const current = ++epoch
+      try {
+        const r = await api<typeof pages>('/api/v1/showcases')
+        if (active && current === epoch) {
+          setPages(r)
+          fail(false)
+        }
+      } catch {
+        if (active && current === epoch) {
+          setPages([])
+          fail(true)
+        }
+      }
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => {
+      active = false
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
+  if (failed) return <p role="alert">{t('publicLoadFailed')}</p>
+  if (!pages.length) return null
+  return (
+    <section className="my-public-pages" aria-label={t('gxPublic')}>
+      {pages.map((b) => (
+        <a
+          className="panel"
+          key={b.id}
+          href={`/?show=${b.alias ? '@' + b.alias : b.id}&lang=${lang}&theme=${theme}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span>
+            <strong>{b.label}</strong>
+            <small>
+              {b.alias && '@' + b.alias + ' · '}
+              {t(b.unlisted ? 'axUnlisted' : 'axListed')}{' '}
+              {b.titles != null && <> · {t('gxResults', b.titles)}</>}
+            </small>
+            <small>{t('publishedArtwork', b.artworkTitles || 0)}</small>
+          </span>
+          <span className="btn slim">
+            <Eye />
+            {t('viewProfile')}
+            <ExternalLink />
+          </span>
+        </a>
+      ))}
+    </section>
+  )
 }
 export function Profile() {
   const { t, acc, navigate, open, mutate, session, toast } = useApp()
@@ -573,7 +645,7 @@ export function Profile() {
           </button>
           <button className="btn" onClick={() => navigate({ page: 'guest' })}>
             <Eye />
-            {t('viewProfile')}
+            {t('picksPreview')}
           </button>
           <button className="btn primary" onClick={() => open({ type: 'share', scope: 'profile' })}>
             <Share2 />
@@ -581,6 +653,7 @@ export function Profile() {
           </button>
         </div>
       </div>
+      <MyPublicPages />
       <Bio profile={p} />
       <div className="navline profiletools">
         <button
@@ -677,6 +750,7 @@ function Visitor({ p, preview = false }: { p: PublicView; preview?: boolean }) {
   return (
     <>
       <Bio profile={p} visitor />
+      {p.cards.some((g) => g.poster) && <ArtCredit />}
       <BadgesRow p={p} />
       <div className="section-row padded">
         <h2>
@@ -730,7 +804,7 @@ function Visitor({ p, preview = false }: { p: PublicView; preview?: boolean }) {
           const yes = mine ? (has(mine) ? mine.fav : acc.wish.includes(mine.id)) : false
           return (
             <article key={i + g.title} className="panel public-card">
-              <Cover g={{ art: g.art, name: g.title }} small />
+              <Artwork item={g} />
               <div>
                 <h3>{g.title}</h3>
                 {g.review && <p>{g.review}</p>}
@@ -770,6 +844,7 @@ export function Preview() {
         <ArrowLeft />
         {t('profile')}
       </button>
+      <p className="notice">{t('picksHint')}</p>
       <Visitor p={projection(acc, t)} preview />
     </>
   )
@@ -843,7 +918,7 @@ export function Published({ id }: { id: string }) {
   }, [id])
   return (
     <>
-      <SimpleHeader />
+      <SimpleHeader directory />
       <main className="bounds main guest-root">
         {typeof state === 'string' ? (
           <Empty
@@ -867,9 +942,18 @@ export function Published({ id }: { id: string }) {
     </>
   )
 }
-type Entry = { id: string; name: string; n: number; kind: string; label: string }
+type Entry = {
+  poster?: string
+  alias?: string
+  id: string
+  name: string
+  n: number
+  kind: string
+  label: string
+}
 export function Directory() {
-  const { t, navigate, lang, theme } = useApp()
+  const { t, navigate, lang, theme, session } = useApp()
+  const [term, search] = useState('')
   const [entries, update] = useState<Entry[]>([])
   const [status, set] = useState<'loading' | 'error' | 'empty'>('loading')
   useEffect(() => {
@@ -895,36 +979,71 @@ export function Directory() {
       window.removeEventListener('focus', refresh)
     }
   }, [])
+  const matches = entries.filter((s) => norm([s.name, s.alias, s.label].join(' ')).includes(norm(term)))
   return (
     <>
-      <button className="quiet pre" onClick={() => navigate({ page: 'profile' })}>
-        <ArrowLeft />
-        {t('profile')}
-      </button>
-      <PageTop title={t('dir')} sub={t('publicHelp')} />
-      {!entries.length && <Empty text={t(status === 'empty' ? 'noPublic' : status)} />}
-      <div className="list-tiles">
-        {entries.map((s) => (
+      {session.signedIn ? (
+        <button className="quiet pre" onClick={() => navigate({ page: 'profile' })}>
+          <ArrowLeft />
+          {t('profile')}
+        </button>
+      ) : (
+        <a className="quiet pre" href={`/?lang=${lang}&theme=${theme}`}>
+          <ArrowLeft />
+          OneLeft
+        </a>
+      )}
+      <PageTop title={t('dir')} sub={t('directoryHint')} />
+      <div className="dir-search">
+        <input
+          type="search"
+          aria-label={t('directoryFind')}
+          placeholder={t('directoryFind')}
+          maxLength={120}
+          value={term}
+          onChange={(e) => search(e.target.value)}
+        />
+        <span className="number" role="status">
+          {matches.length}
+        </span>
+      </div>
+      {!entries.length ? (
+        <Empty text={t(status === 'empty' ? 'noPublic' : status)} />
+      ) : (
+        !matches.length && <Empty text={t('noResults')} />
+      )}
+      <div className="dir-grid">
+        {matches.map((s) => (
           <a
-            className="entry panel"
+            className="entry panel dir-entry"
             key={s.id}
             href={
-              s.kind === 'showcase' ? `/?show=${s.id}&lang=${lang}&theme=${theme}` : linkTo(s, lang, theme)
+              s.kind === 'showcase'
+                ? `/?show=${s.alias ? '@' + s.alias : s.id}&lang=${lang}&theme=${theme}`
+                : linkTo(s, lang, theme)
             }
-            target="_blank"
-            rel="noreferrer"
           >
-            <span className="avatar">{s.name[0]}</span>
+            <span className="avatar" aria-hidden="true">
+              {Array.from(s.name)[0]?.toUpperCase()}
+            </span>
             <span>
-              <strong>{s.name}</strong>
+              <strong>
+                <bdi>{s.name}</bdi>
+              </strong>
+              {s.alias && <small>@{s.alias}</small>}
               <small>
-                {s.kind === 'showcase' ? s.label : snapshotTitle(s, t)} · {s.n}
+                {s.kind === 'showcase' ? s.label : snapshotTitle(s, t)} · {t('gxResults', s.n)}
               </small>
             </span>
-            <ExternalLink className="last" />
+            {s.poster ? (
+              <Artwork item={{ title: s.label, poster: s.poster }} />
+            ) : (
+              <ArrowLeft className="dir-next" style={{ transform: 'rotate(180deg)' }} />
+            )}
           </a>
         ))}
       </div>
+      {matches.some((s) => s.poster) && <ArtCredit />}
     </>
   )
 }

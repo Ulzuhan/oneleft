@@ -9,7 +9,15 @@ const options = {
   box: ['yes', 'no', 'na'],
   access: ['owned', 'subscription'],
 }
-export function CollectorFields({ copy, patch }: { copy: Copy; patch: (v: Partial<Copy>) => void }) {
+export function CollectorFields({
+  copy,
+  patch,
+  fixedMedium,
+}: {
+  copy: Copy
+  patch: (v: Partial<Copy>) => void
+  fixedMedium?: boolean
+}) {
   const { t } = useApp()
   const [error, warn] = useState(false)
   const [scanning, scan] = useState(false)
@@ -43,7 +51,11 @@ export function CollectorFields({ copy, patch }: { copy: Copy; patch: (v: Partia
   function option(k: keyof typeof options, label: string) {
     return (
       <Field label={t(label)}>
-        <select value={copy[k] || ''} onChange={(e) => patch({ [k]: e.target.value })}>
+        <select
+          disabled={fixedMedium && k === 'medium'}
+          value={copy[k] || ''}
+          onChange={(e) => patch({ [k]: e.target.value })}
+        >
           <option value="">{t('unspecified')}</option>
           {options[k].map((opt) => (
             <option value={opt} key={opt}>

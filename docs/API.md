@@ -4,6 +4,12 @@ La aplicación comparte las reglas de inventario, fichas, retos y propuestas ent
 
 El cliente de KaiCorp Account y el recurso OAuth se presentan como **OneLeft**. Al iniciar una conexión MCP, `serverInfo.title` contiene `OneLeft` y `serverInfo.name` conserva el identificador técnico `game-library`. Las rutas, los ámbitos y los nombres de herramienta se mantienen.
 
+## Directorio y portadas
+
+`GET /api/v1/directory` devuelve hasta 100 publicaciones recientes visibles sin sesión. En `kind: "showcase"`, `n` cuenta títulos de la colección y los deseos, agrupando copias. `GET /api/v1/showcases` requiere sesión y devuelve las páginas públicas activas del titular, incluidas las que ha ocultado del directorio. `GET /api/v1/showcases/@alias` permite leer la publicación correspondiente.
+
+El campo opcional `poster` identifica una portada verificada por el servidor. `GET /api/v1/artwork/{token}` devuelve su JPEG mientras siga publicado o si lo previsualiza su titular. Nunca se exponen rutas de fotos privadas. Si falta la imagen, muestra las iniciales.
+
 ## Acceso
 
 | Cliente | Autorización |
@@ -40,13 +46,13 @@ Las siete primeras herramientas de la tabla admiten lectura. Las cuatro restante
 | `profiles` | Lectura | Sin parámetros enumera perfiles. Con `profileRef` devuelve revisión y última publicación. `section` admite `owned`, `wishes` y `selection`. Para un deseo público acepta `wishId`. |
 | `exclusive_catalog` | Lectura | `system`, `query`, `limit` hasta 50 y `offset`. [Candidatas pendientes de revisión](EXCLUSIVOS.md), fecha y cobertura. |
 | `cover_status` | Lectura | Fichas sin portada. Usa `gameId`, `system`, `includeExisting`, `offset` y `limit`. Las fotos se identifican por referencia de copia. |
-| `cover_search` | Lectura y permiso IGDB | `gameId` obligatorio. Opcionales `system`, `year`, `edition`, `region` y `strict`. Devuelve candidatas temporales, origen y diferencias. |
+| `cover_search` | Lectura y permiso IGDB | `gameId` es la ficha de destino. Busca por su nombre o indica una sola opción entre `query` (título alternativo), `igdbSlug` (identificador de IGDB sin URL) y `fromCandidate` (resultado temporal de la misma conexión). Filtros locales opcionales `system`, `year`, `edition`, `region` y `strict`. Devuelve `targetTitle`, origen y diferencias. Solo las conexiones con propuestas reciben referencias reutilizables. |
 | `gift_details` | Lectura | `section` admite `wishes`, `offers`, `drafts` y `shortlists`. Las ofertas y los borradores requieren permiso de anuncios. Indica `currency` para comparar costes completos. |
 | `inventory_details` | Lectura | Preferencias, listas, una lista por `listId` o una ficha por `gameId`. Los permisos adicionales delimitan los datos. |
 | `library_stats` | Lectura | Totales, actividad, historial e hitos. Filtra por `system` o `year`. `spending:true` requiere permiso de importes. |
 | `batch_status` | Lectura | Pendientes por `batch`, archivos asignados o una vista previa por `fileRef`. |
 | `propose_profile` | Propuestas | `create`, `update`, `refresh`, `withdraw` o `linkup`. Salvo al crear se requieren `profileRef` y `revision` de `profiles`. |
-| `propose_covers` | Propuestas | Entre 1 y 12 `items`. Cada uno lleva `gameId` y una fuente entre `copyId`, `upload:true`, `candidate` o `remove:true`. `replace:true` para sustituir o retirar una portada elegida. |
+| `propose_covers` | Propuestas | Entre 1 y 12 `items`. Cada uno lleva `gameId` y una fuente entre `copyId`, `upload:true`, `candidate` o `remove:true`. `replace:true` para sustituir o retirar una portada elegida. La referencia debe haberse emitido para ese `gameId`. [Cómo elegir la imagen de otra edición](MCP.md#portadas-de-packs-y-otras-ediciones). |
 | `propose_gift_edit` | Propuestas | `wish`, `removeWish`, `removeList`, `offer`, `accept`, `discard`, `save`, `review`, `connect` o `toWish`. Se conservan los campos omitidos al editar un deseo. Para cambiar una oferta se envía completa. |
 | `propose_library_edit` | Propuestas | `edit` (hasta 50 fichas), `list`, `deleteList`, `preferences`, `move`, `merge`, `undo`, `refreshShare` o `share`. |
 | `propose_import` | Propuestas | `kind` igual a `steam` o `restore` y `fileRef` asignado por el titular. Steam acepta `includeClear` y `selected`. |

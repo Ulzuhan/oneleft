@@ -114,3 +114,26 @@ func (s *Server) readShowcase(w http.ResponseWriter, r *http.Request) {
 	}
 	compressed(w, r, m{"id": id, "view": json.RawMessage(raw), "revision": rev, "published": stamp})
 }
+
+// Keep the profile shortcut separate from the private wishlist and family URLs.
+func (s *Server) ownerPages(w http.ResponseWriter, r *http.Request, u user) error {
+	ctx := r.Context()
+	out := []m{}
+	err := s.transaction(ctx, func(tx *sql.Tx) error {
+		boards, err := listShowcases(ctx, tx, u.owner)
+		if err != nil {
+			return err
+		}
+		for _, b := range boards {
+			if b.Audience == "public" {
+				out = append(out, m{"id": b.ID, "alias": b.Alias, "label": b.Label, "unlisted": b.Unlisted, "titles": b.Titles, "artworkTitles": b.Covers})
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	respond(w, 200, out)
+	return nil
+}

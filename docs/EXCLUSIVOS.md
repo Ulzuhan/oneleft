@@ -2,7 +2,7 @@
 
 [Reglas de colección](DATOS.md) · [Ediciones del reto](../internal/library/editions.csv) · [Fuentes y excepciones](../internal/library/evidence.json) · [Cliente MCP](MCP.md)
 
-**Revisión 2026.12-5 del 21 de diciembre de 2026.** OneLeft cuenta **168 ediciones revisadas en diez sistemas**. El objetivo de Switch es de 105 juegos, 97 con edición física. El de Switch 2 es de 25 juegos, 19 en físico. Los retos miden el avance sobre la selección publicada. Ninguna de las fuentes consultadas acredita por sí sola que esté completa.
+**Revisión 2026.12-6 del 21 de diciembre de 2026.** OneLeft cuenta **334 ediciones revisadas en diez sistemas**. El objetivo de Switch es de 269 juegos, 148 con edición física. El de Switch 2 es de 27 juegos, 19 en físico. Los retos miden el avance sobre la selección publicada. Ninguna de las fuentes consultadas acredita por sí sola que esté completa.
 
 Una edición solo entra en el reto cuando hemos contrastado el lanzamiento, la plataforma nativa y el soporte. En la ficha del juego se puede consultar el motivo, la fuente y la fecha. Al ampliar el reto se conserva el hito anterior. Un hito sin fecha conocida se identifica como anterior a la revisión.
 
@@ -19,20 +19,20 @@ Una edición solo entra en el reto cuando hemos contrastado el lanzamiento, la p
 - Nintendo distingue [mejoras gratuitas](https://www.nintendo.com/us/gaming-systems/switch-2/transfer-guide/games-with-free-updates/) de las [ediciones para Switch 2](https://www.nintendo.com/en-gb/Hardware/Nintendo-Switch-2/Nintendo-Switch-2-Edition-games-2785636.html). Escarlata y Púrpura se conservan en Switch. [Leyendas Pokémon Z-A](https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Leyendas-Pokemon-Z-A-Nintendo-Switch-2-Edition-2827849.html) dispone de las dos ediciones. [Desglose de las 13 fichas de Pokémon para Switch](DATOS.md#cómo-se-verifica-una-edición-de-switch).
 - [Breath of the Wild también se publicó en Wii U](https://www.nintendo.com/en-gb/Games/Wii-U-games/The-Legend-of-Zelda-Breath-of-the-Wild-893260.html). [Bravely Default Flying Fairy HD Remaster llegó a PC y Xbox](https://press.na.square-enix.com/BRAVELY-DEFAULT-FLYING-FAIRY-HD-REMASTER-AVAILABLE-NOW-ON-PC-AND-XBOX). Ambos se excluyen.
 - [Mario Golf: Super Rush](https://www.nintendo.com/store/products/mario-golf-super-rush-113273/) se atribuye a plataformas adicionales en la extracción local. Se ha contrastado con [IGDB](https://www.igdb.com/games/mario-golf-super-rush) y Nintendo. Corregimos su búsqueda por plataforma y respetamos las copias del usuario. El cruce de datos brutos mantiene la discrepancia.
-- Las fichas con soporte pendiente de confirmar, como [Mouse Work](https://www.nintendo.com/us/store/products/mouse-work-switch-2/) y [Tokyo Scramble](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/TOKYO-SCRAMBLE-3016780.html), se pueden investigar en el apartado de posibles exclusivos. Quedan fuera de los logros.
+- [Desglose de los 219 candidatos](VERIFICACION-SWITCH.md). Entran 164 juegos de Switch y dos descargas de Switch 2, Mouse Work y Tokyo Scramble. Las otras 53 fichas mantienen sus fuentes y su motivo de exclusión. Haber revisado el cruce completo no agota las fichas de cada fuente por separado.
 
 ## Cobertura por plataforma
 
 Para la comparación se usa la extracción [CC0 de Wikidata](../internal/catalog/release.json) del 20 de diciembre. La consulta pública de IGDB del día 21 alcanzó 93 de los 95 sistemas. Los códigos [de plataforma](../internal/platform/igdb.json) sin correspondencia fiable se marcan con una raya. El código `pc` reúne varios sistemas. El índice local agrupa versiones de hardware y solo contempla sus plataformas reconocidas.
 
 - **Índice** e **IGDB** indican fichas con una sola máquina según cada fuente y los filtros de la comparación. Son poblaciones distintas y pueden contener errores.
-- **Coinciden** exige título o alias normalizado y año idénticos, sin emparejamientos ambiguos. Se obtuvieron 59.131 coincidencias. **Pendientes** descuenta las fichas y excepciones ya examinadas. Quedan 58.981 indicios, muchos en PC. Los nombres alternativos, años de salida regionales o catálogos incompletos pueden dejar fuera lanzamientos válidos.
+- **Coinciden** exige título o alias normalizado y año idénticos, sin emparejamientos ambiguos. Se obtuvieron 59.131 coincidencias. **Pendientes** descuenta las fichas y excepciones ya examinadas. Quedan 58.762 indicios, muchos en PC. Los nombres alternativos, años de salida regionales o catálogos incompletos pueden dejar fuera lanzamientos válidos.
 - **Reto** y **Físicos** proceden de la revisión editorial independiente. La columna de pendientes nunca incrementa el objetivo. Puede haber juegos ya comprobados que no aparezcan en la intersección automática.
 
 | Plataforma | Índice | IGDB | Coinciden | Pendientes | Reto | Físicos |
 |---|---:|---:|---:|---:|---:|---:|
-| Nintendo Switch 2 | 33 | 52 | 31 | 2 | 25 | 19 |
-| Nintendo Switch | 483 | 5023 | 310 | 217 | 105 | 97 |
+| Nintendo Switch 2 | 33 | 52 | 31 | 0 | 27 | 19 |
+| Nintendo Switch | 483 | 5023 | 310 | 0 | 269 | 148 |
 | Wii U | 174 | 324 | 141 | 141 | 0 | 0 |
 | Wii | 677 | 901 | 450 | 446 | 4 | 4 |
 | GameCube | 139 | 133 | 99 | 94 | 6 | 6 |

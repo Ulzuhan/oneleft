@@ -103,6 +103,7 @@ export type Account = {
 }
 export const norm = (s: string) =>
   s
+    .replace(/([\p{L}\p{N}])[+＋](?=$|[^\p{L}\p{N}+＋])/gu, '$1 plus ')
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
     .toLowerCase()
@@ -110,10 +111,28 @@ export const norm = (s: string) =>
     .trim()
 export const has = (g: Game, sys?: System, physical = false) =>
   g.copies.some((c) => (!sys || c.sys === sys) && (!physical || c.kind === 'physical'))
-export const releaseFor = (g: Game) =>
+type ReleaseEvidence = {
+  id: number
+  native: string
+  format: string
+  reviewed: string
+  source: string
+  secondary?: string
+  region?: string
+  update?: string
+  sharedCard?: string
+  boxedCode?: boolean
+  accessory?: boolean
+}
+export const releaseFor = (g: Game): ReleaseEvidence | undefined =>
   g.wikidata && Object.hasOwn(evidence, g.wikidata)
     ? evidence[g.wikidata as keyof typeof evidence]
     : undefined
+export function packageMedium(g: Game) {
+  if (!g.verified || g.physical) return
+  const ref = releaseFor(g)
+  return ref?.boxedCode ? 'code' : ref?.accessory ? 'other' : undefined
+}
 export const nativePlatform = (g: Game) => {
   const ref = releaseFor(g)
   if (ref && ref.id && isSystem(ref.native)) return ref.native

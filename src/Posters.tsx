@@ -68,21 +68,22 @@ type Entry = {
   flags: string[]
   regions?: string[]
 }
-export function CoverOptions({
-  game,
-  change,
-  useFile,
-}: {
-  game: Game
-  change: (g: Game) => void
-  useFile: (f?: File) => Promise<void>
-}) {
+export function CoverOptions({ game, change }: { game: Game; change: (g: Game) => void }) {
   const { t, session } = useApp()
   const [results, show] = useState<Entry[]>()
   const [selected, pick] = useState(game.copies[0]?.id || '')
   const [strict, exact] = useState(false)
-  const copy = game.copies.find((c) => c.id === selected)
   const [busy, setBusy] = useState(false)
+  const [alias, setAlias] = useState('')
+  const query = alias.trim()
+  // Send only the public identifier, never pasted tracking or query parameters.
+  const igdbSlug = /^https:\/\/(?:www\.)?igdb\.com\/games\/([a-z0-9][a-z0-9_-]{0,239})\/?(?:[?#].*)?$/i
+    .exec(query)?.[1]
+    ?.toLowerCase()
+  const badLink = !igdbSlug && (query.includes('://') || /[@\\]|^www\./i.test(query))
+  const invalidQuery = badLink || (!igdbSlug && Array.from(query).length > 240)
+  const canSearch = !busy && !invalidQuery && !!game.name.trim()
+  const copy = game.copies.find((c) => c.id === selected)
   const [error, warn] = useState(false)
   const url = (k: string) => '/api/v1/covers/igdb/' + encodeURIComponent(k)
   async function request(item?: Entry) {
@@ -93,6 +94,7 @@ export function CoverOptions({
       if (!item) {
         const r = await api<{ results: Entry[] }>('/api/v1/covers/search', {
           title: game.name,
+          ...(igdbSlug ? { igdbSlug } : query ? { query } : {}),
           system: copy?.sys || (game.platforms.length === 1 ? game.platforms[0] : ''),
           year: game.year,
           edition: copy?.edition,
@@ -101,9 +103,7 @@ export function CoverOptions({
         })
         show(r.results)
       } else {
-        const response = await fetch(url(item.image), { signal: AbortSignal.timeout(15000) })
-        if (!response.ok) throw Error()
-        await useFile(new File([await response.blob()], 'cover.jpg', { type: 'image/jpeg' }))
+        change({ ...game, cover: url(item.image), artChosen: false })
       }
     } catch {
       warn(true)
@@ -143,6 +143,30 @@ export function CoverOptions({
               IGDB ↗
             </a>
           </p>
+          <label className="gx-field">
+            {t('axCoverQuery')}
+            <input
+              type="search"
+              placeholder={game.name}
+              value={alias}
+              disabled={busy}
+              autoComplete="off"
+              maxLength={500}
+              aria-invalid={invalidQuery}
+              onChange={(e) => {
+                setAlias(e.target.value)
+                show(undefined)
+                warn(false)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  if (canSearch) void request()
+                }
+              }}
+            />
+            {invalidQuery && <small role="alert">{t('axCoverBadLink')}</small>}
+          </label>
           {game.copies.length > 0 && (
             <label className="gx-field">
               {t('axCompareCopy')}
@@ -175,17 +199,16 @@ export function CoverOptions({
             />
             {t('axExact')}
           </label>
-          <button
-            type="button"
-            disabled={busy || !game.name.trim()}
-            className="btn slim"
-            onClick={() => request()}
-          >
+          <button type="button" disabled={!canSearch} className="btn slim" onClick={() => request()}>
             <Search />
             {t('coverLookup')}
           </button>
           {error && <p role="alert">{t('connectionIssue')}</p>}
-          {results?.length === 0 && <p>{t('noResults')}</p>}
+          {results?.length === 0 && (
+            <p role="status">
+              {t('noResults')} {strict && t('axCoverLoose')}
+            </p>
+          )}
           {results?.map((item) => (
             <button key={item.image} type="button" disabled={busy} onClick={() => request(item)}>
               <img loading="lazy" src={url(item.image)} alt="" />

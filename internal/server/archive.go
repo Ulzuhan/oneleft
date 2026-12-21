@@ -163,7 +163,7 @@ func validArchive(l *library.Library) error {
 		return invalid
 	}
 	for k, v := range l.Milestones {
-		if !library.Title(k, 72) || (v.At < 1 && !(v.Previous && v.At == 0 && v.Selection == "2026.12-2")) || v.At > now()+86400 || v.Target < 1 || v.Target > 50000 || !library.Title(v.Selection, 48) {
+		if !library.Title(k, 72) || (v.At < 1 && !v.Undated(k)) || v.At > now()+86400 || v.Target < 1 || v.Target > 50000 || !library.Title(v.Selection, 48) {
 			return invalid
 		}
 	}
