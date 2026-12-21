@@ -39,7 +39,8 @@
       "admin": "Administration",
       "administrator": "Administrator",
       "links": "Links",
-      "fallback": "Content in English"
+      "fallback": "Content in English",
+      "oneleft.desc": "Game library"
     },
     "es": {
       "apps": "Cambiar de aplicación",
@@ -74,7 +75,8 @@
       "admin": "Administración",
       "administrator": "Administrador",
       "links": "Enlaces",
-      "fallback": "Contenido en inglés"
+      "fallback": "Contenido en inglés",
+      "oneleft.desc": "Biblioteca de videojuegos"
     },
     "fr": {
       "apps": "Changer d’application",
@@ -109,7 +111,8 @@
       "admin": "Administration",
       "administrator": "Administrateur",
       "links": "Liens",
-      "fallback": "Contenu en anglais"
+      "fallback": "Contenu en anglais",
+      "oneleft.desc": "Bibliothèque de jeux"
     },
     "de": {
       "apps": "App wechseln",
@@ -144,7 +147,8 @@
       "admin": "Verwaltung",
       "administrator": "Administrator",
       "links": "Links",
-      "fallback": "Inhalt auf Englisch"
+      "fallback": "Inhalt auf Englisch",
+      "oneleft.desc": "Spielesammlung"
     }
   },
   "services": [
@@ -211,6 +215,15 @@
       "app_path": "/app",
       "project_path": "/projects/statusdrop/",
       "account_id": "statusdrop",
+      "in_switcher": true
+    },
+    {
+      "slug": "oneleft",
+      "name": "OneLeft",
+      "url": "https://oneleft.kaicorplabs.com",
+      "app_path": "/",
+      "project_path": "/projects/oneleft/",
+      "account_id": "oneleft",
       "in_switcher": true
     }
   ]

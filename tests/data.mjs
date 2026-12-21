@@ -65,6 +65,7 @@ for (const lang of languages) {
   assert.ok(app.langs[lang])
   for (const tool of app.services) assert.ok(app.labels[lang][tool.slug + '.desc'])
 }
+assert.equal(app.services.filter((t) => t.slug === 'oneleft').length, 1)
 assert.ok(app.services.some((t) => t.slug === 'statusdrop'))
 assert.ok(!app.services.some((t) => t.slug === 'nook'))
 for (const key of [
