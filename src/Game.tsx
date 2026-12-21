@@ -53,6 +53,7 @@ import {
   splitTitle,
   editionKey,
   releaseFor,
+  packageMedium,
   nativePlatform,
   copyMatch,
   nextID,
@@ -128,18 +129,26 @@ export function Picker({
     </>
   )
 }
+const exclusion: Record<string, [string, string]> = {
+  multi: ['multi', 'multiGame'],
+  related: ['axRelated', 'axRelatedHelp'],
+  edition: ['edition', 'specialEdition'],
+  subscription: ['item_subscription', 'axSubscriptionHelp'],
+  retired: ['axRetired', 'axRetiredHelp'],
+}
 function Detail({ g }: { g: Game }) {
   const { open, overlay, t, acc, mutate, lang, navigate } = useApp()
   const [tab, set] = useState(overlay?.tab || 'overview')
   const ok = has(g),
     pinned = acc.pins.includes(g.id)
   const ref = releaseFor(g)
+  const [label, why] = exclusion[ref?.format || ''] || ['unknown', 'multiGame']
   const sub =
     g.verified || ref?.id
       ? only(g)
         ? t('exclusive') + ' · ' + hardware(nativePlatform(g)!).name
         : t('multi')
-      : t(ref?.format === 'multi' ? 'multi' : ref?.format === 'edition' ? 'edition' : 'unknown')
+      : t(label)
   return (
     <Modal heading={g.name} wide sub={sub}>
       <div className="game-info">
@@ -155,17 +164,23 @@ function Detail({ g }: { g: Game }) {
           {ref && (
             <details className="explain release-ref">
               <summary>{t(only(g) ? 'whyExclusive' : 'whyExcluded')}</summary>
-              <p>
-                {only(g)
-                  ? t('nativeGame', hardware(nativePlatform(g)!).name)
-                  : t(ref.format === 'edition' ? 'specialEdition' : 'multiGame')}
-              </p>
+              <p>{only(g) ? t('nativeGame', hardware(nativePlatform(g)!).name) : t(why)}</p>
               <p>
                 {only(g) && <>{t(ref.format === 'download' ? 'digital' : 'item_' + ref.format)} · </>}
+                {ref.region && <>{ref.region} · </>}
                 <a href={ref.source} target="_blank" rel="noreferrer">
                   {t('checkedOn', ref.reviewed)} ↗
                 </a>
-                {'update' in ref && typeof ref.update === 'string' && (
+                {ref.secondary && (
+                  <>
+                    {' '}
+                    ·{' '}
+                    <a href={ref.secondary} target="_blank" rel="noreferrer">
+                      {t('axSecondSource')} ↗
+                    </a>
+                  </>
+                )}
+                {ref.update && (
                   <>
                     {' '}
                     ·{' '}
@@ -175,6 +190,9 @@ function Detail({ g }: { g: Game }) {
                   </>
                 )}
               </p>
+              {ref.sharedCard && <p>{t('axSharedCard', ref.sharedCard)}</p>}
+              {ref.boxedCode && <p>{t('axBoxCodeHelp')}</p>}
+              {ref.accessory && <p>{t('axHardwareHelp')}</p>}
               {only(g) && <p>{t('setsOwnership')}</p>}
             </details>
           )}
@@ -739,6 +757,7 @@ function Metadata({ g }: { g?: Game }) {
 function EditCopy({ g }: { g: Game }) {
   const { overlay, t, mutate, close, back, lang } = useApp()
   const existing = g.copies.find((c) => c.id === overlay?.copy)
+  const boxed = packageMedium(g)
   const first = overlay?.sys || g.platforms[0]
   const [copy, change] = useState<Copy>(
     () =>
@@ -772,6 +791,7 @@ function EditCopy({ g }: { g: Game }) {
   const [acknowledged, confirm] = useState(false)
   const patch = (p: Partial<Copy>) => {
     if ('kind' in p) erase(false)
+    if (p.kind === 'physical' && boxed) p.medium = boxed
     if (['sys', 'kind', 'edition', 'store'].some((k) => k in p)) confirm(false)
     change((v) => ({ ...v, ...p }))
   }
@@ -890,11 +910,13 @@ function EditCopy({ g }: { g: Game }) {
           />
           <Field label={t('format')}>
             <select
-              disabled={fromSteam || (g.verified && !g.physical)}
+              disabled={fromSteam || (g.verified && !g.physical && !boxed)}
               value={copy.kind}
               onChange={(e) => patch({ kind: e.target.value as Copy['kind'] })}
             >
-              <option value="physical">{t('physical')}</option>
+              <option value="physical">
+                {boxed ? t(boxed === 'code' ? 'axBoxCode' : 'axAccessory') : t('physical')}
+              </option>
               <option value="digital">{t('digital')}</option>
             </select>
           </Field>
@@ -974,7 +996,10 @@ function EditCopy({ g }: { g: Game }) {
             )}
           </>
         )}
-        <CollectorFields copy={copy} patch={patch} />
+        {boxed && copy.kind === 'physical' && (
+          <p className="mini">{t(boxed === 'code' ? 'axBoxCodeHelp' : 'axHardwareHelp')}</p>
+        )}
+        <CollectorFields copy={copy} patch={patch} fixedMedium={!!boxed} />
         {clearing && (
           <label className="notice tick">
             <input type="checkbox" checked={eraseOK} onChange={(e) => erase(e.target.checked)} />

@@ -445,10 +445,14 @@ func TestAssistSplitMergeAndReviewQueue(t *testing.T) {
 			t.Fatal("incorrect missing page")
 		}
 	}
-	if audit["reference"] != "https://nswitchex.com/es/#all-time-exclusives" || audit["completeCatalogue"] != false || audit["reviewed"] != ch["total"] || audit["pending"] != ch["pendingReview"] || audit["pending"].(float64) == 0 {
+	if audit["reference"] != "https://nswitchex.com/es/#all-time-exclusives" || audit["completeCatalogue"] != false || audit["reviewed"] != ch["total"] || audit["pending"] != ch["pendingReview"] || audit["pending"].(float64) != 0 || audit["overlap"] != float64(310) || audit["reviewed"] != float64(269) {
 		t.Fatal("coverage conflated")
 	}
 	got := l.send(t, "a", "POST", "/api/v1/catalogue/review", m{"system": "sw", "limit": 1}, 200)
+	if len(got["entries"].([]any)) != 0 || got["confirmed"] != false || got["completeCatalogue"] != false {
+		t.Fatal("reviewed overlap is not an entire catalogue")
+	}
+	got = l.send(t, "a", "POST", "/api/v1/catalogue/review", m{"system": "ps4", "limit": 1}, 200)
 	if len(got["entries"].([]any)) != 1 || got["confirmed"] != false {
 		t.Fatal("queue")
 	}

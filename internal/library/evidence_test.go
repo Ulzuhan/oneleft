@@ -20,7 +20,7 @@ func TestEvidenceAndNewSelections(t *testing.T) {
 			t.Fatal("bad date")
 		}
 	}
-	if len(l.Goals()) != 24 || badge(&l, "sw2-all").Max != 25 {
+	if len(l.Goals()) != 24 || badge(&l, "sw2-all").Max != 27 {
 		t.Fatal("incomplete goals")
 	}
 	g := l.Find(10049)
@@ -133,10 +133,10 @@ func TestSwitchPokemonCatalogueUpgrade(t *testing.T) {
 			t.Fatal("wrong exclusive", ref)
 		}
 	}
-	if b := badge(&l, "sw-all"); b.N != 23 || b.Max != 105 || b.Earned() {
+	if b := badge(&l, "sw-all"); b.N != 23 || b.Max != 269 || b.Earned() {
 		t.Fatal(b)
 	}
-	if b := badge(&l, "sw-disc"); b.N != 22 || b.Max != 97 || b.Earned() {
+	if b := badge(&l, "sw-disc"); b.N != 22 || b.Max != 148 || b.Earned() {
 		t.Fatal(b)
 	}
 }

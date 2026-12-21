@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Review 219 Switch and Switch 2 matches, add 166 releases with sources and preserve earlier milestones. Distinguish physical media from download codes and accessories, and Picross S from Picross S+.
+
 - Look up IGDB covers by alternate title or game slug without renaming a game. Recheck an existing candidate for another destination on the same MCP connection. The owner sees the destination and any mismatches before approval.
 
 ## 2.1.0 · 2026-12-21

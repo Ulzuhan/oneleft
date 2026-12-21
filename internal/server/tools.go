@@ -165,6 +165,8 @@ func (s *Server) challenge(ctx context.Context, c grant, q challengeInput) (m, e
 		total++
 		if !g.Collected(q.System, q.Physical) {
 			ref, _ := g.Reference()
+			// Keep challenge pages compact. library_get includes the second source.
+			ref.Secondary = ""
 			missing = append(missing, m{"id": g.ID, "title": g.Name, "hasDigital": g.Collected(q.System, false), "evidence": ref})
 		}
 	}

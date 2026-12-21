@@ -38,6 +38,9 @@ type index struct {
 }
 
 func Normalize(s string) string {
+	if strings.ContainsAny(s, "+＋") {
+		s = plusSuffix.ReplaceAllString(s, "$1 plus $2")
+	}
 	return strings.Join(strings.Fields(strings.Map(func(c rune) rune {
 		if unicode.IsMark(c) {
 			return -1

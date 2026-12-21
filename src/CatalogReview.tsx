@@ -103,7 +103,11 @@ export function CatalogReview({ sys }: { sys: System }) {
                 <b>{report.compared ? num(report.pending) : '—'}</b>
               </span>
             </div>
-            <p>{t(report.compared ? 'axCatalogNote' : 'axNoMapping')}</p>
+            <p>
+              {report.compared && report.overlap > 0 && report.pending === 0
+                ? t('axAllCompared', num(report.overlap))
+                : t(report.compared ? 'axCatalogNote' : 'axNoMapping')}
+            </p>
             <div className="actions">
               <a
                 className="quiet"

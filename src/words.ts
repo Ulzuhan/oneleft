@@ -1,10 +1,12 @@
 import { assistWords } from './assistWords.ts'
 import { editionWords } from './editionWords.ts'
 import { giftWords } from './giftWords.ts'
+import { switchWords } from './switchWords.ts'
 export const translations: Record<string, [string, string, string, string]> = {
   ...giftWords,
   ...assistWords,
   ...editionWords,
+  ...switchWords,
   archiveAdditions: [
     'Nuevos en tu colección',
     'New to your collection',

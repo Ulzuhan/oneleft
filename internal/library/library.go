@@ -23,7 +23,7 @@ var Systems = platform.Codes()
 var Statuses = []string{"playing", "pending", "completed", "paused", "mastered", "dropped"}
 var genres = []string{"adventure", "mystery", "racing", "explore", "rpg", "sim", "action", "puzzle", "platformer", "strategy", "sport", "unknown"}
 
-const Release = "2026.12-5"
+const Release = "2026.12-6"
 const ManualStart = 100000
 
 var ErrInvalid = errors.New("invalid")
@@ -351,7 +351,7 @@ func (g *Game) Validate() error {
 	}
 	ids := map[string]bool{}
 	for _, c := range g.Copies {
-		if !c.valid() || ids[c.ID] || !seen[c.Sys] || g.Verified && !g.Physical && c.Kind == "physical" {
+		if !c.valid() || ids[c.ID] || !seen[c.Sys] || c.Kind == "physical" && !g.CanRecordPhysical(c.Medium) {
 			return ErrInvalid
 		}
 		ids[c.ID] = true

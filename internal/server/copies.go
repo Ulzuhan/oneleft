@@ -28,6 +28,7 @@ type copyInput struct {
 	Title   string `json:"title,omitempty" jsonschema:"Use a title only if no identifier is known."`
 	System  string `json:"system" jsonschema:"ID from platform_search. Nintendo Switch 2 = sw2, Switch = sw."`
 	Kind    string `json:"kind" jsonschema:"physical or digital"`
+	Medium  string `json:"medium,omitempty" jsonschema:"For a physical copy only, use code for a boxed download, other for accessories, or the known cartridge, keyCard or disc."`
 	Edition string `json:"edition,omitempty" jsonschema:"Edition printed on this copy, if known. Keep it separate from the title."`
 	Store   string `json:"store,omitempty" jsonschema:"Optional digital storefront for license comparison."`
 }
@@ -95,7 +96,7 @@ func identifyCopy(l *library.Library, a *action) (string, []int, error) {
 	if (g.Verified || g.Source != "") && !slices.Contains(g.Platforms, a.System) {
 		return "platform_mismatch", nil, nil
 	}
-	if g.Verified && a.Kind == "physical" && !g.Physical {
+	if a.Kind == "physical" && !g.CanRecordPhysical(a.Medium) {
 		return "format_mismatch", nil, nil
 	}
 	return g.CheckCopy(a.copy()), nil, nil
@@ -103,14 +104,14 @@ func identifyCopy(l *library.Library, a *action) (string, []int, error) {
 
 func (s *Server) checkCopy(ctx context.Context, c grant, q copyInput) (m, error) {
 	sys, ok := platform.Resolve(q.System)
-	if !ok {
+	if !ok || q.Medium != "" && (q.Kind != "physical" || !among(q.Medium, "disc", "cartridge", "keyCard", "code", "other")) {
 		return nil, invalid
 	}
 	rec, e := load(ctx, s.db, c.owner)
 	if e != nil {
 		return nil, e
 	}
-	a := action{Op: "add_copy", Title: q.Title, GameID: q.GameID, Source: q.Source, System: sys, Kind: q.Kind, Store: q.Store, Edition: q.Edition}
+	a := action{Op: "add_copy", Title: q.Title, GameID: q.GameID, Source: q.Source, System: sys, Kind: q.Kind, Store: q.Store, Edition: q.Edition, Medium: q.Medium}
 	status, candidates, e := identifyCopy(&rec.Library, &a)
 	if e != nil {
 		return nil, e
@@ -120,6 +121,9 @@ func (s *Server) checkCopy(ctx context.Context, c grant, q copyInput) (m, error)
 		g := rec.Find(a.GameID)
 		out["gameId"] = g.ID
 		out["title"] = g.Name
+		if m := g.BoxMedium(); m != "" {
+			out["boxMedium"] = m
+		}
 		out["platforms"] = g.Platforms
 		out["copies"] = safeGame(g, true)["copies"]
 	} else if a.Source != "" {

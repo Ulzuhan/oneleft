@@ -20,16 +20,16 @@ El [registro de plataformas](../internal/platform/systems.json) contiene 95 sist
 
 Cada juego conserva sus copias y datos personales. Al abrir una ficha identificada por Wikidata, la aplicación también ofrece las plataformas que ha incorporado el índice. No reasigna ninguna copia. Si ya habías anotado «Switch 2» en la edición de una copia de Switch, revisa el soporte físico antes de corregir su plataforma. Las fichas manuales siguen disponibles para juegos ausentes o mal identificados.
 
-La portada predeterminada combina título y plataforma. Las 169 fichas de referencia cuentan con textos en cuatro idiomas. Para otros juegos se puede editar la descripción, completar la duración estimada y añadir una portada propia. Las imágenes personales quedan en la biblioteca privada. El catálogo funciona sin consultar proveedores externos. El buscador de carátulas opcional requiere configuración del servidor y una petición explícita desde la ficha o por medio de una conexión con permiso para buscar en IGDB. [Cómo elegir una carátula](GUIA.md#carátulas-con-igdb).
+La portada predeterminada combina título y plataforma. Las 335 fichas de referencia cuentan con textos en cuatro idiomas. Para otros juegos se puede editar la descripción, completar la duración estimada y añadir una portada propia. Las imágenes personales quedan en la biblioteca privada. El catálogo funciona sin consultar proveedores externos. El buscador de carátulas opcional requiere configuración del servidor y una petición explícita desde la ficha o por medio de una conexión con permiso para buscar en IGDB. [Cómo elegir una carátula](GUIA.md#carátulas-con-igdb).
 
 ## Retos de exclusivos
 
-La selección **2026.12-5**, revisada el 21 de diciembre de 2026, cubre **168 títulos en diez consolas**. El denominador de un reto indica cuántos juegos incluye esta selección revisada. Cada fila de [editions.csv](../internal/library/editions.csv) incluye el identificador de Wikidata, las plataformas de lanzamiento y la disponibilidad física. El [registro de fuentes](../internal/library/evidence.json) añade la referencia, el soporte y la fecha de revisión por ficha.
+La selección **2026.12-6**, revisada el 21 de diciembre de 2026, cubre **334 títulos en diez consolas**. El denominador de un reto indica cuántos juegos incluye esta selección revisada. Cada fila de [editions.csv](../internal/library/editions.csv) incluye el identificador de Wikidata, las plataformas de lanzamiento y la disponibilidad física. El [registro de fuentes](../internal/library/evidence.json) añade la referencia, el soporte y la fecha de revisión por ficha.
 
 | Consola y referencia para la revisión | Cualquier copia | Solo físicos |
 |---|---:|---:|
-| Nintendo Switch 2 · [Mario Kart World](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Mario-Kart-World-2790000.html), [Donkey Kong Bananza](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Donkey-Kong-Bananza-2785804.html) y [Kirby Air Riders](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Kirby-Air-Riders-2785805.html) | 25 | 19 |
-| Nintendo Switch · [NSwitchEx](https://nswitchex.com/es/#all-time-exclusives) | 105 | 97 |
+| Nintendo Switch 2 · [Mario Kart World](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Mario-Kart-World-2790000.html), [Donkey Kong Bananza](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Donkey-Kong-Bananza-2785804.html) y [Kirby Air Riders](https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch-2/Kirby-Air-Riders-2785805.html) | 27 | 19 |
+| Nintendo Switch · [NSwitchEx](https://nswitchex.com/es/#all-time-exclusives) | 269 | 148 |
 | [PS5](https://en.wikipedia.org/wiki/Category:PlayStation_5-only_games) | 2 | 2 |
 | [PS4](https://en.wikipedia.org/wiki/Category:PlayStation_4-only_games) | 6 | 6 |
 | [Nintendo 3DS](https://en.wikipedia.org/wiki/Category:Nintendo_3DS-only_games) | 6 | 6 |
@@ -39,7 +39,9 @@ La selección **2026.12-5**, revisada el 21 de diciembre de 2026, cubre **168 t�
 | Wii · [Wii Sports Resort](https://www.nintendo.com/en-gb/Games/Wii/Wii-Sports-Resort-283982.html) | 4 | 4 |
 | Nintendo DS · [New Super Mario Bros.](https://www.nintendo.com/en-gb/Games/Nintendo-DS/New-Super-Mario-Bros-271969.html) | 4 | 4 |
 
-En 2026.12-5 se añaden 42 juegos de Switch y 15 de Switch 2 (10115 a 10171). [Fuentes por edición y cobertura por consola](EXCLUSIVOS.md). Los juegos que ya tenían ese identificador de Wikidata conservan su ficha, número local y datos personales. Una ficha manual sin identificador puede necesitar revisión. Si hay dos registros, comprueba la edición y usa la unión de fichas en Inventario. Los objetivos de la revisión anterior eran 63 y 60 en Switch y 10 y 8 en Switch 2. Se conserva el primer hito completado.
+La [revisión 2026.12-6](VERIFICACION-SWITCH.md) suma 164 juegos de Switch y 2 de Switch 2 (10172 a 10337). Conserva los hitos anteriores de 105 y 97 títulos de Switch y de 25 y 19 de Switch 2. Las cajas con código de descarga y el kart de Mario Kart Live cuentan en el reto general. Para el reto físico hace falta un soporte de juego válido.
+
+En 2026.12-5 se añadieron 42 juegos de Switch y 15 de Switch 2 (10115 a 10171). [Fuentes por edición y cobertura por consola](EXCLUSIVOS.md). Los juegos que ya tenían ese identificador de Wikidata conservan su ficha, número local y datos personales. Una ficha manual sin identificador puede necesitar revisión. Si hay dos registros, comprueba la edición y usa la unión de fichas en Inventario. Los objetivos de la revisión anterior eran 63 y 60 en Switch y 10 y 8 en Switch 2. Se conserva el primer hito completado.
 
 ### Cómo se verifica una edición de Switch
 

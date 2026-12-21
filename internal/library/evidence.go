@@ -9,12 +9,17 @@ import (
 // Source IDs connect a player-owned record to a release without replacing its
 // local ID. Lists, pins, Steam links and outstanding proposals keep that ID.
 type Reference struct {
-	Update   string `json:"update,omitempty"`
-	ID       int    `json:"id"`
-	Native   string `json:"native"`
-	Format   string `json:"format"`
-	Reviewed string `json:"reviewed"`
-	Source   string `json:"source"`
+	Secondary  string `json:"secondary,omitempty"`
+	Region     string `json:"region,omitempty"`
+	SharedCard string `json:"sharedCard,omitempty"`
+	BoxedCode  bool   `json:"boxedCode,omitempty"`
+	Accessory  bool   `json:"accessory,omitempty"`
+	Update     string `json:"update,omitempty"`
+	ID         int    `json:"id"`
+	Native     string `json:"native"`
+	Format     string `json:"format"`
+	Reviewed   string `json:"reviewed"`
+	Source     string `json:"source"`
 }
 
 //go:embed evidence.json
@@ -42,6 +47,24 @@ func (g *Game) release() (Game, bool) {
 		return item, ok
 	}
 	return Game{}, false
+}
+
+// A download can still have a retail box or a hardware kit. Preserve the box
+// and its photo without creating a cartridge for the physical challenge.
+func (g *Game) BoxMedium() string {
+	if g.Verified && !g.Physical {
+		ref, _ := g.Reference()
+		if ref.BoxedCode {
+			return "code"
+		}
+		if ref.Accessory {
+			return "other"
+		}
+	}
+	return ""
+}
+func (g *Game) CanRecordPhysical(medium string) bool {
+	return !g.Verified || g.Physical || medium != "" && g.BoxMedium() == medium
 }
 
 // A boxed download counts toward the all-format selection. A game-key card is
@@ -79,15 +102,23 @@ func (l *Library) PreviousGoals() {
 // V1 collections can have completed the previous challenge without storing
 // a milestone, for example on a read-only upgrade. Run before Catalog adds new
 // releases. Never reconstruct a previous achievement for a smaller sample.
-func (l *Library) PreserveSwitchGoals() {
-	l.preserveSelection(10073, "2026.12-3", map[string]int{"sw-all": 22, "sw-disc": 21})
+var earlierSelections = map[string]map[string]int{
+	"2026.12-3": {"sw-all": 22, "sw-disc": 21},
+	"2026.12-4": {"sw-all": 63, "sw-disc": 60, "sw2-all": 10, "sw2-disc": 8},
+	"2026.12-5": {"sw-all": 105, "sw-disc": 97, "sw2-all": 25, "sw2-disc": 19},
 }
 
-func (l *Library) PreserveV2Goals() {
-	l.preserveSelection(10114, "2026.12-4", map[string]int{"sw-all": 63, "sw-disc": 60, "sw2-all": 10, "sw2-disc": 8})
+func (l *Library) PreserveSwitchGoals() { l.preserveSelection(10073, "2026.12-3") }
+func (l *Library) PreserveV2Goals()     { l.preserveSelection(10114, "2026.12-4") }
+func (l *Library) PreserveV21Goals()    { l.preserveSelection(10171, "2026.12-5") }
+
+// Imports must be able to read the same undated milestones an upgrade can create.
+func (m Milestone) Undated(key string) bool {
+	return m.Previous && m.At == 0 && m.Target > 0 && (m.Selection == "2026.12-2" || earlierSelections[m.Selection][key] == m.Target)
 }
 
-func (l *Library) preserveSelection(lastID int, release string, targets map[string]int) {
+func (l *Library) preserveSelection(lastID int, release string) {
+	targets := earlierSelections[release]
 	prior := *l
 	prior.Games = slices.DeleteFunc(slices.Clone(l.Games), func(g Game) bool {
 		ref, ok := g.Reference()
