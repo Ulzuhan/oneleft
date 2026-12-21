@@ -99,4 +99,50 @@ CREATE TABLE IF NOT EXISTS restore_files (
     plan TEXT NOT NULL REFERENCES restore_plans(id) ON DELETE CASCADE,
     id TEXT NOT NULL, jpeg BLOB, PRIMARY KEY(plan,id)
 );
+-- Additive extension. Keep v1 collection and privilege formats intact.
+CREATE TABLE IF NOT EXISTS gift_shelves (
+    owner TEXT PRIMARY KEY REFERENCES owners(owner) ON DELETE CASCADE,
+    revision INTEGER NOT NULL, shelf BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS showcases (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    audience TEXT NOT NULL CHECK(audience IN ('public','family')),
+    alias TEXT UNIQUE, config BLOB NOT NULL, snapshot BLOB NOT NULL,
+    revision TEXT NOT NULL, stamp INTEGER NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS showcases_owner ON showcases(owner);
+-- Do not reassign a retired alias. Old QR codes and shortened URLs must
+-- never take the visitor to a different person's profile.
+CREATE TABLE IF NOT EXISTS showcase_names (
+    digest TEXT PRIMARY KEY
+);
+-- Single-use publication confirmations. Store no private snapshot or plan.
+CREATE TABLE IF NOT EXISTS showcase_previews (
+    digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    request TEXT NOT NULL, expected TEXT NOT NULL, issued TEXT NOT NULL DEFAULT '',
+    expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS preview_expiry ON showcase_previews(expires);
+CREATE TABLE IF NOT EXISTS gift_holds (
+    owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE, wish TEXT NOT NULL,
+    board TEXT NOT NULL REFERENCES showcases(id) ON DELETE CASCADE,
+    digest TEXT NOT NULL, browser TEXT NOT NULL, purchased INTEGER NOT NULL,
+    expires INTEGER NOT NULL, PRIMARY KEY(owner,wish)
+);
+CREATE INDEX IF NOT EXISTS holds_board ON gift_holds(board);
+CREATE TABLE IF NOT EXISTS gift_reports (
+    owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,
+    offer TEXT NOT NULL, stamp INTEGER NOT NULL, PRIMARY KEY(owner,offer)
+);
+CREATE TABLE IF NOT EXISTS finding_grants (
+    connection TEXT PRIMARY KEY REFERENCES connections(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS gift_receipts (
+    connection TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+    key TEXT NOT NULL, fingerprint TEXT NOT NULL, response BLOB NOT NULL,
+    expires INTEGER NOT NULL, PRIMARY KEY(connection,key)
+);
+CREATE TABLE IF NOT EXISTS restore_gifts (
+    plan TEXT PRIMARY KEY REFERENCES restore_plans(id) ON DELETE CASCADE, shelf BLOB NOT NULL
+);
 PRAGMA user_version = 2;

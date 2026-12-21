@@ -2,6 +2,7 @@ import { PlatformPicker } from './PlatformPicker'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   ChevronUp,
+  Gift,
   ChevronDown,
   ArrowLeft,
   Bookmark,
@@ -125,8 +126,14 @@ export function Lists() {
       )}
       <PageTop
         title={scope ? titleOf(acc, scope, t) : t('myLists')}
-        sub={scope ? (scope === 'wish' ? t('wishlistHelp') : t('gameTotal', rows.length)) : t('draft')}
+        sub={scope ? (scope === 'wish' ? t('gxOldScope') : t('gameTotal', rows.length)) : t('draft')}
       >
+        {(!scope || scope === 'wish') && (
+          <button className="btn" onClick={() => navigate({ page: 'gifts' })}>
+            <Gift />
+            {t('gxWishEdition')}
+          </button>
+        )}
         {!scope ? (
           <button className="btn primary" onClick={() => open({ type: 'createList' })}>
             <Plus />
@@ -556,6 +563,10 @@ export function Profile() {
       <div className="section-row pre">
         <h1>{t('profile')}</h1>
         <div className="actions">
+          <button className="btn" onClick={() => navigate({ page: 'gifts', list: 'share' })}>
+            <Gift />
+            {t('gxShareProfile')}
+          </button>
           <button className="btn" onClick={() => open({ type: 'profile' })}>
             <PenLine />
             {t('edit')}
@@ -643,7 +654,8 @@ function Visitor({ p, preview = false }: { p: PublicView; preview?: boolean }) {
     const own = find(g)
     return !!own && has(own)
   })
-  const rows = common ? matches : p.cards
+  const [searchTitle, setSearchTitle] = useState('')
+  const rows = (common ? matches : p.cards).filter((g) => norm(g.title).includes(norm(searchTitle)))
   const canSave = !preview && session.signedIn
   async function toggle(card: PublicCard, sys?: System) {
     const mine = find(card)
@@ -692,7 +704,26 @@ function Visitor({ p, preview = false }: { p: PublicView; preview?: boolean }) {
           )
         )}
       </div>
-      {!rows.length && <Empty text={t(common ? 'noResults' : 'nothingPublic')} />}
+      {p.cards.length > 0 && (
+        <label className="gx-search gx-legacy">
+          <input
+            type="search"
+            value={searchTitle}
+            placeholder={t('search')}
+            aria-label={t('search')}
+            onChange={(e) => {
+              setSearchTitle(e.target.value)
+              limit(18)
+              choose(null)
+            }}
+          />
+        </label>
+      )}
+      {!rows.length && searchTitle ? (
+        <Empty text={t('gxNothing', p.name)} />
+      ) : (
+        !rows.length && <Empty text={t(common ? 'noResults' : 'nothingPublic')} />
+      )}
       <div className="public-grid">
         {rows.slice(0, n).map((g, i) => {
           const mine = find(g)
@@ -877,7 +908,9 @@ export function Directory() {
           <a
             className="entry panel"
             key={s.id}
-            href={linkTo(s, lang, theme)}
+            href={
+              s.kind === 'showcase' ? `/?show=${s.id}&lang=${lang}&theme=${theme}` : linkTo(s, lang, theme)
+            }
             target="_blank"
             rel="noreferrer"
           >
@@ -885,7 +918,7 @@ export function Directory() {
             <span>
               <strong>{s.name}</strong>
               <small>
-                {snapshotTitle(s, t)} · {s.n}
+                {s.kind === 'showcase' ? s.label : snapshotTitle(s, t)} · {s.n}
               </small>
             </span>
             <ExternalLink className="last" />

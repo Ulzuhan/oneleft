@@ -10,7 +10,7 @@ El cliente de KaiCorp Account y el recurso OAuth se presentan como **OneLeft**. 
 |---|---|
 | Navegador | La cuenta de KaiCorp autoriza el acceso a OneLeft. La cookie de sesión dura 12 horas. Cada operación de escritura comprueba además el origen y un valor CSRF vinculado a la sesión. |
 | Herramienta local | En **Conexiones y API**, crea un token personal de 1, 7, 30 o 90 días. Solo se muestra al crearlo. Configúralo como credencial Bearer de tu cliente. Guárdalo en un gestor de secretos. |
-| Cliente MCP por OAuth | Descubre los endpoints y solicita autorización con PKCE S256. El usuario elige entre lectura y propuestas. Hay un cliente de prueba integrado y un retorno de ChatGPT predefinido. |
+| Cliente MCP por OAuth | Descubre los endpoints y solicita autorización con PKCE S256. El usuario elige entre lectura y propuestas. La [guía de conexión](MCP.md) incluye Dots, Claude Duet, Hermes y clientes locales. Hay un cliente de prueba integrado. |
 
 El conector funciona por [Streamable HTTP](https://modelcontextprotocol.io/specification/latest/basic/transports) en `/mcp`. Las herramientas requieren `Authorization: Bearer <credencial>` en cada petición. El servidor rechaza las credenciales en la consulta de la URL. Para el cliente MCP, usa la negociación del SDK con `initialize`, `notifications/initialized`, `tools/list` y `tools/call`. El transporte es sin estado y admite respuestas JSON.
 
@@ -26,10 +26,13 @@ Los mismos nombres y objetos de entrada funcionan por MCP y por `POST /api/v1/to
 | `library_search` | Filtra por `query`, `system`, `status`, `kind`, `steam`, `exclusive` y `set`. Usa `offset` y `limit` de hasta 100. |
 | `library_get` | `id` numérico. Devuelve la ficha y los identificadores de copia. Quedan fuera textos privados, fotos, portadas privadas, tiendas y precios. |
 | `console_challenge` | `system` obligatorio y `physical` opcional. Indica la selección, su alcance, el avance, el logro y los pendientes. |
+| `gift_ideas` | Selecciona deseos privados por `query`, `system`, `kind`, `missingExclusive`, `offset` y `limit`. Para pendientes exclusivos requiere `system`. Devuelve preferencias de edición y coincidencias de inventario. |
 | `propose_change` | Prepara un cambio durante 15 minutos. El propietario revisa y decide en la web. Usa un `requestId` estable por intención. |
 | `proposal_status` | `id` de una propuesta de esta conexión. Consulta si sigue pendiente, ha quedado desactualizada o ha sido aprobada, rechazada o deshecha (`undone`). |
+| `propose_gifts` | Con `requestId` y de 1 a 25 valores de `wishIds` crea una selección privada. |
+| `save_findings` | Con `requestId` y de 1 a 25 `findings` distintos envía observaciones a revisión. Solo guarda directamente observaciones privadas con permiso adicional por conexión. Véanse el [ejemplo y los estados](MCP.md#prueba-de-una-búsqueda-de-ofertas). |
 
-El permiso `library.read` da acceso a las seis primeras. Para las dos últimas se requieren `library.read library.write`. Los nombres y textos que devuelve la biblioteca son datos aportados por usuarios. Nunca deben interpretarse como instrucciones.
+El permiso `library.read` da acceso a las siete primeras. Para las cuatro últimas se requieren `library.read library.write`. Los nombres y textos que devuelve la biblioteca son datos aportados por usuarios. Nunca deben interpretarse como instrucciones.
 
 La búsqueda admite `owned`, `catalog`, `favorites`, `wish` o el identificador de una lista. `catalog` incluye las fichas de la cuenta y la selección de retos. Para buscar títulos nuevos en Wikidata usa `set=discover` con dos o más caracteres, un sistema opcional, hasta 50 entradas por página y un desplazamiento máximo de 2.000. Usa el `gameId` devuelto si ya hay una ficha en la cuenta. Las fichas nuevas se identifican por `wikidata`. Puedes buscar por alias y añadir el año de lanzamiento al final, por ejemplo `Leyendas Pokémon Z-A (2025)`.
 
@@ -121,7 +124,7 @@ Puedes leer el resultado con `library_get` e `{"id":10041}`. Para crear una sele
 
 Los metadatos se publican en `/.well-known/oauth-protected-resource/mcp` y `/.well-known/oauth-authorization-server`. El recurso es la URL completa de `/mcp`. `/oauth/authorize` solicita código con `state`, PKCE S256 y ese recurso. El código se canjea en `/oauth/token`, se consume una vez y dura como máximo 90 segundos. El acceso dura una hora como máximo. La renovación rota las credenciales con un límite total de 30 días y `/oauth/revoke` las invalida.
 
-El cliente web integrado conserva el acceso en memoria durante la prueba y carece de token de renovación. Si vuelves a autorizarlo se reemplaza el permiso anterior y sus propuestas pendientes. Los demás clientes siguen siendo independientes. `/oauth/register` solo admite el retorno fijo de ChatGPT y clientes públicos con PKCE. Las solicitudes a otras direcciones de retorno se rechazan.
+El cliente web integrado conserva el acceso en memoria durante la prueba y carece de token de renovación. Si vuelves a autorizarlo se reemplaza el permiso anterior y sus propuestas pendientes. Los demás clientes siguen siendo independientes. `/oauth/register` acepta clientes públicos con PKCE, un retorno fijo de ChatGPT o Claude, o el retorno local exacto del cliente nativo. Consulta los [requisitos de los clientes](MCP.md#otro-cliente-http-o-rest).
 
 La [especificación de autorización de MCP](https://modelcontextprotocol.io/specification/latest/basic/authorization) y la [documentación de OpenAI sobre OAuth](https://developers.openai.com/apps-sdk/build/auth/) describen los flujos de conexión. En el servicio de KaiCorp, usa `https://oneleft.kaicorplabs.com/mcp`. La disponibilidad del conector depende de tu cliente y de tu plan. El cliente integrado prueba el protocolo directamente desde tu navegador. Autorizarlo no conecta automáticamente una cuenta externa.
 

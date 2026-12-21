@@ -239,10 +239,10 @@ func TestRealMCPClient(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if (write && len(tools.Tools) != 8) || (!write && len(tools.Tools) != 6) {
+		if (write && len(tools.Tools) != 11) || (!write && len(tools.Tools) != 7) {
 			t.Fatalf("scope %d", len(tools.Tools))
 		}
-		for name, params := range map[string]m{"library_summary": {}, "library_search": {"query": "Odyssey"}, "library_get": {"id": 10001}, "console_challenge": {"system": "sw"}, "platform_search": {"query": "NS2"}, "check_copy": {"gameId": 10001, "kind": "physical", "system": "sw"}} {
+		for name, params := range map[string]m{"gift_ideas": {}, "library_summary": {}, "library_search": {"query": "Odyssey"}, "library_get": {"id": 10001}, "console_challenge": {"system": "sw"}, "platform_search": {"query": "NS2"}, "check_copy": {"gameId": 10001, "kind": "physical", "system": "sw"}} {
 			out, err := session.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: params})
 			if err != nil {
 				t.Fatal(err)
@@ -256,6 +256,26 @@ func TestRealMCPClient(t *testing.T) {
 			}
 		}
 		if write {
+			wishID := newWish(t, l, "Hades", "private")
+			f := listing()
+			f["system"] = "sw"
+			delete(f, "sys")
+			for _, trial := range []struct {
+				name string
+				args m
+				key  string
+			}{
+				{"save_findings", m{"requestId": "sdk-draft", "findings": []m{f}}, "pendingReview"},
+				{"propose_gifts", m{"requestId": "sdk-gifts", "wishIds": []string{wishID}}, "private_selection"},
+			} {
+				out, e := session.CallTool(ctx, &mcp.CallToolParams{Name: trial.name, Arguments: trial.args})
+				if e != nil || out.IsError || !strings.Contains(string(encoded(out.StructuredContent)), trial.key) {
+					t.Fatalf("%s failed: %v %v", trial.name, out, e)
+				}
+			}
+			if h := state(t, l); len(h.Lists) != 1 || len(h.Drafts) != 1 || len(h.Offers) != 0 {
+				t.Fatal("unexpected authority")
+			}
 			out, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "propose_change", Arguments: m{"op": "progress", "gameId": 10001, "hours": 25}})
 			if err != nil || out.IsError || !strings.Contains(string(encoded(out.StructuredContent)), "pending") {
 				t.Fatal("MCP write proposal", err)

@@ -45,8 +45,8 @@
     "id": 10007,
     "native": "sw",
     "format": "cartridge",
-    "reviewed": "2026-12-20",
-    "source": "https://www.wikidata.org/wiki/Q96357198"
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/New-Pokemon-Snap-1799500.html"
   },
   "Q105552720": {
     "id": 10008,
@@ -509,5 +509,355 @@
     "format": "multi",
     "reviewed": "2026-12-20",
     "source": "https://www.koeitecmoeurope.com/dw_origins/uk/"
+  },
+  "Q54497780": {
+    "id": 10074,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Let-s-Go-Pikachu--1382836.html"
+  },
+  "Q54498208": {
+    "id": 10075,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Let-s-Go-Eevee--1382835.html"
+  },
+  "Q61951031": {
+    "id": 10076,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Espada-1522111.html"
+  },
+  "Q61951086": {
+    "id": 10077,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Escudo-1522110.html"
+  },
+  "Q81650917": {
+    "id": 10078,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Mundo-misterioso-equipo-de-rescate-DX-1695693.html"
+  },
+  "Q105690885": {
+    "id": 10079,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Diamante-Brillante-1930566.html"
+  },
+  "Q105690902": {
+    "id": 10080,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Perla-Reluciente-1930567.html"
+  },
+  "Q105688771": {
+    "id": 10081,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Leyendas-Pokemon-Arceus-1930510.html"
+  },
+  "Q111031670": {
+    "id": 10082,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Escarlata-2179556.html"
+  },
+  "Q111031687": {
+    "id": 10083,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokemon-Purpura-2180576.html"
+  },
+  "Q119833218": {
+    "id": 10084,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Detective-Pikachu-El-regreso-2403487.html"
+  },
+  "Q123378185": {
+    "id": 10085,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Pokken-Tournament-DX-1231536.html"
+  },
+  "Q96622951": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.pokemon.com/es/videojuegos-pokemon/pokemon-unite"
+  },
+  "Q135442515": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://press.pokemon.com/es-MX/products/Pokemon-Friends"
+  },
+  "Q28308644": {
+    "id": 10086,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/1-2-Switch-1173186.html"
+  },
+  "Q28321447": {
+    "id": 10087,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-Kart-8-Deluxe-1173281.html"
+  },
+  "Q40888841": {
+    "id": 10088,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Kirby-Star-Allies-1233956.html"
+  },
+  "Q61745904": {
+    "id": 10089,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/The-Legend-of-Zelda-Link-s-Awakening-1514327.html"
+  },
+  "Q107250201": {
+    "id": 10090,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-Party-Superstars-1987416.html"
+  },
+  "Q107255671": {
+    "id": 10091,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/WarioWare-Get-It-Together--1987424.html"
+  },
+  "Q110880629": {
+    "id": 10092,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Fire-Emblem-Warriors-Three-Hopes-2169456.html"
+  },
+  "Q110876089": {
+    "id": 10093,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-Strikers-Battle-League-Football-2169139.html"
+  },
+  "Q44997696": {
+    "id": 10094,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Bayonetta-3-2045649.html"
+  },
+  "Q115641643": {
+    "id": 10095,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Bayonetta-Origins-Cereza-and-the-Lost-Demon-2311253.html"
+  },
+  "Q119147142": {
+    "id": 10096,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Everybody-1-2-Switch--2392520.html"
+  },
+  "Q119821345": {
+    "id": 10097,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/WarioWare-Move-It--2403866.html"
+  },
+  "Q119833226": {
+    "id": 10098,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Princess-Peach-Showtime--2444445.html"
+  },
+  "Q125849063": {
+    "id": 10099,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Nintendo-World-Championships-NES-Edition-2569575.html"
+  },
+  "Q119822934": {
+    "id": 10100,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Super-Mario-RPG-2403952.html"
+  },
+  "Q113960975": {
+    "id": 10101,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Kirby-s-Return-to-Dream-Land-Deluxe-2267334.html"
+  },
+  "Q116734030": {
+    "id": 10102,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Metroid-Prime-Remastered-2341668.html"
+  },
+  "Q122560431": {
+    "id": 10103,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Paper-Mario-La-puerta-milenaria-2445545.html"
+  },
+  "Q122616135": {
+    "id": 10104,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-vs-Donkey-Kong-2445644.html"
+  },
+  "Q30246427": {
+    "id": 10105,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-Rabbids-Kingdom-Battle-1233954.html"
+  },
+  "Q107208619": {
+    "id": 10106,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Mario-Rabbids-Sparks-of-Hope-1986931.html"
+  },
+  "Q127328367": {
+    "id": 10107,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Emio-El-Sonriente-Famicom-Detective-Club-2615498.html"
+  },
+  "Q124628866": {
+    "id": 10108,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Endless-Ocean-Luminous-2523941.html"
+  },
+  "Q133567959": {
+    "id": 10109,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/us/store/products/tomodachi-life-living-the-dream-125240/"
+  },
+  "Q88867909": {
+    "id": 10110,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/51-Worldwide-Games-1748086.html"
+  },
+  "Q108382102": {
+    "id": 10111,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/Big-Brain-Academy-Batalla-de-ingenio-2034538.html"
+  },
+  "Q60761273": {
+    "id": 10112,
+    "native": "sw",
+    "format": "cartridge",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/MARVEL-ULTIMATE-ALLIANCE-3-The-Black-Order-1483148.html"
+  },
+  "Q113088400": {
+    "id": 10113,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Programas-descargables-Nintendo-Switch/Kirby-s-Dream-Buffet-2238462.html"
+  },
+  "Q81919703": {
+    "id": 10114,
+    "native": "sw",
+    "format": "download",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Programas-descargables-Nintendo-Switch/Super-Kirby-Clash-1630878.html"
+  },
+  "Q28312052": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Xenoblade-Chronicles-2-Nintendo-Switch-2-Edition-3116254.html"
+  },
+  "Q110875814": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Xenoblade-Chronicles-3-Nintendo-Switch-2-Edition-3116255.html"
+  },
+  "Q113956704": {
+    "id": 0,
+    "native": "",
+    "format": "edition",
+    "reviewed": "2026-12-21",
+    "source": "https://www.nintendo.com/es-es/Juegos/Nintendo-Switch-2-Edition/Pikmin-4-Nintendo-Switch-2-Edition-Academia-Dandori-3188744.html"
+  },
+  "Q54463463": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://www.pokemon.com/es/videojuegos-pokemon/pokemon-quest/"
+  },
+  "Q96406047": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://press.pokemon.com/en/products/Pokemon-Cafe-ReMix"
+  },
+  "Q93807404": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://home.pokemon.com/es-es/"
+  },
+  "Q132798308": {
+    "id": 0,
+    "native": "",
+    "format": "multi",
+    "reviewed": "2026-12-21",
+    "source": "https://champions.pokemon.com/es-es/"
   }
 }

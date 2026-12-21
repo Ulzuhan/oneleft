@@ -8,6 +8,36 @@ Tu biblioteca sigue vinculada a KaiCorp Account. Recarga las pestañas que tuvie
 
 En **Inventario → Altas anteriores** puedes revisar las copias físicas registradas antes de que OneLeft separase el día de alta del de compra. Una fecha antigua o un estado de conservación podrían ser correctos. Selecciona únicamente las filas que quieras corregir. Marca los campos que deseas cambiar, revisa los valores anteriores y nuevos y confirma. Deja el campo de compra en blanco si desconoces la fecha. Un precio de 0 € indica que sabes que la copia no te costó dinero.
 
+## Un regalo para alguien que ya tiene muchos juegos
+
+Imagina que tienes *Hades* en Steam y también quieres una copia física para Nintendo Switch con caja en español. Estas son las dos fichas que debería poder distinguir alguien desde la tienda.
+
+1. En [Regalos → Mis deseos](https://oneleft.kaicorplabs.com/?page=gifts&lang=es), añade el juego, elige Switch y selecciona el formato físico. En las preferencias marca cartucho y caja en español. También puedes empezar desde una ficha con **Desear otra edición** o guardar un pendiente del reto de exclusivos.
+2. Elige si aceptas segunda mano y si quieres destacar ese deseo. La prioridad es privada mientras no autorices la estrella visible. El límite para comparar ofertas también es privado. El rango orientativo que puedes compartir se elige aparte.
+3. El deseo empieza en **Solo yo**. Para compartirlo, permite su uso en familia o en público y elígelo al preparar la página. Guardarlo por sí solo no publica nada. Si aparece una copia compatible en la biblioteca, compara la edición y marca el deseo como conseguido cuando proceda.
+4. Abre [Regalos → Compartir](https://oneleft.kaicorplabs.com/?page=gifts&list=share&lang=es). Elige **Crear perfil público** o **Preparar enlace familiar**. Selecciona los juegos, los deseos y los datos que quieras mostrar. Autoriza la etiqueta de Steam para que se vea la diferencia con el cartucho. Revisa la vista previa completa y confirma en los siguientes 30 minutos.
+5. Prueba el enlace en una ventana privada. Escribe *Hades* y cambia los filtros de consola y formato. La búsqueda cubre la selección completa. Si un juego queda fuera, solo se sabe que no aparece en lo compartido. Los códigos de barras solo se pueden buscar si se han añadido y autorizado.
+
+La página pública puede aparecer en el directorio y tener un alias estable. Al retirarla, ese alias queda reservado para evitar que un enlace antiguo apunte a otra persona. Un enlace familiar caduca en la fecha que elijas y se puede reenviar. Usa la invitación individual anterior si necesitas restringir el acceso a una cuenta concreta. Puedes mantener hasta 12 páginas activas.
+
+Las páginas muestran la última selección aprobada. Al cambiar o retirar un dato compartido, OneLeft puede quitarlo de los enlaces afectados. Las incorporaciones y los datos nuevos requieren otra vista previa. Las páginas abiertas comprueban periódicamente los cambios cuando están conectadas. Los enlaces anteriores conservan su audiencia. Cuando conviertes un deseo anterior en un deseo por edición, la web te avisa de los enlaces de deseos afectados.
+
+### Dónde comprar
+
+Añade un anuncio desde el deseo o visita [Hallazgos](https://oneleft.kaicorplabs.com/?page=gifts&list=offers&lang=es). También puedes [pedir una búsqueda a tu asistente](MCP.md#prueba-de-una-búsqueda-de-ofertas). Usa enlaces HTTPS directos y comprueba la dirección, la edición y el vendedor antes de compartir. OneLeft elimina parámetros habituales de seguimiento. Evita enlaces con datos personales o con acceso a tu cuenta.
+
+Una oferta de 29 € con 4 € de envío y 0 € de comisión suma 33 €. Si falta algún coste, se indica que el total está pendiente. Las monedas no se convierten. Al guardar una oferta se conserva un historial de hasta 30 observaciones. Para mostrarla, asóciala al deseo compatible, elige su audiencia e incluye las ofertas en la publicación. La oferta queda limitada a la audiencia del deseo.
+
+Si se vende o desaparece, cambia el estado. Dejará de recomendarse y la idea seguirá disponible con **Copiar búsqueda**. Si la tienda pide acceso, déjala sin verificar. Un aviso de un visitante pide revisión. La fecha indica cuándo se observó el anuncio. Ni OneLeft ni los clics de LinkUp confirman existencias en tiempo real.
+
+Desde un perfil público puedes compartir un QR o una URL estable de la página o de un deseo. **Copiar y abrir LinkUp** permite pegar esa dirección en LinkUp. **Crear enlace corto** necesita una clave API de tu cuenta de LinkUp para esa petición. OneLeft no la guarda. Gestiona el enlace corto y sus métricas en LinkUp. Al retirar la publicación, el enlace deja de mostrarla aunque la redirección siga activa.
+
+### Reservar entre varias personas
+
+En el enlace familiar, pulsa **Me encargo**. Se reserva ese deseo durante un máximo de 48 horas o hasta el final de la ocasión. Las demás personas con acceso a ese deseo por un enlace familiar ven que ya está reservado. Se puede marcar **Ya lo he comprado** para mantenerlo reservado hasta el vencimiento del enlace original, o **Liberar reserva** para dejarlo disponible. Ninguna de estas acciones registra una compra en el inventario.
+
+El navegador guarda una clave local para gestionar la reserva. Conserva el enlace de gestión en privado si vas a cambiar de dispositivo o borrar los datos del navegador. Cualquiera que reciba esa clave puede gestionar la reserva. El propietario no ve reservas en su panel, su perfil público ni en el asistente. Podría consultar la disponibilidad como visitante anónimo si tiene el enlace familiar. Para conservar la sorpresa tenlo en cuenta.
+
 ## Añadir una estantería con Dots
 
 1. Abre **Dots** y comprueba que la conexión admite propuestas. Puedes copiar las instrucciones para Dots desde la web. Las opciones de acceso están en **Conexiones y API**.
@@ -36,7 +66,7 @@ Los retos usan una [selección revisada de exclusivos](DATOS.md#retos-de-exclusi
 
 Tu biblioteca es privada. Elige qué publicar y para quién. Puedes limitar una instantánea a una cuenta invitada, compartirla con quien tenga el enlace o mostrarla en el directorio. Los cambios privados posteriores requieren una nueva publicación. Usa **Actualizar lo que ven** para comparar las dos versiones y conservar la URL y la audiencia. Revocar detiene futuras consultas a OneLeft. Los destinatarios pueden haber guardado su propia copia.
 
-El CSV respeta los filtros del inventario. La copia TAR incluye la biblioteca completa, con listas, valoraciones, notas, progreso e imágenes guardadas. Quedan fuera sesiones, tokens, propuestas, historial para deshacer y permisos de publicación. Los archivos de imágenes son las versiones procesadas que guarda OneLeft.
+El CSV respeta los filtros del inventario. La copia TAR incluye la biblioteca completa, con listas, valoraciones, notas, progreso e imágenes guardadas. La versión 2 también conserva los deseos por edición y las ofertas propias con su historial. Se restauran de forma privada. Quedan fuera sesiones, tokens, propuestas pendientes, reservas, páginas compartidas, historial para deshacer y permisos de publicación. Los archivos de imágenes son las versiones procesadas que guarda OneLeft.
 
 - En una biblioteca recién creada puedes restaurar la colección completa.
 - En una biblioteca con datos, la vista previa añade títulos que faltan y conserva la información actual. Puedes marcar otras ediciones identificadas del mismo juego y actualizar el resumen antes de importar. Las coincidencias ambiguas quedan fuera.

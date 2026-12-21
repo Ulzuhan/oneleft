@@ -11,6 +11,7 @@ type extraCopy struct {
 	Unknown bool `json:"unknown,omitempty"`
 }
 type extras struct {
+	Selection  string                       `json:"selection,omitempty"`
 	Chosen     map[int]bool                 `json:"chosen,omitempty"`
 	Copies     map[string]extraCopy         `json:"copies,omitempty"`
 	Focus      string                       `json:"focus,omitempty"`
@@ -43,6 +44,9 @@ func (rec *record) restoreDetails(raw []byte) error {
 			}
 		}
 	}
+	if saved.Selection == "" {
+		rec.PreserveSwitchGoals()
+	}
 	return nil
 }
 
@@ -50,7 +54,7 @@ func (rec *record) restoreDetails(raw []byte) error {
 // compatibility document gets a placeholder. v1 presents the unknown value.
 func (rec *record) compatible() ([]byte, []byte) {
 	legacy := rec.Library
-	ext := extras{Focus: rec.Focus, Milestones: rec.Milestones, Copies: make(map[string]extraCopy)}
+	ext := extras{Selection: library.Release, Focus: rec.Focus, Milestones: rec.Milestones, Copies: make(map[string]extraCopy)}
 	legacy.Focus = ""
 	legacy.Milestones = nil
 	legacy.Games = append([]library.Game(nil), rec.Games...)

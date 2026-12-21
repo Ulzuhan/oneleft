@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/Ulzuhan/oneleft/internal/brand"
@@ -68,6 +69,30 @@ func (s *Server) clientInfo(id string) (name, redirect string) {
 }
 func oauthError(w http.ResponseWriter, name string) { respond(w, 400, m{"error": name}) }
 
+const claudeRedirect = "https://claude.ai/api/mcp/auth_callback"
+
+// Public native clients receive their response on the exact loopback
+// endpoint they registered. Never trust a caller-provided display name.
+func registeredName(raw string) string {
+	switch raw {
+	case chatRedirect:
+		return "ChatGPT"
+	case claudeRedirect:
+		return "Claude"
+	}
+	u, e := url.Parse(raw)
+	if e != nil || len(raw) > 256 || u.Scheme != "http" || u.User != nil || !among(u.Hostname(), "127.0.0.1", "[::1]", "::1", "localhost") ||
+		u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || strings.Contains(raw, "#") || u.RawPath != "" ||
+		!strings.HasPrefix(u.Path, "/") || strings.Contains(u.Path, "..") || strings.ContainsAny(u.Path, "\\?#%") || u.String() != raw {
+		return ""
+	}
+	port, e := strconv.Atoi(u.Port())
+	if e != nil || port < 1024 || port > 65535 || strconv.Itoa(port) != u.Port() {
+		return ""
+	}
+	return "MCP · " + u.Host
+}
+
 // DCR only accepts a previously authorised exact callback. No arbitrary
 // redirect hosts, remote metadata fetches or caller-controlled client labels.
 func (s *Server) registerClient(w http.ResponseWriter, r *http.Request) {
@@ -80,7 +105,7 @@ func (s *Server) registerClient(w http.ResponseWriter, r *http.Request) {
 		Method   string   `json:"token_endpoint_auth_method"`
 		Scope    string   `json:"scope"`
 	}
-	if json.NewDecoder(r.Body).Decode(&in) != nil || len(in.Redirect) != 1 || in.Redirect[0] != chatRedirect || in.Method != "" && in.Method != "none" {
+	if json.NewDecoder(r.Body).Decode(&in) != nil || len(in.Redirect) != 1 || registeredName(in.Redirect[0]) == "" || in.Method != "" && in.Method != "none" {
 		oauthError(w, "invalid_redirect_uri")
 		return
 	}
@@ -90,11 +115,11 @@ func (s *Server) registerClient(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := "client_" + randID()
-	if _, e := s.db.ExecContext(r.Context(), "INSERT INTO clients VALUES(?,?,?,?)", id, "ChatGPT", chatRedirect, now()+86400*365); e != nil {
+	if _, e := s.db.ExecContext(r.Context(), "INSERT INTO clients VALUES(?,?,?,?)", id, registeredName(in.Redirect[0]), in.Redirect[0], now()+86400*365); e != nil {
 		bad(w, e)
 		return
 	}
-	respond(w, 201, m{"client_id": id, "client_name": "ChatGPT", "client_id_issued_at": now(), "redirect_uris": in.Redirect, "token_endpoint_auth_method": "none", "response_types": []string{"code"}, "grant_types": []string{"authorization_code", "refresh_token"}, "scope": scope})
+	respond(w, 201, m{"client_id": id, "client_name": registeredName(in.Redirect[0]), "client_id_issued_at": now(), "redirect_uris": in.Redirect, "token_endpoint_auth_method": "none", "response_types": []string{"code"}, "grant_types": []string{"authorization_code", "refresh_token"}, "scope": scope})
 }
 func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 	q, e := url.ParseQuery(r.URL.RawQuery)
@@ -288,6 +313,9 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 		e := s.transaction(r.Context(), func(tx *sql.Tx) error {
 			e := tx.QueryRow("UPDATE connections SET digest=?,refresh=?,scope=?,expires=MIN(deadline,?) WHERE owner=? AND id=? AND refresh=? AND deadline>? RETURNING expires", hash(access), hash(refresh), scope, expiry, owner, id, hash(q.Get("refresh_token")), now()).Scan(&expiry)
 			if e == nil && scope == readScope {
+				if _, e = tx.Exec("DELETE FROM finding_grants WHERE connection=?", id); e != nil {
+					return e
+				}
 				_, e = tx.Exec("DELETE FROM proposals WHERE connection=? AND status='pending'", id)
 			}
 			return e

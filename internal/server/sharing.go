@@ -224,8 +224,15 @@ func (s *Server) readShare(w http.ResponseWriter, r *http.Request) {
 	compressed(w, r, json.RawMessage(data))
 }
 func (s *Server) directory(w http.ResponseWriter, r *http.Request) {
-	rows, e := s.db.QueryContext(r.Context(), `SELECT s.owner,s.id,json_extract(CAST(s.snapshot AS TEXT),'$.name'),json_array_length(CAST(s.snapshot AS TEXT),'$.cards'),s.scope,s.label
- FROM shares s JOIN owners o ON s.owner=o.owner WHERE s.audience='public' AND length(o.authorization)>0 ORDER BY s.rowid DESC LIMIT 100`)
+	rows, e := s.db.QueryContext(r.Context(), `SELECT owner,id,name,n,scope,label FROM (
+ SELECT s.owner,s.id,json_extract(CAST(s.snapshot AS TEXT),'$.name') AS name,json_array_length(CAST(s.snapshot AS TEXT),'$.cards') AS n,s.scope,s.label,s.created AS stamp
+ FROM shares s JOIN owners o ON s.owner=o.owner WHERE s.audience='public' AND length(o.authorization)>0
+ UNION ALL
+ SELECT s.owner,s.id,json_extract(CAST(s.snapshot AS TEXT),'$.name'),
+ json_extract(CAST(s.config AS TEXT),'$.owned') + json_array_length(CAST(s.config AS TEXT),'$.items'),
+ 'showcase',json_extract(CAST(s.config AS TEXT),'$.label'),s.stamp
+ FROM showcases s JOIN owners o ON s.owner=o.owner WHERE s.audience='public' AND length(o.authorization)>0
+ ) ORDER BY stamp DESC LIMIT 100`)
 	if e != nil {
 		bad(w, e)
 		return
@@ -243,7 +250,7 @@ func (s *Server) directory(w http.ResponseWriter, r *http.Request) {
 			bad(w, errTemporary)
 			return
 		}
-		if label != "" {
+		if label != "" && scope != "showcase" {
 			scope = "list"
 		}
 		list = append(list, item{owner, m{"id": id, "name": name, "n": n, "kind": scope, "label": label}})

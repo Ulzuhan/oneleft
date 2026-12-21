@@ -22,6 +22,7 @@ import (
 // Archive data is deliberately independent from owner identifiers, sessions,
 // connections, history, snapshots, live proposals and other server state.
 type archiveData struct {
+	Gifts   *giftShelf      `json:"gifts,omitempty"`
 	Format  string          `json:"format"`
 	Library library.Library `json:"library"`
 }
@@ -71,6 +72,14 @@ func (s *Server) exportArchive(w http.ResponseWriter, r *http.Request, u user) e
 	if e = rec.Validate(); e != nil {
 		return e
 	}
+	h, e := readShelf(ctx, s.db, u.owner)
+	if e != nil {
+		return e
+	}
+	archive := archiveData{Format: archiveVersion, Library: rec.Library, Gifts: exportGifts(h)}
+	if archive.Gifts != nil {
+		archive.Format = "oneleft/2"
+	}
 	photos := imageIDs(&rec.Library)
 	w.Header().Set("Content-Type", "application/x-tar")
 	w.Header().Set("Content-Disposition", `attachment; filename="OneLeft-`+time.Now().UTC().Format(time.DateOnly)+`.tar"`)
@@ -85,7 +94,7 @@ func (s *Server) exportArchive(w http.ResponseWriter, r *http.Request, u user) e
 		_, err := stream.Write(raw)
 		return err
 	}
-	raw := encoded(archiveData{Format: archiveVersion, Library: rec.Library})
+	raw := encoded(archive)
 	if write("library.json", raw) != nil {
 		return nil
 	}
@@ -119,6 +128,9 @@ type archiveOption struct {
 	Store   string `json:"store"`
 }
 type restoreResult struct {
+	Editions   int             `json:"editions"`
+	Offers     int             `json:"offers"`
+	GiftLists  int             `json:"giftLists"`
 	Candidates []archiveOption `json:"candidates,omitempty"`
 	Wishes     int             `json:"wishes"`
 	Fresh      bool            `json:"fresh"`
@@ -304,7 +316,7 @@ func (s *Server) archivePreview(w http.ResponseWriter, r *http.Request, u user) 
 		Archive       archiveData `json:"archive"`
 		IncludeCopies []string    `json:"includeCopies"`
 	}
-	if parse(r, &in) != nil || in.Archive.Format != archiveVersion {
+	if parse(r, &in) != nil || !among(in.Archive.Format, archiveVersion, "oneleft/2") || (in.Archive.Gifts != nil) != (in.Archive.Format == "oneleft/2") {
 		return invalid
 	}
 	ctx := r.Context()
@@ -337,6 +349,9 @@ func (s *Server) archivePreview(w http.ResponseWriter, r *http.Request, u user) 
 			return e
 		}
 		if _, e := tx.Exec("INSERT INTO restore_plans VALUES(?,?,?,?,?)", id, u.owner, rec.Version, raw, now()+3600); e != nil {
+			return e
+		}
+		if e := stageGifts(ctx, tx, u.owner, id, in.Archive.Gifts, &out); e != nil {
 			return e
 		}
 		for _, k := range required {
@@ -449,6 +464,9 @@ func (s *Server) archiveApply(w http.ResponseWriter, r *http.Request, u user) er
 			return e
 		}
 		if e = updatePhotos(tx, u.owner, &rec.Library, nil); e != nil {
+			return e
+		}
+		if e = applyGifts(ctx, tx, u.owner, id); e != nil {
 			return e
 		}
 		if e = rec.persist(tx, u.owner); e != nil {

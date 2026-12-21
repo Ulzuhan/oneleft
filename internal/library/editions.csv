@@ -70,3 +70,44 @@ id,platforms,physical,year,genre,developer,art,name,wikidata
 10071,ds,true,2005,racing,Nintendo EAD,12,Mario Kart DS,Q858564
 10072,ds,true,2005,sim,Nintendo EAD,14,Animal Crossing: Wild World,Q877501
 10073,ds,true,2009,adventure,Nintendo EAD,8,The Legend of Zelda: Spirit Tracks,Q868545
+10074,sw,true,2018,rpg,Game Freak,14,"Pokémon Let's Go, Pikachu!",Q54497780
+10075,sw,true,2018,rpg,Game Freak,14,"Pokémon Let's Go, Eevee!",Q54498208
+10076,sw,true,2019,rpg,Game Freak,30,Pokémon Sword,Q61951031
+10077,sw,true,2019,rpg,Game Freak,30,Pokémon Shield,Q61951086
+10078,sw,true,2020,rpg,Spike Chunsoft,28,Pokémon Mystery Dungeon: Rescue Team DX,Q81650917
+10079,sw,true,2021,rpg,ILCA,23,Pokémon Brilliant Diamond,Q105690885
+10080,sw,true,2021,rpg,ILCA,22,Pokémon Shining Pearl,Q105690902
+10081,sw,true,2022,rpg,Game Freak,16,Pokémon Legends: Arceus,Q105688771
+10082,sw,true,2022,rpg,Game Freak,12,Pokémon Scarlet,Q111031670
+10083,sw,true,2022,rpg,Game Freak,13,Pokémon Violet,Q111031687
+10084,sw,true,2023,mystery,Creatures,11,Detective Pikachu Returns,Q119833218
+10085,sw,true,2017,action,Bandai Namco Studios,6,Pokkén Tournament DX,Q123378185
+10086,sw,true,2017,sim,Nintendo EPD,8,1-2-Switch,Q28308644
+10087,sw,true,2017,racing,Nintendo EPD,12,Mario Kart 8 Deluxe,Q28321447
+10088,sw,true,2018,platformer,HAL Laboratory,24,Kirby Star Allies,Q40888841
+10089,sw,true,2019,adventure,Grezzo,8,The Legend of Zelda: Link's Awakening,Q61745904
+10090,sw,true,2021,sim,NDcube,11,Mario Party Superstars,Q107250201
+10091,sw,true,2021,action,Intelligent Systems / Nintendo EPD,12,WarioWare: Get It Together!,Q107255671
+10092,sw,true,2022,action,Omega Force,6,Fire Emblem Warriors: Three Hopes,Q110880629
+10093,sw,true,2022,sport,Next Level Games,4,Mario Strikers: Battle League,Q110876089
+10094,sw,true,2022,action,PlatinumGames,23,Bayonetta 3,Q44997696
+10095,sw,true,2023,adventure,PlatinumGames,28,Bayonetta Origins: Cereza and the Lost Demon,Q115641643
+10096,sw,true,2023,sim,Nintendo EPD / NDcube,11,Everybody 1-2-Switch!,Q119147142
+10097,sw,true,2023,action,Intelligent Systems / Nintendo EPD,25,WarioWare: Move It!,Q119821345
+10098,sw,true,2024,action,Good-Feel,15,Princess Peach: Showtime!,Q119833226
+10099,sw,true,2024,action,Nintendo / indieszero,5,Nintendo World Championships: NES Edition,Q125849063
+10100,sw,true,2023,rpg,ArtePiazza,12,Super Mario RPG,Q119822934
+10101,sw,true,2023,platformer,HAL Laboratory,24,Kirby's Return to Dream Land Deluxe,Q113960975
+10102,sw,true,2023,action,Retro Studios,23,Metroid Prime Remastered,Q116734030
+10103,sw,true,2024,rpg,Intelligent Systems,21,Paper Mario: The Thousand-Year Door,Q122560431
+10104,sw,true,2024,puzzle,Nintendo Software Technology,7,Mario vs. Donkey Kong,Q122616135
+10105,sw,true,2017,strategy,Ubisoft Milan / Ubisoft Paris,5,Mario + Rabbids Kingdom Battle,Q30246427
+10106,sw,true,2022,strategy,Ubisoft Milan / Ubisoft Paris,11,Mario + Rabbids Sparks of Hope,Q107208619
+10107,sw,true,2024,mystery,Nintendo / Mages,22,Emio – The Smiling Man: Famicom Detective Club,Q127328367
+10108,sw,true,2024,explore,Arika,16,Endless Ocean Luminous,Q124628866
+10109,sw,true,2026,sim,Nintendo,14,Tomodachi Life: Living the Dream,Q133567959
+10110,sw,true,2020,sim,NDcube,11,Clubhouse Games: 51 Worldwide Classics,Q88867909
+10111,sw,true,2021,puzzle,Nintendo EPD / indieszero,5,Big Brain Academy: Brain vs. Brain,Q108382102
+10112,sw,true,2019,action,Team Ninja,23,Marvel: Ultimate Alliance 3: The Black Order,Q60761273
+10113,sw,false,2022,action,HAL Laboratory,24,Kirby's Dream Buffet,Q113088400
+10114,sw,false,2019,action,HAL Laboratory,11,Super Kirby Clash,Q81919703

@@ -10,6 +10,7 @@ import {
   Library,
   BookMarked,
   Trophy,
+  Gift,
   List,
   ArrowDownToLine,
   LogOut,
@@ -33,6 +34,7 @@ const navs = [
   ['systems', Gamepad2],
   ['ledger', List],
   ['awards', Trophy],
+  ['gifts', Gift],
   ['stats', ChartNoAxesCombined],
   ['profile', UserRound],
 ] as const
@@ -204,6 +206,8 @@ export function Header() {
               </div>
               {opt('profile', <UserRound />)}
               {opt('lists', <BookMarked />)}
+              {opt('gifts', <Gift />)}
+              {opt('awards', <Trophy />)}
               {opt('stats', <ChartNoAxesCombined />)}
               {opt('directory', <Users />)}
               <hr />
@@ -238,16 +242,18 @@ export function Header() {
         </div>
       </header>
       <nav className="mobile-nav" aria-label={catalog.labels[lang].navigation}>
-        {navs.slice(0, 4).map(([name, Icon]) => (
-          <button
-            key={name}
-            aria-current={active(name) ? 'page' : undefined}
-            onClick={() => navigate({ page: name })}
-          >
-            <Icon />
-            {t(name)}
-          </button>
-        ))}
+        {navs
+          .filter(([name]) => ['library', 'systems', 'ledger', 'gifts'].includes(name))
+          .map(([name, Icon]) => (
+            <button
+              key={name}
+              aria-current={active(name) ? 'page' : undefined}
+              onClick={() => navigate({ page: name })}
+            >
+              <Icon />
+              {t(name)}
+            </button>
+          ))}
         <button
           aria-current={['profile', 'directory', 'guest'].includes(route.page) ? 'page' : undefined}
           onClick={() => navigate({ page: 'profile' })}
@@ -268,6 +274,7 @@ export function Guide() {
       () => navigate({ page: 'console', system: 'sw', filter: 'missing' }),
     ],
     [<ArrowDownToLine />, t('steam'), () => open({ type: 'steam' })],
+    [<Gift />, t('gifts'), () => navigate({ page: 'gifts' })],
     [<UserCircle />, t('profile'), () => navigate({ page: 'profile' })],
     [<DotMark />, t('demoDot'), () => navigate({ page: 'dots' })],
     [<ChartNoAxesCombined />, t('stats'), () => navigate({ page: 'stats' })],

@@ -13,14 +13,15 @@ import (
 )
 
 type connection struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Kind    string `json:"kind"`
-	Scope   string `json:"scope"`
-	Local   bool   `json:"local"`
-	Created int64  `json:"created"`
-	Used    int64  `json:"used"`
-	Until   int64  `json:"until"`
+	Findings bool   `json:"findings"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Kind     string `json:"kind"`
+	Scope    string `json:"scope"`
+	Local    bool   `json:"local"`
+	Created  int64  `json:"created"`
+	Used     int64  `json:"used"`
+	Until    int64  `json:"until"`
 }
 type grant struct{ owner, id, label, scope, digest string }
 type grantKey struct{}
@@ -52,7 +53,7 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 	current := r.URL.Query().Get("review") == "3"
 	expanded := current || r.URL.Query().Get("review") == "2"
 	ctx := r.Context()
-	rows, e := s.db.QueryContext(ctx, "SELECT id,label,kind,scope,client,created,used,deadline FROM connections WHERE owner=? AND deadline>? ORDER BY rowid DESC", u.owner, now())
+	rows, e := s.db.QueryContext(ctx, "SELECT id,label,kind,scope,client,created,used,deadline,EXISTS(SELECT 1 FROM finding_grants WHERE connection=connections.id) FROM connections WHERE owner=? AND deadline>? ORDER BY rowid DESC", u.owner, now())
 	if e != nil {
 		return e
 	}
@@ -60,7 +61,7 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request, u user) err
 	for rows.Next() {
 		var c connection
 		var cl string
-		if e = rows.Scan(&c.ID, &c.Name, &c.Kind, &c.Scope, &cl, &c.Created, &c.Used, &c.Until); e != nil {
+		if e = rows.Scan(&c.ID, &c.Name, &c.Kind, &c.Scope, &cl, &c.Created, &c.Used, &c.Until, &c.Findings); e != nil {
 			rows.Close()
 			return e
 		}
@@ -180,7 +181,14 @@ func (s *Server) protect(next http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		a := r.Header.Values("Authorization")
 		reject := func() {
-			w.Header().Set("WWW-Authenticate", `Bearer resource_metadata="`+s.cfg.Origin+`/.well-known/oauth-protected-resource/mcp", scope="library.read"`)
+			// A scope on the MCP challenge overrides the published metadata in
+			// standard SDKs. Let them discover both options. The consent form
+			// starts at read-only and cannot expand an explicit read request.
+			challenge := `Bearer resource_metadata="` + s.cfg.Origin + `/.well-known/oauth-protected-resource/mcp"`
+			if r.URL.Path != "/mcp" {
+				challenge += `, scope="library.read"`
+			}
+			w.Header().Set("WWW-Authenticate", challenge)
 			bad(w, errUnauthorized)
 		}
 		if len(a) != 1 || len(a[0]) > 128 || !strings.HasPrefix(a[0], "Bearer ") || r.URL.RawQuery != "" {
