@@ -23,7 +23,7 @@ func artLab(t *testing.T, size int) *lab {
 			if !strings.Contains(string(data), `search "super mario odyssey"`) || strings.Contains(string(data), "secret shop") {
 				t.Fatal("not a public title")
 			}
-			body = `[{"name":"Super Mario Odyssey","platforms":[{"id":130,"name":"Nintendo Switch"}],"cover":{"image_id":"coTest"}}]`
+			body = `[{"name":"Super Mario Odyssey","first_release_date":1509062400,"platforms":[{"id":130,"name":"Nintendo Switch"}],"cover":{"image_id":"coTest"}}]`
 		case "images.igdb.com":
 			if r.URL.Path != "/igdb/image/upload/t_cover_big/coTest.jpg" || r.Header.Get("Authorization") != "" {
 				t.Fatal("unexpected download")

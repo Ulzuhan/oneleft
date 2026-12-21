@@ -106,3 +106,25 @@ func TestPrivateImageStaysOffPublicWish(t *testing.T) {
 		t.Fatal("private upload in public view")
 	}
 }
+func TestLinkExistingPublicWishes(t *testing.T) {
+	l := artLab(t, 22)
+	g := shelf(t, l, "a").Games[0]
+	newWish(t, l, g.Name, "public")
+	plan := boardPlan(t, l, "public")
+	p := plan["plan"].(m)
+	p["collection"] = "none"
+	p["alias"] = "qa-wishes"
+	board := publish(t, l, plan)
+	artGame(t, l, igdbPath+"coTest")
+	newWish(t, l, "Unpublished", "public")
+	for _, apply := range []bool{false, true, true} {
+		report, e := l.s.VerifyPublicArt(t.Context(), "@qa-wishes", apply)
+		if e != nil || !apply && report.Updated != 0 {
+			t.Fatal(report, e)
+		}
+		items := l.send(t, "", "GET", boardsAPI+"/"+board, nil, 200)["view"].(m)["wishes"].([]any)
+		if len(items) != 1 || (items[0].(m)["poster"] != nil) != apply {
+			t.Fatal("incorrect public projection")
+		}
+	}
+}

@@ -1,5 +1,10 @@
 # Changes in OneLeft
 
+## 2.1.2 · 2026-12-21
+
+- Link wishes and offers to the same game cover. Only verified IGDB artwork is eligible for public wishes. Show unpublished wishes and offer a shortcut to review each profile.
+- Add optional direct writes per external write connection. Keep manual review by default, validate each change, preserve retry receipts and log delegated writes. Private data permissions remain independent.
+
 ## 2.1.1 · 2026-12-21
 
 - Open the public directory without signing in. Link owners to their live collections separately from the picks preview. Count titles, copies and visible covers independently. Serve verified IGDB artwork on public pages while keeping personal uploads private. Add an opt-in check for legacy covers.

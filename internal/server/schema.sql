@@ -151,6 +151,10 @@ CREATE TABLE IF NOT EXISTS assistant_access (
     notes INTEGER NOT NULL, money INTEGER NOT NULL, listings INTEGER NOT NULL,
     copies INTEGER NOT NULL, igdb INTEGER NOT NULL
 );
+-- Independent opt-in per connection. Older releases ignore this table.
+CREATE TABLE IF NOT EXISTS assistant_direct (
+    connection TEXT PRIMARY KEY REFERENCES connections(id) ON DELETE CASCADE
+);
 -- Pending input is removed on decision or expiry. Keep only a retry receipt.
 CREATE TABLE IF NOT EXISTS assistant_tasks (
     id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES owners(owner) ON DELETE CASCADE,

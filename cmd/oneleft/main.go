@@ -99,7 +99,7 @@ func main() {
 	config := flag.String("config", "", "path to the private catalogue configuration")
 	assets := flag.String("assets", "public", "static assets")
 	art := flag.String("verify-public-art", "", "verify old IGDB covers for one listed @alias using only its published titles")
-	applyArt := flag.Bool("apply-art", false, "attach only byte-matched IGDB covers to that public snapshot")
+	applyArt := flag.Bool("apply-art", false, "attach verified IGDB covers to matching public games and wishes")
 	flag.Parse()
 	if *applyArt && *art == "" {
 		log.Fatal("-apply-art requires -verify-public-art")

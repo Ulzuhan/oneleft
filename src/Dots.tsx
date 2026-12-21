@@ -355,7 +355,7 @@ function ConnectionRow({ item, data }: { item: Connection; data: Network }) {
         <strong>{item.local ? t('mcpTester') : item.name}</strong>
         <small>
           {item.kind === 'token' ? t('token') : 'OAuth'} ·{' '}
-          {t(item.scope.includes('library.write') ? 'write' : 'read')}
+          {t(initial?.direct ? 'axDirectOn' : item.scope.includes('library.write') ? 'write' : 'read')}
         </small>
         <small>{t('expiresAt', fmt(item.until))}</small>
         <small>{item.used ? t('usedAt', fmt(item.used)) : t('unused')}</small>
@@ -912,7 +912,13 @@ export function Dots() {
           .map((c) => (
             <span key={c.id}>
               <i /> <strong translate="no">{c.name}</strong> ·{' '}
-              {t(c.scope.includes('library.write') ? 'write' : 'read')}
+              {t(
+                data.access?.[c.id]?.direct
+                  ? 'axDirectOn'
+                  : c.scope.includes('library.write')
+                    ? 'write'
+                    : 'read',
+              )}
             </span>
           ))}
       </div>

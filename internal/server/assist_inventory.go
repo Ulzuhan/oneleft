@@ -507,7 +507,11 @@ func (a *task) edit() error {
 				return invalid
 			}
 			in := shareInput{Scope: q.Scope, Audience: q.Audience, Reviews: q.Reviews, IDs: q.IDs, Version: rec.Version}
-			selection, e := project(&rec.Library, in)
+			art, e := artworkFor(a.tx, owner, in.Audience)
+			if e != nil {
+				return e
+			}
+			selection, e := project(&rec.Library, in, art)
 			if e != nil {
 				return e
 			}

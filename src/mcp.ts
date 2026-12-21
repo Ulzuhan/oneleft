@@ -63,7 +63,9 @@ export type HistoryItem = {
   count: number
   decisions?: number
 }
-export type ExtraAccess = Record<'copies' | 'notes' | 'money' | 'listings' | 'igdb', boolean>
+export type ExtraAccess = Record<'copies' | 'notes' | 'money' | 'listings' | 'igdb', boolean> & {
+  direct?: boolean
+}
 export type Assignment = { id: string; name: string; connection: string; kind: string; expires: number }
 export type AssistTask = Assignment & { operation: string }
 export type Network = {

@@ -14,7 +14,15 @@ Usa **`https://oneleft.kaicorplabs.com/mcp`** con el transporte Streamable HTTP.
 
 En OneLeft, abre los permisos de cada conexión. Las notas, los importes, los detalles de copia, los anuncios y la búsqueda en IGDB requieren permisos adicionales independientes. Empiezan desactivados. `capabilities` informa de los permisos efectivos. Cambiarlos invalida las propuestas avanzadas pendientes de esa conexión.
 
-Publicaciones, retiradas, restauraciones y solicitudes de LinkUp se confirman en la web. El asistente no puede comprar, reservar, escribir a vendedores ni ver las reservas. Los enlaces familiares, las claves de gestión y las fotos privadas quedan fuera de las respuestas. Puedes revocar cada conexión por separado.
+### Escritura directa por conexión
+
+Por defecto se revisan las propuestas en OneLeft. En **Conexiones y API → API y MCP → Permisos adicionales**, el titular puede activar **Escritura directa sin confirmación** en una conexión externa de escritura. Puede desactivarla en la misma pantalla. Solo conviene activarla para asistentes de confianza. Afecta a nuevas operaciones, incluidas bajas, publicaciones, retiradas, cambios de deseos y restauraciones de archivos que el titular haya asignado. No modifica los permisos de lectura ni las solicitudes anteriores. El agente no puede activarla por MCP. Las confirmaciones propias del cliente son independientes.
+
+Consulta `capabilities.directWrites` y `requiresOwnerReview` antes de actuar. Usa un `requestId` distinto por intención y repítelo solo para reintentar exactamente la misma solicitud. `approved` confirma que se aplicó. Con `pending` muestra `review_url` al titular. LinkUp necesita la clave del titular y una carga local requiere el archivo. Las altas dudosas, los duplicados explícitos y los cambios clásicos sin identificador se revisan en la web.
+
+Para comprobar un deseo, consulta `gift_details` o `gift_ideas`. Si la coincidencia es inequívoca, `gameId` enlaza la ficha, `hasCover` indica si existe una portada y `verifiedIGDB` indica si se puede incluir en público. El permiso público de un deseo no añade por sí solo el juego a una publicación. Consulta `profiles` y prepara `propose_profile` con `operation:"update"` y `settings:{"allWishes":true}` si el titular quiere incluirlos todos. Si ya se incluyen todos, usa `refresh`. Comprueba la sección `wishes` después de publicar.
+
+Las solicitudes de LinkUp se confirman en la web. El asistente no puede comprar, reservar, escribir a vendedores ni ver las reservas. Los enlaces familiares, las claves de gestión y las fotos privadas quedan fuera de las respuestas. Puedes revocar cada conexión por separado.
 
 ## Configuración por cliente
 
