@@ -148,6 +148,37 @@ Mantén el mismo `requestId` de 8 a 96 caracteres para reintentar la misma solic
 
 4. El titular comprueba las imágenes y puede omitir fichas. La sustitución requiere `replace:true`. Para deshacer una operación reciente usa su referencia de historial con `propose_library_edit`, `operation:"undo"` y `historyId`. La persona revisa de nuevo.
 
+### Portadas de packs y otras ediciones
+
+Conserva el `gameId` del juego que recibirá la imagen. Por ejemplo, si «Monster Hunter Stories 1+2 Double Pack» tiene el identificador local `100000`, busca la [ficha de la colección](https://www.igdb.com/games/monster-hunter-stories-collection) en `cover_search`.
+
+```json
+{"gameId": 100000, "system": "sw", "igdbSlug": "monster-hunter-stories-collection"}
+```
+
+Si prefieres la imagen de la primera entrega, prueba un título alternativo. Comprueba que la ficha es la versión de Switch. La [edición original](https://www.igdb.com/games/monster-hunter-stories) puede aparecer en los resultados.
+
+```json
+{"gameId": 100000, "system": "sw", "query": "Monster Hunter Stories", "year": 2024}
+```
+
+Si ya tienes un resultado para otra ficha de OneLeft, pide una referencia nueva para el pack. El servidor vuelve a comprobar las diferencias localmente. Solo admite un resultado de la misma conexión con permiso de propuestas. La referencia original y la nueva caducan al mismo tiempo, como máximo 30 minutos tras la primera búsqueda.
+
+```json
+{"gameId": 100000, "system": "sw", "fromCandidate": "CANDIDATA_DE_LA_OTRA_FICHA"}
+```
+
+En cada búsqueda usa como máximo uno de `query`, `igdbSlug` o `fromCandidate`. Para buscar en IGDB usa un título público de hasta 240 caracteres o la parte del enlace que va detrás de `/games/`. No envíes datos privados. Solo sale del servidor el título de búsqueda o el identificador público. Con `strict:true` las diferencias con la ficha de destino siguen descartándose, aunque el nombre coincida con el texto buscado. Para explorar alternativas deja `strict` desactivado y explica las diferencias de título, plataforma, año o edición antes de proponer.
+
+```json
+{
+  "requestId": "portada-pack-001",
+  "items": [{"gameId": 100000, "candidate": "CANDIDATA_PARA_EL_PACK"}]
+}
+```
+
+Envía este último objeto a `propose_covers`. La persona abre `review_url`, carga la vista previa y confirma. Solo se guarda la portada. Las copias, el título del pack, la vinculación al catálogo y la ficha de origen se conservan. Si hay una propuesta de subida manual pendiente, el titular puede descartarla y revisar la nueva. Ningún paso requiere introducir una URL de imagen.
+
 ## Continuar una importación
 
 Desde Steam o la vista previa de restauración, el titular asigna un archivo a una conexión. `batch_status` enumera las referencias disponibles. Con `fileRef` devuelve el resumen de restauración o los resultados paginados de Steam. Usa `propose_import` para proponer la acción y `proposal_status` para saber cuántas filas se aplicaron. Si queda un `remainingRef`, continúa con esa referencia. Para fotos, usa `batch_status` con `batch` y comprueba las posiciones pendientes antes de volver a proponer una copia.

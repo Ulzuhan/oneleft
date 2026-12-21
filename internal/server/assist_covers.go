@@ -63,11 +63,13 @@ func (s *Server) coverStatus(ctx context.Context, c grant, q coverScan) (m, erro
 
 type coverQuery struct {
 	coverFilter
-	Game int `json:"gameId"`
+	Game int    `json:"gameId" jsonschema:"Destination OneLeft record, even if you are searching for a different edition. Its saved title will stay unchanged."`
+	From string `json:"fromCandidate,omitempty" jsonschema:"Recheck a temporary IGDB candidate from another game on this same connection against gameId. Use the newly returned candidate. Do not combine with query or igdbSlug."`
 }
 type option struct {
-	Cover  coverResult `json:"cover"`
-	Target string      `json:"target"`
+	Cover   coverResult `json:"cover"`
+	Target  string      `json:"target"`
+	Release *igdbGame   `json:"release,omitempty"`
 }
 
 func coverKey(g *library.Game) string {
@@ -98,11 +100,44 @@ func (s *Server) coverLookup(ctx context.Context, c grant, q coverQuery) (m, err
 	if q.Year == 0 {
 		q.Year = g.Year
 	}
-	hits, e := s.findCovers(ctx, c.owner, g.Name, q.coverFilter)
-	if e != nil {
-		return nil, e
-	}
+	var hits []coverResult
 	until := now() + 1800
+	if q.From == "" {
+		hits, e = s.findCovers(ctx, c.owner, g.Name, q.coverFilter)
+		if e != nil {
+			return nil, e
+		}
+	} else {
+		if c.scope != writeScope || !s.igdbEnabled() {
+			return nil, errForbidden
+		}
+		if q.Query != "" || q.IGDBSlug != "" || !q.valid() || len(q.From) != 43 {
+			return nil, invalid
+		}
+		if !s.allowed("covers:"+c.owner, 12) {
+			return nil, errLimit
+		}
+		// A proposal only accepts candidates issued for its own destination.
+		// Reuse the public release facts, never a local image or prior flags.
+		var raw []byte
+		var origin int
+		var saved option
+		e = s.db.QueryRowContext(ctx, `SELECT details,game,expires FROM assistant_images
+            WHERE id=? AND connection=? AND task IS NULL AND expires>?`, q.From, c.id, now()).Scan(&raw, &origin, &until)
+		if e != nil {
+			return nil, e
+		}
+		prior := rec.Find(origin)
+		if json.Unmarshal(raw, &saved) != nil || prior == nil || saved.Target != coverKey(prior) || saved.Release == nil || saved.Release.Cover.Image != saved.Cover.Image {
+			return nil, conflict
+		}
+		hits = rankCovers([]igdbGame{*saved.Release}, library.Normalize(g.Name), q.coverFilter)
+		if origin != g.ID {
+			for i := range hits {
+				hits[i].Flags = append(hits[i].Flags, "reused")
+			}
+		}
+	}
 	e = s.transaction(ctx, func(tx *sql.Tx) error {
 		rights, e := access(ctx, tx, c)
 		if e != nil {
@@ -111,11 +146,14 @@ func (s *Server) coverLookup(ctx context.Context, c grant, q coverQuery) (m, err
 		if !rights.IGDB {
 			return errForbidden
 		}
+		if until <= now() {
+			return conflict
+		}
 		for i := range hits {
 			hit := &hits[i]
 			if c.scope == writeScope {
 				hit.Candidate = randID()
-				if _, e = tx.Exec("INSERT INTO assistant_images(id,connection,game,details,expires) VALUES(?,?,?,?,?)", hit.Candidate, c.id, g.ID, encoded(option{*hit, coverKey(g)}), until); e != nil {
+				if _, e = tx.Exec("INSERT INTO assistant_images(id,connection,game,details,expires) VALUES(?,?,?,?,?)", hit.Candidate, c.id, g.ID, encoded(option{Cover: *hit, Target: coverKey(g), Release: hit.release}), until); e != nil {
 					return e
 				}
 			}
@@ -126,7 +164,7 @@ func (s *Server) coverLookup(ctx context.Context, c grant, q coverQuery) (m, err
 	if e != nil {
 		return nil, e
 	}
-	return m{"gameId": g.ID, "candidates": hits, "expires": until, "provider": "IGDB", "note": "Match signals refer to release metadata, not the cover language. Check the actual edition in the owner preview."}, nil
+	return m{"gameId": g.ID, "targetTitle": g.Name, "candidates": hits, "expires": until, "provider": "IGDB", "note": "Results are for this gameId only. Warnings compare IGDB metadata with the saved entry and requested filters. Check the artwork in OneLeft. To try a related cover, use query, igdbSlug or fromCandidate with strict false. The saved title will not change."}, nil
 }
 
 type coverPick struct {

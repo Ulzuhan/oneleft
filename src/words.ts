@@ -947,10 +947,10 @@ export const translations: Record<string, [string, string, string, string]> = {
     'Cover auf IGDB suchen',
   ],
   igdbNotice: [
-    'Al buscar, enviaremos el título del juego a IGDB. Elige la edición antes de guardar.',
-    'Searching sends the title to IGDB. Check the edition before saving.',
-    'La recherche transmet le titre à IGDB. Vérifie l’édition avant d’enregistrer.',
-    'Die Suche sendet den Titel an IGDB. Prüfe vor dem Speichern die Edition.',
+    'Puedes buscar el pack o uno de sus juegos sin cambiar el título. IGDB recibirá el término de búsqueda o el identificador de su ficha.',
+    'Search for a collection or one of its games without renaming it. IGDB receives the search title or game slug.',
+    'Cherche la compilation ou un de ses jeux sans changer le titre. IGDB reçoit le titre recherché ou l’identifiant de sa fiche.',
+    'Suche nach der Sammlung oder einem enthaltenen Spiel, ohne den Titel zu ändern. IGDB erhält den Suchbegriff oder die ID des Spieleintrags.',
   ],
   usePoster: [
     'Usar diseño tipográfico',

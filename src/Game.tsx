@@ -640,6 +640,7 @@ function Metadata({ g }: { g?: Game }) {
             </div>
             <small>{t('coverPrivate')}</small>
             <CoverOptions
+              key={m.name}
               game={m}
               useFile={cover}
               change={(next) => {

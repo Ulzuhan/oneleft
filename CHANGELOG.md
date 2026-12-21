@@ -1,5 +1,9 @@
 # Changes in OneLeft
 
+## Unreleased
+
+- Look up IGDB covers by alternate title or game slug without renaming a game. Recheck an existing candidate for another destination on the same MCP connection. The owner sees the destination and any mismatches before approval.
+
 ## 2.1.0 · 2026-12-21
 
 - Added 14 MCP and REST tools for connection capabilities, public and family profiles, cover matching, inventory editing, lists, gifts, imports, statistics, history and recovery. Existing connections retain their scopes and additional permissions default to off.
