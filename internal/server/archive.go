@@ -12,8 +12,12 @@ import (
 	"image/jpeg"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -65,15 +69,89 @@ func (s *Server) exportArchive(w http.ResponseWriter, r *http.Request, u user) e
 	if !s.allowed("export:"+u.owner, 5) {
 		return errLimit
 	}
+	// Bound the scratch space to one export. Never queue readers on the
+	// single SQLite connection while a previous client is still downloading.
+	if !s.exportMu.TryLock() {
+		return errTemporary
+	}
+	defer s.exportMu.Unlock()
+	dir := ""
+	if s.cfg.DB != "" && s.cfg.DB != ":memory:" {
+		dir = filepath.Dir(s.cfg.DB)
+	}
+	tmp, err := os.CreateTemp(dir, ".oneleft-archive-*")
+	if err != nil {
+		return errCapacity
+	}
+	// On the Linux image, unlink immediately. The open file remains usable
+	// and is excluded from both directory backups and interrupted runs.
+	if err = os.Remove(tmp.Name()); err != nil {
+		if runtime.GOOS == "linux" {
+			tmp.Close()
+			return errCapacity
+		}
+		defer os.Remove(tmp.Name())
+	}
+	defer tmp.Close()
 	ctx := r.Context()
-	rec, e := load(ctx, s.db, u.owner)
+	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		return buildArchive(ctx, tx, u.owner, tmp)
+	})
+	if err != nil {
+		var disk *os.PathError
+		if errors.As(err, &disk) {
+			return errCapacity
+		}
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// Finish all local I/O, including delayed allocation, before HTTP 200.
+	if tmp.Sync() != nil {
+		return errCapacity
+	}
+	size, err := tmp.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return err
+	}
+	if _, err = tmp.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/x-tar")
+	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+	w.Header().Set("Content-Disposition", `attachment; filename="OneLeft-`+time.Now().UTC().Format(time.DateOnly)+`.tar"`)
+	if r.Method == http.MethodHead {
+		return nil
+	}
+	ctrl := http.NewResponseController(w)
+	// Long downloads retain the existing sliding deadline. A connection
+	// failure after the headers cannot be represented by a JSON response.
+	for remaining := size; remaining > 0; {
+		_ = ctrl.SetWriteDeadline(time.Now().Add(45 * time.Second))
+		n, e := io.CopyN(w, tmp, min(remaining, 256<<10))
+		if e != nil {
+			panic(http.ErrAbortHandler)
+		}
+		remaining -= n
+	}
+	return nil
+}
+
+// All members come from the same read transaction. The size and count
+// limits match the USTAR reader in src/archive.ts, including legacy photos.
+func buildArchive(ctx context.Context, tx *sql.Tx, owner string, out io.Writer) error {
+	rec, e := load(ctx, tx, owner)
 	if e != nil {
 		return e
 	}
 	if e = rec.Validate(); e != nil {
 		return e
 	}
-	h, e := readShelf(ctx, s.db, u.owner)
+	h, e := readShelf(ctx, tx, owner)
 	if e != nil {
 		return e
 	}
@@ -82,41 +160,45 @@ func (s *Server) exportArchive(w http.ResponseWriter, r *http.Request, u user) e
 		archive.Format = "oneleft/2"
 	}
 	photos := imageIDs(&rec.Library)
-	w.Header().Set("Content-Type", "application/x-tar")
-	w.Header().Set("Content-Disposition", `attachment; filename="OneLeft-`+time.Now().UTC().Format(time.DateOnly)+`.tar"`)
-	ctrl := http.NewResponseController(w)
-	stream := tar.NewWriter(w)
-	write := func(name string, raw []byte) error {
-		// Never hold a database transaction open while waiting for the network.
-		_ = ctrl.SetWriteDeadline(time.Now().Add(45 * time.Second))
-		if err := stream.WriteHeader(&tar.Header{Name: name, Mode: 0600, Size: int64(len(raw)), ModTime: time.Now(), Format: tar.FormatUSTAR}); err != nil {
+	raw := encoded(archive)
+	if len(photos) > 2048 || len(raw) > 33<<20 {
+		return errCapacity
+	}
+	stream := tar.NewWriter(out)
+	stamp := time.Now()
+	write := func(name string, data []byte) error {
+		if err := ctx.Err(); err != nil {
 			return err
 		}
-		_, err := stream.Write(raw)
+		if err := stream.WriteHeader(&tar.Header{Name: name, Mode: 0600, Size: int64(len(data)), ModTime: stamp, Format: tar.FormatUSTAR}); err != nil {
+			return err
+		}
+		_, err := stream.Write(data)
 		return err
 	}
-	raw := encoded(archive)
-	if write("library.json", raw) != nil {
-		return nil
+	if e = write("library.json", raw); e != nil {
+		return e
 	}
-	if write("library.sha256", []byte(photoID(raw))) != nil {
-		return nil
+	if e = write("library.sha256", []byte(photoID(raw))); e != nil {
+		return e
 	}
 	for _, id := range photos {
 		var data []byte
-		if e = s.db.QueryRowContext(ctx, "SELECT jpeg FROM photos WHERE owner=? AND id=?", u.owner, id).Scan(&data); e != nil || photoID(data) != id {
-			return nil
+		e = tx.QueryRowContext(ctx, "SELECT jpeg FROM photos WHERE owner=? AND id=? AND length(jpeg) BETWEEN 1 AND 2097152", owner, id).Scan(&data)
+		if errors.Is(e, sql.ErrNoRows) {
+			return errTemporary
 		}
-		if write("photos/"+id+".jpg", data) != nil {
-			return nil
+		if e != nil {
+			return e
+		}
+		if photoID(data) != id {
+			return errTemporary
+		}
+		if e = write("photos/"+id+".jpg", data); e != nil {
+			return e
 		}
 	}
-	return closeArchive(stream)
-}
-func closeArchive(t *tar.Writer) error {
-	// A truncated file lacks the two terminal blocks. Never append a JSON error.
-	_ = t.Close()
-	return nil
+	return stream.Close()
 }
 
 type archiveOption struct {

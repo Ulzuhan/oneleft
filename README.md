@@ -62,6 +62,13 @@ docker run --name oneleft --read-only --cap-drop ALL --security-opt no-new-privi
   -p 127.0.0.1:3477:3477 -v oneleft-data:/data oneleft
 ```
 
+Private archives are assembled from a single collection snapshot on the
+database volume. Allow scratch space for the largest library and its JPEGs.
+The server handles one export at a time. If another export is running or a
+referenced photo is missing, the request returns HTTP 503 before download.
+An unavailable scratch volume returns HTTP 507. The download declares the
+complete TAR length and releases the database before streaming.
+
 Check `/healthz` with the configured Host header and verify the full sign-in separately. Back up `/data/oneleft.db` with the SQLite backup API or while the service is stopped. Protect your backups and deployment secrets. The application key protects stored refresh credentials. Library contents and photos depend on host and backup confidentiality. Never log authorisation headers, cookies, query strings or request bodies at the proxy.
 
 ### Optional integrations

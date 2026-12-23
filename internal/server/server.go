@@ -39,6 +39,7 @@ type Config struct {
 	Origin, Account, Issuer, ClientID, ClientSecret, Key, Group, DB string
 }
 type Server struct {
+	exportMu      sync.Mutex
 	pictureSlots  chan struct{}
 	providerLock  sync.Mutex
 	igdbSlots     chan struct{}
