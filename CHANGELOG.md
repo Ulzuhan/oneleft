@@ -1,5 +1,10 @@
 # Changes in OneLeft
 
+## 2.1.5 · 2026-12-23
+
+- Finish the entire private archive before starting the download. Editing a cover during transfer keeps the original collection and photo together.
+- Return HTTP 503 when another export is running or a photo is unavailable. Report storage errors before starting the download.
+
 ## 2.1.4 · 2026-12-21
 
 - Add Games to the app switcher in all four languages.
