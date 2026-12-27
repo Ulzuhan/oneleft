@@ -20,6 +20,7 @@
   const d = document.documentElement
   d.lang = select('lang', ['en', 'es', 'fr', 'de'], navigator.language.split('-')[0])
   const theme = select('theme', ['dark', 'light', 'system'], 'dark')
+  d.dataset.mode = theme
   d.dataset.theme = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme
   d.style.colorScheme = d.dataset.theme
 })()

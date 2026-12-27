@@ -175,7 +175,7 @@ try {
       if (path === '/api/v1/artwork/' + broken) return r.fulfill({ status: 404 })
       if (path === '/') return r.fulfill({ path: 'public/index.html' })
       if (
-        /^\/(?:app\.js|app\.css|preferences\.js|fonts\/[\w-]+\.woff2|art\/[\w-]+\.webp|favicon\.svg)$/.test(
+        /^\/(?:app\.js|app\.css|preferences\.js|kc\/icons-v1\.svg|fonts\/[\w-]+\.woff2|art\/[\w-]+\.webp|favicon\.svg)$/.test(
           path,
         )
       )
@@ -261,20 +261,16 @@ try {
       assert.match(await shortcut.innerText(), /61/)
       assert.match(await shortcut.getAttribute('href'), /show=@player/)
       await fits('owner')
-      if (await p.locator('.grid-launch').isVisible()) {
-        await p.locator('.grid-launch').click()
-      } else {
-        await p.locator('.avatar-menu > button').click()
-        await p.locator('.mini-apps').click()
-      }
-      const currentApp = p.locator('.apps-list [aria-current=true]')
+      await p.locator('.kn-trigger').click()
+      const currentApp = p.locator('.kc-switcher-link[aria-current=page]')
       await currentApp.waitFor()
-      assert.equal(await currentApp.locator('b').innerText(), 'OneLeft')
+      assert.equal(await currentApp.locator('.kn-label span').first().innerText(), 'OneLeft')
       assert.equal(await currentApp.getAttribute('href'), '/?page=library&lang=' + lang)
-      assert.equal(await p.locator('.apps-list .entry').count(), 10)
-      await p.waitForFunction(() => document.querySelector('.apps-list svg.oneleft').getBBox().width > 0)
+      assert.equal(await p.locator('.kc-switcher-link').count(), 10)
+      await p.waitForFunction(() => document.querySelector('.kc-switcher-link [data-product=oneleft] svg').getBBox().width > 0)
       await fits('app menu')
       await p.keyboard.press('Escape')
+      assert.ok(await p.locator('.kn-trigger:focus').count())
       await p.goto(origin + '/?page=gifts&lang=' + lang + '&theme=' + theme)
       await p.locator('.gx-cover-link img').evaluate((i) => i.decode())
       await fits('wishlist')
