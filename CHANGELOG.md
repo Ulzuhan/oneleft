@@ -1,5 +1,9 @@
 # Changes in OneLeft
 
+## 2.1.6 · 2026-12-27
+
+- Use the shared application menu, keyboard shortcuts and display preferences while keeping the library controls and shared profile URLs separate.
+
 ## 2.1.5 · 2026-12-23
 
 - Finish the entire private archive before starting the download. Editing a cover during transfer keeps the original collection and photo together.
