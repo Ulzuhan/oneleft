@@ -61,7 +61,6 @@ export type Overlay = {
     | 'rename'
     | 'removeList'
     | 'badge'
-    | 'apps'
   id?: number
   copy?: string
   sys?: System
@@ -101,7 +100,8 @@ export type AppContext = {
   back: () => void
   toast: (txt: string) => void
   setLang: (l: Lang) => void
-  toggleTheme: () => void
+  mode: Theme | 'system'
+  setMode: (value: Theme | 'system') => void
   mutate: (fn: (v: Account) => void, msg?: string) => Promise<boolean>
   session: Session
   reload: (announce?: boolean) => Promise<void>

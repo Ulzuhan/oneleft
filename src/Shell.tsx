@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  LayoutGrid,
-  Sun,
-  Moon,
   UserRound,
-  Check,
   Gamepad2,
   ChartNoAxesCombined,
   Library,
@@ -17,14 +13,14 @@ import {
   ShieldCheck,
   ExternalLink,
   Users,
-  Globe2,
   UserCircle,
   CircleHelp,
   ArrowRight,
   PlugZap,
 } from 'lucide-react'
 import catalog from './catalog.json'
-import { languages, Modal, type Lang, type Page, useApp } from './context'
+import { SuiteMenu, SuitePreferences } from './suite/Embedded'
+import { Modal, type Page, useApp } from './context'
 import { DotMark } from './Art'
 import { Brand, OneLeftMark } from './Brand'
 import { sets } from './library'
@@ -100,40 +96,12 @@ export function Pop({
     </div>
   )
 }
-export function Preferences() {
-  const { t, lang, setLang, theme, toggleTheme } = useApp()
-  return (
-    <>
-      <Pop
-        label={t('language') + ' · ' + lang.toUpperCase()}
-        cls="locale"
-        button={
-          <>
-            <Globe2 />
-            <span>{lang.toUpperCase()}</span>
-          </>
-        }
-      >
-        {Object.entries(languages).map(([k, v]) => (
-          <button key={k} lang={k} onClick={() => setLang(k as Lang)} aria-pressed={lang === k}>
-            {v}
-            {lang === k && <Check className="last" />}
-          </button>
-        ))}
-      </Pop>
-      <button
-        className="iconBtn theme"
-        aria-label={t(theme === 'dark' ? 'light' : 'dark')}
-        title={t(theme === 'dark' ? 'light' : 'dark')}
-        onClick={toggleTheme}
-      >
-        {theme === 'dark' ? <Sun /> : <Moon />}
-      </button>
-    </>
-  )
+function Preferences() {
+  const { lang, mode, setLang, setMode } = useApp()
+  return <SuitePreferences lang={lang} mode={mode} onLanguage={setLang} onMode={setMode} />
 }
 export function Header() {
-  const { acc, t, route, navigate, open, lang, logout, session } = useApp()
+  const { acc, t, route, navigate, open, lang, mode, logout, session } = useApp()
   const initials = acc.alias
     .split(/\s+/)
     .filter(Boolean)
@@ -157,13 +125,7 @@ export function Header() {
       <header className="top">
         <div className="bounds mast">
           <div className="brandhouse">
-            <button
-              className="iconBtn grid-launch"
-              aria-label={catalog.labels[lang].apps}
-              onClick={() => open({ type: 'apps' })}
-            >
-              <LayoutGrid />
-            </button>
+            <SuiteMenu lang={lang} mode={mode} home={'/?page=library&lang=' + lang} />
             <button
               className="home"
               aria-label={'OneLeft · ' + t('library')}
@@ -233,10 +195,6 @@ export function Header() {
                 <LogOut />
                 {t('logout')}
               </button>
-              <button className="mini-apps" onClick={() => open({ type: 'apps' })}>
-                <LayoutGrid />
-                {catalog.labels[lang].apps}
-              </button>
             </Pop>
           </div>
         </div>
@@ -297,58 +255,17 @@ export function Guide() {
 function TargetIcon() {
   return <Trophy />
 }
-export function Apps() {
-  const { t, lang, close } = useApp()
-  const labels = catalog.labels[lang] as Record<string, string>
-  return (
-    <Modal heading={labels.applications} sub="KaiCorp Labs">
-      <div className="apps-list">
-        {catalog.services.map((s) => (
-          <a
-            key={s.slug}
-            className="entry"
-            href={
-              s.slug === 'oneleft'
-                ? '/?page=library&lang=' + lang
-                : s.url + (s.app_path || '/') + '?lang=' + lang
-            }
-            aria-current={s.slug === 'oneleft' ? 'true' : undefined}
-            target={s.slug === 'oneleft' ? undefined : '_blank'}
-            rel="noopener noreferrer"
-          >
-            <span className={'service ' + s.slug}>
-              {s.slug === 'oneleft' ? (
-                <OneLeftMark />
-              ) : s.slug === 'trippanel' ? (
-                'tp'
-              ) : (
-                <svg width="19" height="19">
-                  <use href={'/kc/icons-v1.svg?v=68144469#' + s.slug} />
-                </svg>
-              )}
-            </span>
-            <span>
-              <b>{s.name}</b>
-              <small>{labels[s.slug + '.desc']}</small>
-            </span>
-          </a>
-        ))}
-      </div>
-      <div className="notice">{t('externalApps')}</div>
-      <button className="btn full" onClick={close}>
-        {t('back')}
-      </button>
-    </Modal>
-  )
-}
-export function SimpleHeader({ directory = false }: { directory?: boolean }) {
-  const { t, lang, theme } = useApp()
+export function SimpleHeader({ directory = false, switcher = false }: { directory?: boolean; switcher?: boolean }) {
+  const { t, lang, theme, mode } = useApp()
   return (
     <header className="top">
       <div className="bounds mast">
-        <a href="/" className="home">
-          <Brand signed />
-        </a>
+        <div className="brandhouse">
+          {switcher && <SuiteMenu lang={lang} mode={mode} home={'/?lang=' + lang} />}
+          <a href="/" className="home">
+            <Brand signed />
+          </a>
+        </div>
         <div className="account-actions">
           {directory && (
             <a
@@ -372,7 +289,7 @@ export function SignIn({ failed = false }: { failed?: boolean }) {
   const error = new URLSearchParams(location.search).get('authError')
   return (
     <>
-      <SimpleHeader />
+      <SimpleHeader switcher />
       <main className="bounds login-stage">
         <section className="login-art">
           <img src="/art/sol.webp" alt="" fetchPriority="high" />

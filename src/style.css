@@ -253,7 +253,6 @@ a.quiet,
 .home,
 .eyebrow,
 .tag,
-.grid-launch,
 .navline,
 .inline-icon,
 .actions,
@@ -631,14 +630,6 @@ svg.oneleft,
     transform: none;
   }
 }
-.grid-launch {
-  width: 32px;
-  margin-left: -7px;
-}
-.grid-launch svg {
-  width: 19px;
-  height: 19px;
-}
 .demo-label {
   color: var(--link);
   font:
@@ -757,7 +748,6 @@ svg.oneleft,
   display: block;
   max-width: 220px;
 }
-.pop-content .mini-apps,
 .mobile-nav {
   display: none;
 }
@@ -2055,7 +2045,6 @@ svg.oneleft,
 }
 .fields,
 .fields3,
-.apps-list,
 .cover-picker {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2939,9 +2928,6 @@ pre {
   .brandhouse {
     gap: 8px;
   }
-  .grid-launch {
-    width: 29px;
-  }
   .account-actions {
     gap: 4px;
   }
@@ -3672,8 +3658,7 @@ pre {
   .brandhouse {
     gap: 9px;
   }
-  .brand-by,
-  .grid-launch {
+  .brand-by {
     display: none;
   }
   .brand {
@@ -3683,9 +3668,6 @@ pre {
   .brand svg.oneleft {
     width: 27px;
     height: 27px;
-  }
-  .pop-content .mini-apps {
-    display: flex;
   }
   .demo-label {
     font-size: 9.5px;
@@ -4151,8 +4133,7 @@ pre {
   .dialog .form {
     gap: 12px;
   }
-  .form .fields,
-  .apps-list {
+  .form .fields {
     gap: 10px;
   }
   .fields3 {
@@ -4234,16 +4215,6 @@ pre {
   }
   .link-row .quiet {
     font-size: 12px;
-  }
-  .apps-list .entry {
-    gap: 9px;
-  }
-  .apps-list .entry b {
-    font-size: 13px;
-  }
-  .apps-list .entry small {
-    line-height: 1.26;
-    font-size: 11px;
   }
   .dialog .notice {
     padding: 12px;

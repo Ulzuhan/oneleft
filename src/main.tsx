@@ -14,7 +14,8 @@ import {
   type Route,
   type Page,
 } from './context'
-import { Guide, Apps, Header, SignIn, SimpleHeader } from './Shell'
+import { useResolvedTheme, type Mode } from './suite/Embedded'
+import { Guide, Header, SignIn, SimpleHeader } from './Shell'
 import { OneLeftMark } from './Brand'
 import { Library, Ledger, Consoles, Console, Awards } from './Browse'
 import { MedalArt } from './Art'
@@ -32,6 +33,7 @@ import './connected.css'
 import './assist.css'
 import './collection.css'
 import './gifts.css'
+import './suite/nav.css'
 
 const query = () => new URLSearchParams(location.search)
 const initialLang = document.documentElement.lang as Lang
@@ -128,7 +130,8 @@ function App() {
   const directoryOnly = useRef(!share && !showcase && !consent && fromUrl().page === 'directory').current
   const model = useRef(acc)
   const [lang, setLang] = useState(initialLang),
-    [theme, setTheme] = useState<Theme>(document.documentElement.dataset.theme as Theme)
+    [mode, setMode] = useState<Mode>((document.documentElement.dataset.mode || 'dark') as Mode)
+  const theme = useResolvedTheme(mode)
   const t = translate(lang),
     num = (v: number) => compact(v, lang)
   const [route, setRoute] = useState(fromUrl),
@@ -245,6 +248,7 @@ function App() {
     }
   }, [])
   useLayoutEffect(() => {
+    document.documentElement.dataset.mode = mode
     setAppearance(lang, theme)
     document.title =
       (share || showcase
@@ -267,14 +271,14 @@ function App() {
     const u = new URL(location.href)
     u.searchParams.delete('kc_theme')
     u.searchParams.set('lang', lang)
-    u.searchParams.set('theme', theme)
+    u.searchParams.set('theme', mode)
     history.replaceState(null, '', u)
     if (!share && !showcase) {
       try {
         if (location.origin === 'https://oneleft.kaicorplabs.com' && !consent) {
           for (const [name, value] of [
             ['lang', lang],
-            ['theme', theme],
+            ['theme', mode],
           ]) {
             document.cookie =
               'kc_ui_' +
@@ -285,10 +289,10 @@ function App() {
           }
         }
         localStorage.setItem('kc-library-locale', lang)
-        localStorage.setItem('kc-library-theme', theme)
+        localStorage.setItem('kc-library-theme', mode)
       } catch {}
     }
-  }, [lang, theme, route.page, share, viewer.signedIn, consent])
+  }, [lang, theme, mode, route.page, share, showcase, viewer.signedIn, consent])
   useEffect(() => {
     if (!consent && viewer.signedIn) updateUrl(route, true, overlay ?? undefined)
   }, [route, overlay, viewer, consent])
@@ -346,7 +350,8 @@ function App() {
     num,
     route,
     setLang,
-    toggleTheme: () => setTheme((v) => (v === 'dark' ? 'light' : 'dark')),
+    mode,
+    setMode,
     toast,
     open,
     close,
@@ -421,7 +426,7 @@ function App() {
           </footer>
           {overlay && (
             <div key={stack.length + overlay.type + (overlay.id ?? '')}>
-              {overlay.type === 'demo' ? <Guide /> : overlay.type === 'apps' ? <Apps /> : null}
+              {overlay.type === 'demo' ? <Guide /> : null}
               <GameDialogs />
               <InventoryDialogs />
               <ConnectDialogs />
